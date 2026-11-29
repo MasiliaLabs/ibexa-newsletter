@@ -18,17 +18,13 @@ use Doctrine\ORM\Mapping as ORM;
 #[ORM\Index(name: 'IDX_NEWSLETTER_LIST_SITE_LIST', columns: ['list_id'])]
 class ListSite
 {
-    #[ORM\Id]
-    #[ORM\Column(type: Types::STRING, length: 64)]
-    private string $siteaccess;
-
-    #[ORM\Column(name: 'list_id', type: Types::STRING, length: 64)]
-    private string $listId;
-
-    public function __construct(string $siteaccess, string $listId)
-    {
-        $this->siteaccess = $siteaccess;
-        $this->listId = $listId;
+    public function __construct(
+        #[ORM\Id]
+        #[ORM\Column(type: Types::STRING, length: 64)]
+        private string $siteaccess,
+        #[ORM\Column(name: 'list_id', type: Types::STRING, length: 64)]
+        private string $listId
+    ) {
     }
 
     public function getSiteaccess(): string

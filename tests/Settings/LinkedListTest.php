@@ -19,8 +19,8 @@ final class LinkedListTest extends TestCase
 {
     private function provider(?string $current, ?ListSiteStore $links, ?string $setting): NewsletterSettingsProvider
     {
-        $config = new class($setting) implements ConfigResolverInterface {
-            public function __construct(private readonly ?string $setting)
+        $config = new readonly class($setting) implements ConfigResolverInterface {
+            public function __construct(private ?string $setting)
             {
             }
 
