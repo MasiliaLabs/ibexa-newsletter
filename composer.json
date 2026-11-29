@@ -1,0 +1,89 @@
+{
+    "name": "masilia/ibexa-newsletter",
+    "description": "The newsletter of an Ibexa 5 site: subscribers and their lists (double opt-in), campaigns made from Ibexa content and sent through Symfony Messenger, statistics, and an admin to run it all",
+    "keywords": [
+        "ibexa",
+        "ibexa-dxp",
+        "ibexa-5",
+        "symfony-bundle",
+        "newsletter",
+        "email",
+        "admin-ui"
+    ],
+    "homepage": "https://github.com/MasiliaLabs/ibexa-newsletter",
+    "license": "MIT",
+    "authors": [
+        {
+            "name": "MasiliaLabs",
+            "homepage": "https://github.com/MasiliaLabs"
+        }
+    ],
+    "support": {
+        "issues": "https://github.com/MasiliaLabs/ibexa-newsletter/issues",
+        "source": "https://github.com/MasiliaLabs/ibexa-newsletter",
+        "security": "https://github.com/MasiliaLabs/ibexa-newsletter/security/policy"
+    },
+    "type": "ibexa-bundle",
+    "repositories": [
+        {
+            "type": "vcs",
+            "url": "https://github.com/MasiliaLabs/ibexa-dev-tools"
+        }
+    ],
+    "require": {
+        "php": ">=8.3",
+        "doctrine/doctrine-bundle": "^2.13",
+        "doctrine/doctrine-migrations-bundle": "^3.4",
+        "doctrine/orm": "^2.20 || ^3.0",
+        "ibexa/core": "^5.0",
+        "psr/log": "^3.0",
+        "symfony/config": "^7.4",
+        "symfony/dependency-injection": "^7.4",
+        "symfony/framework-bundle": "^7.4",
+        "symfony/http-foundation": "^7.4",
+        "symfony/http-kernel": "^7.4",
+        "symfony/mailer": "^7.4",
+        "symfony/messenger": "^7.4",
+        "symfony/routing": "^7.4",
+        "symfony/yaml": "^7.4",
+        "twig/twig": "^3.8"
+    },
+    "require-dev": {
+        "masilia/ibexa-dev-tools": "^0.2",
+        "phpstan/phpstan": "^2.1",
+        "phpunit/phpunit": "^11.5"
+    },
+    "autoload": {
+        "psr-4": {
+            "Masilia\\Bundle\\IbexaNewsletter\\": "src/bundle/",
+            "Masilia\\Contracts\\IbexaNewsletter\\": "src/contracts/",
+            "Masilia\\IbexaNewsletter\\": "src/lib/"
+        }
+    },
+    "autoload-dev": {
+        "psr-4": {
+            "Masilia\\IbexaNewsletter\\Tests\\": "tests/"
+        }
+    },
+    "scripts": {
+        "phpunit": "phpunit",
+        "phpstan": "phpstan analyse --memory-limit=1G",
+        "test": [
+            "@phpunit",
+            "@phpstan"
+        ]
+    },
+    "config": {
+        "sort-packages": true
+    },
+    "extra": {
+        "branch-alias": {
+            "dev-main": "1.0.x-dev"
+        }
+    },
+    "suggest": {
+        "masilia/ibexa-ai": "The assistant works with the lists, the subscribers and the campaigns (newsletter.* capabilities)",
+        "masilia/ibexa-consent": "Tracking of opens and clicks follows the consent of the visitor",
+        "masilia/ibexa-sites": "A list can belong to a site of the registry"
+    }
+}
