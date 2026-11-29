@@ -9,6 +9,7 @@ import type { Column } from '@masilia-admin-kit/Table';
 import { Button } from '@masilia-admin-kit/ids';
 import type { FieldProblem } from '@masilia-admin-kit/http';
 import type { Api } from './api';
+import { GrowthDialog } from './GrowthDialog';
 import { ListDialog } from './ListDialog';
 import { t } from './messages';
 import type { ListDto, ListsData } from './types';
@@ -25,6 +26,7 @@ interface ListsTabProps {
 export function ListsTab({ api, lists, onShow, onChanged }: ListsTabProps): React.ReactElement {
     const [editing, setEditing] = useState<ListDto | 'new' | null>(null);
     const [deleting, setDeleting] = useState<ListDto | null>(null);
+    const [growth, setGrowth] = useState<ListDto | null>(null);
     const [saving, setSaving] = useState(false);
     const [error, setError] = useState<string | undefined>(undefined);
     const [problems, setProblems] = useState<readonly FieldProblem[]>([]);
@@ -84,6 +86,12 @@ export function ListsTab({ api, lists, onShow, onChanged }: ListsTabProps): Reac
                 </>
             ),
         },
+        {
+            key: 'growth',
+            header: <span className="masilia-kit-sr-only">{t('column.actions')}</span>,
+            actions: true,
+            render: (list: ListDto) => <IconButton icon="view" label={t('action.list.growth', { name: list.name })} onClick={() => setGrowth(list)} />,
+        },
         ...(lists.canManage ? [{
             key: 'actions',
             header: <span className="masilia-kit-sr-only">{t('column.actions')}</span>,
@@ -109,6 +117,7 @@ export function ListsTab({ api, lists, onShow, onChanged }: ListsTabProps): Reac
             {editing !== null ? (
                 <ListDialog list={editing === 'new' ? null : editing} saving={saving} error={error} problems={problems} onSave={(fields) => void save(fields)} onClose={close} />
             ) : null}
+            {growth !== null ? <GrowthDialog api={api} list={growth} onClose={() => setGrowth(null)} /> : null}
             {deleting !== null ? (
                 <ConfirmDialog title={t('list.delete.title')} confirmLabel={t('delete.confirm')} cancelLabel={t('action.cancel')} danger busy={saving} onConfirm={() => void remove()} onCancel={() => setDeleting(null)}>
                     {t('list.delete.text', { name: deleting.name })}

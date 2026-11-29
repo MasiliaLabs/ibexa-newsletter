@@ -22,6 +22,7 @@ use Masilia\IbexaNewsletter\Persistence\DoctrineSubscriberDirectory;
 use Masilia\IbexaNewsletter\Persistence\DoctrineSubscriberStore;
 use Masilia\IbexaNewsletter\Persistence\Entity\Campaign;
 use Masilia\IbexaNewsletter\Persistence\Entity\Subscriber;
+use Masilia\IbexaNewsletter\Stats\Dashboard;
 use Masilia\IbexaNewsletter\Subscription\SubscriptionMailer;
 use Masilia\IbexaNewsletter\Subscription\Subscriptions;
 use Psr\Log\NullLogger;
@@ -52,6 +53,8 @@ final class CampaignWorld
     public CampaignAdmin $admin;
 
     public DoctrineEventStore $events;
+
+    public Dashboard $dashboard;
 
     public function __construct(ContentService $contents, int $confirmAbove = 1000)
     {
@@ -102,6 +105,7 @@ final class CampaignWorld
             }
         }, $renderer, $this->sender, $settings, new ContentNames($contents), $this->events);
         $this->lists->ensure('fr', 'FR');
+        $this->dashboard = new Dashboard($this->campaigns, $this->deliveries, $this->events, $directory, $this->lists);
     }
 
     public function confirmed(string $email): Subscriber

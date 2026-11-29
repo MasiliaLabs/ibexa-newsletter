@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Masilia\IbexaNewsletter\Persistence;
 
+use DateTimeImmutable;
 use Masilia\IbexaNewsletter\Persistence\Entity\Subscriber;
 use Masilia\IbexaNewsletter\Subscription\SubscriberFilter;
 use Masilia\IbexaNewsletter\Subscription\SubscriberPage;
@@ -31,6 +32,13 @@ interface SubscriberDirectory
 
     /** @return iterable<Subscriber> The oldest first, read by batches: the whole table is never in memory */
     public function each(SubscriberFilter $filter): iterable;
+
+    /**
+     * @param 'subscribed'|'unsubscribed' $what The moment to list: when the person subscribed, or when they left
+     *
+     * @return list<DateTimeImmutable> The moments of this list since a date (the dashboard groups them by day)
+     */
+    public function momentsSince(string $listId, string $what, DateTimeImmutable $since): array;
 
     public function remove(Subscriber $subscriber): void;
 }

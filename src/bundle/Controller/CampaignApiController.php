@@ -7,7 +7,9 @@ namespace Masilia\Bundle\IbexaNewsletter\Controller;
 use Ibexa\Contracts\AdminUi\Controller\Controller;
 use Ibexa\Core\MVC\Symfony\Security\Authorization\Attribute;
 use Masilia\IbexaNewsletter\Admin\CampaignAdmin;
+use Masilia\IbexaNewsletter\Admin\CsvExporter;
 use Masilia\IbexaNewsletter\Persistence\Entity\Campaign;
+use Masilia\IbexaNewsletter\Stats\Dashboard;
 use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
@@ -27,8 +29,10 @@ final class CampaignApiController extends Controller
 
     public const string ROUTE_PREFIX = 'masilia.ibexa_newsletter.api.campaigns.';
 
-    public function __construct(private readonly CampaignAdmin $campaigns)
-    {
+    public function __construct(
+        private readonly CampaignAdmin $campaigns,
+        private readonly Dashboard $dashboard,
+    ) {
     }
 
     public function performAccessCheck(): void
@@ -72,6 +76,30 @@ final class CampaignApiController extends Controller
             $this->campaigns->delete($id);
 
             return new JsonResponse(null, Response::HTTP_NO_CONTENT);
+        });
+    }
+
+    /** The numbers of a campaign: mails, bounces, complaints, who left, and (when it was measured) openings and clicks. */
+    #[Route('/{id}/stats', name: self::ROUTE_PREFIX.'stats', requirements: ['id' => '\d+'], methods: ['GET'])]
+    public function stats(int $id): JsonResponse
+    {
+        return $this->guarded(fn (): JsonResponse => new JsonResponse($this->dashboard->campaign($id)));
+    }
+
+    #[Route('/{id}/stats.csv', name: self::ROUTE_PREFIX.'stats_csv', requirements: ['id' => '\d+'], methods: ['GET'])]
+    public function statsCsv(int $id): Response
+    {
+        return $this->guarded(function () use ($id): Response {
+            $csv = CsvExporter::line(['metric', 'value']);
+            foreach ($this->dashboard->campaignRows($id) as $row) {
+                $csv .= CsvExporter::line($row);
+            }
+
+            return new Response($csv, Response::HTTP_OK, [
+                'Content-Type' => 'text/csv; charset=UTF-8',
+                'Content-Disposition' => 'attachment; filename="campaign-'.$id.'-stats.csv"',
+                'Cache-Control' => 'no-store',
+            ]);
         });
     }
 

@@ -57,6 +57,7 @@ services:
         tags: ['controller.service_arguments']
     Masilia\Bundle\IbexaNewsletter\Controller\WebhookController:
         tags: ['controller.service_arguments']
+    Masilia\IbexaNewsletter\Stats\Dashboard: ~
     Masilia\IbexaNewsletter\Privacy\:
         resource: '../../../lib/Privacy/'
         exclude: '../../../lib/Privacy/IpAnonymizer.php'

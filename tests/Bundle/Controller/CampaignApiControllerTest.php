@@ -24,7 +24,7 @@ final class CampaignApiControllerTest extends TestCase
     private function controller(array $granted): CampaignApiController
     {
         $this->world ??= new CampaignWorld($this->createStub(ContentService::class));
-        $controller = new CampaignApiController($this->world->admin);
+        $controller = new CampaignApiController($this->world->admin, $this->world->dashboard);
         $checker = new readonly class($granted) implements AuthorizationCheckerInterface {
             /** @param list<string> $granted */
             public function __construct(private array $granted)
@@ -138,5 +138,22 @@ final class CampaignApiControllerTest extends TestCase
         self::assertSame(['cancelled', 0], [$cancelled['status'], $cancelled['skipped']]);
         self::assertSame(409, $controller->retry($id)->getStatusCode());
         self::assertSame(409, $controller->cancel($id)->getStatusCode());
+    }
+
+    public function testTheNumbersOfACampaignAreJsonAndACsvThatCannotRunAsAFormula(): void
+    {
+        $controller = $this->controller(['send']);
+        $id = (int) self::data($controller->create(self::json(['name' => '=cmd|calc'] + CampaignWorld::valid())))['id'];
+
+        $stats = self::data($controller->stats($id));
+        self::assertSame($id, $stats['campaign']);
+        self::assertSame(0, $stats['mails']['sent']);
+
+        $csv = $controller->statsCsv($id);
+        self::assertStringContainsString('attachment; filename="campaign-'.$id.'-stats.csv"', (string) $csv->headers->get('Content-Disposition'));
+        self::assertStringStartsWith("metric,value\n", (string) $csv->getContent());
+        self::assertStringContainsString("campaign,'=cmd|calc\n", (string) $csv->getContent(), 'a name that starts with = is written as text');
+        self::assertSame(404, $controller->stats(999)->getStatusCode());
+        self::assertSame(404, $controller->statsCsv(999)->getStatusCode());
     }
 }

@@ -992,6 +992,136 @@
         <target>Réessayer les envois en échec</target>
         <note>key: report.retry</note>
       </trans-unit>
+      <trans-unit id="stats.title" resname="stats.title">
+        <source>Numbers</source>
+        <target>Chiffres</target>
+        <note>key: stats.title</note>
+      </trans-unit>
+      <trans-unit id="stats.mails" resname="stats.mails">
+        <source>Mails</source>
+        <target>Envois</target>
+        <note>key: stats.mails</note>
+      </trans-unit>
+      <trans-unit id="stats.sent" resname="stats.sent">
+        <source>Sent</source>
+        <target>Envoyés</target>
+        <note>key: stats.sent</note>
+      </trans-unit>
+      <trans-unit id="stats.failed" resname="stats.failed">
+        <source>Failed</source>
+        <target>En échec</target>
+        <note>key: stats.failed</note>
+      </trans-unit>
+      <trans-unit id="stats.bounced" resname="stats.bounced">
+        <source>Bounced</source>
+        <target>Rebonds</target>
+        <note>key: stats.bounced</note>
+      </trans-unit>
+      <trans-unit id="stats.bounced.detail" resname="stats.bounced.detail">
+        <source>%hard% for good, %soft% for now</source>
+        <target>%hard% définitifs, %soft% temporaires</target>
+        <note>key: stats.bounced.detail</note>
+      </trans-unit>
+      <trans-unit id="stats.complaints" resname="stats.complaints">
+        <source>Complaints</source>
+        <target>Plaintes</target>
+        <note>key: stats.complaints</note>
+      </trans-unit>
+      <trans-unit id="stats.unsubscribed" resname="stats.unsubscribed">
+        <source>Left from this mail</source>
+        <target>Désinscrits depuis ce mail</target>
+        <note>key: stats.unsubscribed</note>
+      </trans-unit>
+      <trans-unit id="stats.opens" resname="stats.opens">
+        <source>Opened</source>
+        <target>Ouvertures</target>
+        <note>key: stats.opens</note>
+      </trans-unit>
+      <trans-unit id="stats.clicks" resname="stats.clicks">
+        <source>Clicked</source>
+        <target>Clics</target>
+        <note>key: stats.clicks</note>
+      </trans-unit>
+      <trans-unit id="stats.people" resname="stats.people">
+        <source>%people% people · %rate% of the mails sent</source>
+        <target>%people% personnes · %rate% des envois</target>
+        <note>key: stats.people</note>
+      </trans-unit>
+      <trans-unit id="stats.rate" resname="stats.rate">
+        <source>%rate% of the mails sent</source>
+        <target>%rate% des envois</target>
+        <note>key: stats.rate</note>
+      </trans-unit>
+      <trans-unit id="stats.not_measured" resname="stats.not_measured">
+        <source>Openings and clicks are not counted for this campaign (a switch on the site and on the campaign, off by default).</source>
+        <target>Les ouvertures et les clics ne sont pas comptés pour cette campagne (un réglage du site et de la campagne, désactivé par défaut).</target>
+        <note>key: stats.not_measured</note>
+      </trans-unit>
+      <trans-unit id="stats.links" resname="stats.links">
+        <source>Links followed</source>
+        <target>Liens suivis</target>
+        <note>key: stats.links</note>
+      </trans-unit>
+      <trans-unit id="stats.links.row" resname="stats.links.row">
+        <source>%url% — %clicks% clicks, %people% people</source>
+        <target>%url% — %clicks% clics, %people% personnes</target>
+        <note>key: stats.links.row</note>
+      </trans-unit>
+      <trans-unit id="stats.links.none" resname="stats.links.none">
+        <source>No link was followed.</source>
+        <target>Aucun lien n’a été suivi.</target>
+        <note>key: stats.links.none</note>
+      </trans-unit>
+      <trans-unit id="stats.export" resname="stats.export">
+        <source>Export the numbers (CSV)</source>
+        <target>Exporter les chiffres (CSV)</target>
+        <note>key: stats.export</note>
+      </trans-unit>
+      <trans-unit id="growth.title" resname="growth.title">
+        <source>Growth of “%name%”</source>
+        <target>Évolution de « %name% »</target>
+        <note>key: growth.title</note>
+      </trans-unit>
+      <trans-unit id="growth.range" resname="growth.range">
+        <source>Period</source>
+        <target>Période</target>
+        <note>key: growth.range</note>
+      </trans-unit>
+      <trans-unit id="growth.range.value" resname="growth.range.value">
+        <source>%days% days</source>
+        <target>%days% jours</target>
+        <note>key: growth.range.value</note>
+      </trans-unit>
+      <trans-unit id="growth.subscribed" resname="growth.subscribed">
+        <source>Subscribed</source>
+        <target>Inscrits</target>
+        <note>key: growth.subscribed</note>
+      </trans-unit>
+      <trans-unit id="growth.unsubscribed" resname="growth.unsubscribed">
+        <source>Left</source>
+        <target>Partis</target>
+        <note>key: growth.unsubscribed</note>
+      </trans-unit>
+      <trans-unit id="growth.now" resname="growth.now">
+        <source>Now: %confirmed% confirmed, %pending% pending, %unsubscribed% unsubscribed, %rejected% refused</source>
+        <target>Aujourd’hui : %confirmed% confirmés, %pending% en attente, %unsubscribed% désinscrits, %rejected% refusés</target>
+        <note>key: growth.now</note>
+      </trans-unit>
+      <trans-unit id="growth.chart" resname="growth.chart">
+        <source>Subscriptions and departures per day</source>
+        <target>Inscriptions et départs par jour</target>
+        <note>key: growth.chart</note>
+      </trans-unit>
+      <trans-unit id="growth.day" resname="growth.day">
+        <source>%day%: %subscribed% subscribed, %unsubscribed% left</source>
+        <target>%day% : %subscribed% inscrits, %unsubscribed% partis</target>
+        <note>key: growth.day</note>
+      </trans-unit>
+      <trans-unit id="action.list.growth" resname="action.list.growth">
+        <source>Growth of “%name%”</source>
+        <target>Évolution de « %name% »</target>
+        <note>key: action.list.growth</note>
+      </trans-unit>
       <trans-unit id="ids.dropdown.placeholder" resname="ids.dropdown.placeholder">
         <source>Select an item</source>
         <target>Choisir un élément</target>

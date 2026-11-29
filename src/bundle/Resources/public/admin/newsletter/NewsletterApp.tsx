@@ -49,7 +49,7 @@ export function NewsletterApp({ listsUrl, udw }: NewsletterAppProps): React.Reac
                     ...(data.canSend ? [{
                         id: 'campaigns',
                         label: t('tab.campaigns'),
-                        content: <CampaignsTab api={api} lists={data} udw={udw} />,
+                        content: <CampaignsTab api={api} lists={data} base={base} udw={udw} />,
                     }] : []),
                     {
                         id: 'lists',

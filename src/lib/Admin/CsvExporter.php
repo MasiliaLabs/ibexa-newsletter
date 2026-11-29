@@ -44,14 +44,14 @@ final class CsvExporter
         return $cell !== '' && in_array($cell[0], ['=', '+', '-', '@', "\t", "\r"], true) ? "'".$cell : $cell;
     }
 
-    /** @param list<string> $cells */
-    private static function line(array $cells): string
+    /** @param list<string|int|float> $cells */
+    public static function line(array $cells): string
     {
         $handle = fopen('php://temp', 'r+');
         if ($handle === false) {
             throw new RuntimeException('A CSV line needs a temporary stream.');
         }
-        fputcsv($handle, array_map(self::safe(...), $cells), ',', '"', '');
+        fputcsv($handle, array_map(static fn (string|int|float $cell): string => self::safe((string) $cell), $cells), ',', '"', '');
         rewind($handle);
         $line = (string) stream_get_contents($handle);
         fclose($handle);
