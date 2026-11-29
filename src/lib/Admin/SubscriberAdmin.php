@@ -69,7 +69,9 @@ final readonly class SubscriberAdmin
     /** The filter, narrowed to the lists the role covers; a list that is asked for and not covered is refused. */
     private function scoped(SubscriberFilter $filter, string $function): SubscriberFilter
     {
-        $lists = $this->access->allowedLists($function);
+        $allowed = $this->access->allowedLists($function);
+        // What the filter asks for (the lists of a site), within what the role covers: a filter narrows, it never widens.
+        $lists = $allowed === null ? $filter->lists : ($filter->lists === null ? $allowed : array_values(array_intersect($filter->lists, $allowed)));
         if ($filter->list !== null && $filter->list !== '') {
             $this->guard($filter->list, $function);
         }

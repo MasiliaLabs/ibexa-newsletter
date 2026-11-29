@@ -8,6 +8,9 @@ const IDENTIFIER = /^[a-z0-9][a-z0-9_-]{0,63}$/;
 
 function params(filters: Filters): URLSearchParams {
     const search = new URLSearchParams();
+    if (filters.site !== '') {
+        search.set('site', filters.site);
+    }
     if (filters.list !== '') {
         search.set('list', filters.list);
     }
@@ -252,4 +255,29 @@ export function sitesChanged(before: readonly string[], after: readonly string[]
 /** The name of the site a siteaccess is under, for a column or a filter (the siteaccess itself when no group holds it). */
 export function siteName(groups: readonly SiteGroup[], siteaccess: string): string {
     return groups.find((group) => group.siteaccesses.includes(siteaccess))?.name ?? siteaccess;
+}
+
+/** The campaigns of a site (all of them for no site): a campaign belongs to the site that holds its siteaccess. */
+export function campaignsOfSite<T extends { siteaccess: string }>(campaigns: readonly T[], groups: readonly SiteGroup[], site: string): T[] {
+    if (site === '') {
+        return [...campaigns];
+    }
+    const held = groups.find((group) => group.site === site)?.siteaccesses ?? [];
+
+    return campaigns.filter((campaign) => held.includes(campaign.siteaccess));
+}
+
+/** The lists of a site (all of them for no site): the ones that one of its siteaccesses has. */
+export function listsOfSite<T extends { siteaccesses: readonly string[] }>(lists: readonly T[], groups: readonly SiteGroup[], site: string): T[] {
+    if (site === '') {
+        return [...lists];
+    }
+    const held = groups.find((group) => group.site === site)?.siteaccesses ?? [];
+
+    return lists.filter((list) => list.siteaccesses.some((name) => held.includes(name)));
+}
+
+/** The choices of a site filter: one per site (not per language). */
+export function siteFilterOptions(groups: readonly SiteGroup[]): { value: string; label: string }[] {
+    return groups.map((group) => ({ value: group.site, label: group.name }));
 }

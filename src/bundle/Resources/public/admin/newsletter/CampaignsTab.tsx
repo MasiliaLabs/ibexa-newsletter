@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 
 import { Alert } from '@masilia-admin-kit/Alert';
 import { ConfirmDialog } from '@masilia-admin-kit/ConfirmDialog';
+import { FilterCard, FilterSelect } from '@masilia-admin-kit/FilterCard';
 import { IconButton } from '@masilia-admin-kit/IconButton';
 import { Muted } from '@masilia-admin-kit/Layout';
 import { notify } from '@masilia-admin-kit/notify';
@@ -14,7 +15,7 @@ import type { Api } from './api';
 import { CampaignDialog } from './CampaignDialog';
 import { t } from './messages';
 import { PreviewDialog } from './PreviewDialog';
-import { campaignActions, campaignTag, isoFromSeconds, progress } from './query';
+import { campaignActions, campaignsOfSite, campaignTag, isoFromSeconds, progress, siteFilterOptions, siteName } from './query';
 import { ReportDialog } from './ReportDialog';
 import { ScheduleDialog } from './ScheduleDialog';
 import { SendDialog } from './SendDialog';
@@ -38,6 +39,7 @@ export function CampaignsTab({ api, lists, base, udw }: CampaignsTabProps): Reac
     const { data, loading, failed, reload } = useCampaigns(api);
     const [dialog, setDialog] = useState<Dialogs | null>(null);
     const [busy, setBusy] = useState(false);
+    const [site, setSite] = useState('');
     const [error, setError] = useState<string | undefined>(undefined);
     const [problems, setProblems] = useState<readonly FieldProblem[]>([]);
 
@@ -84,6 +86,7 @@ export function CampaignsTab({ api, lists, base, udw }: CampaignsTabProps): Reac
                 </>
             ),
         },
+        { key: 'site', header: t('column.site'), render: (campaign) => <>{siteName(lists.sites, campaign.siteaccess)}<br /><Muted>{campaign.siteaccess}</Muted></> },
         { key: 'list', header: t('column.list'), render: (campaign) => lists.items.find((list) => list.identifier === campaign.list)?.name ?? campaign.list },
         { key: 'status', header: t('column.status'), render: (campaign) => <StatusTag status={campaignTag(campaign.status)}>{t(`campaign.status.${campaign.status}`)}</StatusTag> },
         {
@@ -140,13 +143,16 @@ export function CampaignsTab({ api, lists, base, udw }: CampaignsTabProps): Reac
         <section className="masilia-newsletter-campaigns">
             {failed ? <Alert type="error" title={t('ui.load_failed')} /> : null}
             {lists.items.length === 0 ? <Alert type="info" title={t('campaigns.no_list')} /> : null}
+            <FilterCard>
+                <FilterSelect label={t('filter.site')} value={site} onChange={setSite} emptyLabel={t('filter.site.all')} options={siteFilterOptions(lists.sites)} />
+            </FilterCard>
             <TableHeader
                 headline={t('campaigns.title')}
-                count={data?.items.length}
+                count={campaignsOfSite(data?.items ?? [], lists.sites, site).length}
                 actions={lists.items.length > 0 && data !== null ? <Button type="secondary" size="small" icon="create" onClick={() => open({ kind: 'edit', campaign: null })}>{t('campaigns.add')}</Button> : undefined}
             />
             <div aria-busy={loading}>
-                <DataTable columns={columns} rows={data?.items ?? []} label={t('campaigns.title')} rowKey={(campaign) => String(campaign.id)} empty={{ info: t('campaigns.empty') }} />
+                <DataTable columns={columns} rows={campaignsOfSite(data?.items ?? [], lists.sites, site)} label={t('campaigns.title')} rowKey={(campaign) => String(campaign.id)} empty={{ info: t('campaigns.empty') }} />
             </div>
 
             {dialog?.kind === 'edit' && data !== null ? (

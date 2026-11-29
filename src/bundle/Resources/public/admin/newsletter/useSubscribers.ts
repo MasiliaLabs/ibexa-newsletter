@@ -23,12 +23,12 @@ export function useSubscribers(api: Api, filters: Filters, pageNumber: number): 
     const [failed, setFailed] = useState(false);
     const latest = useRef(0);
     const query = useDebounced(filters.query, 300);
-    const { list, status } = filters;
+    const { site, list, status } = filters;
 
     const reload = useCallback(async (): Promise<void> => {
         const ticket = ++latest.current;
         setLoading(true);
-        const result = await api.subscribers({ query, list, status }, pageNumber, PAGE_SIZE);
+        const result = await api.subscribers({ query, site, list, status }, pageNumber, PAGE_SIZE);
         if (ticket !== latest.current) {
             return;
         }
@@ -39,7 +39,7 @@ export function useSubscribers(api: Api, filters: Filters, pageNumber: number): 
             setFailed(true);
         }
         setLoading(false);
-    }, [api, query, list, status, pageNumber]);
+    }, [api, query, site, list, status, pageNumber]);
 
     useEffect(() => {
         void reload();

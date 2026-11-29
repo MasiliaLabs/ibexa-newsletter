@@ -28,6 +28,8 @@ composer require masilia/ibexa-newsletter masilia/ibexa-blocks:^0.10 masilia/ibe
 
 ## Things to know
 
+- The list of a siteaccess can now be chosen in the admin (table `masilia_newsletter_list_site`, migration `Version20261204000000`). Nothing changes until you do: the `list_id` setting answers for every siteaccess that has no link.
+
 - The policies of the module `masilia_newsletter` can now carry the limitation SiteAccess. Existing roles have none, so nothing changes until you add one.
 
 - There is no `base_url` setting: the links of a campaign mail are on the site of the campaign, resolved from its siteaccess.

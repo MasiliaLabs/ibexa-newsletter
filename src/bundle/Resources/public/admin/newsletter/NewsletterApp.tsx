@@ -27,7 +27,7 @@ export function NewsletterApp({ listsUrl, udw }: NewsletterAppProps): React.Reac
     const api = useMemo(() => createApi((input, init) => window.fetch(input, init), t('ui.failed'), base), [base]);
     const { data, loading, failed, reload } = useLists(api);
     const [tab, setTab] = useState('subscribers');
-    const [filters, setFilters] = useState<Filters>({ query: '', list: '', status: '' });
+    const [filters, setFilters] = useState<Filters>({ query: '', site: '', list: '', status: '' });
 
     let body: React.ReactElement;
     if (loading) {
@@ -54,7 +54,7 @@ export function NewsletterApp({ listsUrl, udw }: NewsletterAppProps): React.Reac
                     {
                         id: 'lists',
                         label: t('tab.lists'),
-                        content: <ListsTab api={api} lists={data} onChanged={reload} onShow={(list) => { setFilters({ query: '', status: '', list }); setTab('subscribers'); }} />,
+                        content: <ListsTab api={api} lists={data} onChanged={reload} onShow={(list) => { setFilters({ query: '', site: '', status: '', list }); setTab('subscribers'); }} />,
                     },
                 ]}
             />

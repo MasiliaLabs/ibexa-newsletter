@@ -160,4 +160,11 @@ final class ListAdminTest extends TestCase
             self::assertSame(403, $e->status);
         }
     }
+
+    public function testTheListsOfASiteAreTheOnesItsSiteaccessesHave(): void
+    {
+        self::assertSame(['fr'], $this->admin->listsOfSite('site_fr'));
+        self::assertSame(['africa'], $this->admin->listsOfSite('africa'));
+        self::assertSame([], $this->admin->listsOfSite('nope'));
+    }
 }

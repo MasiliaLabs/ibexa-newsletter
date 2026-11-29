@@ -72,6 +72,8 @@ export interface ImportReport {
 
 export interface Filters {
     query: string;
+    /** The identifier of a site (its siteaccesses' lists): the people of what that site has */
+    site: string;
     list: string;
     status: '' | Status;
 }

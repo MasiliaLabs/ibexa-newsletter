@@ -72,6 +72,16 @@
         <target>Nobody matches.</target>
         <note>key: subscribers.none_found</note>
       </trans-unit>
+      <trans-unit id="filter.site" resname="filter.site">
+        <source>Site</source>
+        <target>Site</target>
+        <note>key: filter.site</note>
+      </trans-unit>
+      <trans-unit id="filter.site.all" resname="filter.site.all">
+        <source>All sites</source>
+        <target>All sites</target>
+        <note>key: filter.site.all</note>
+      </trans-unit>
       <trans-unit id="filter.list" resname="filter.list">
         <source>List</source>
         <target>List</target>
@@ -126,6 +136,11 @@
         <source>List</source>
         <target>List</target>
         <note>key: column.list</note>
+      </trans-unit>
+      <trans-unit id="column.site" resname="column.site">
+        <source>Site</source>
+        <target>Site</target>
+        <note>key: column.site</note>
       </trans-unit>
       <trans-unit id="column.status" resname="column.status">
         <source>Status</source>

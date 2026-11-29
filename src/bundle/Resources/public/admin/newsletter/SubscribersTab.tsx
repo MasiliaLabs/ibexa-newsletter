@@ -17,7 +17,7 @@ import type { Api } from './api';
 import { EditSubscriberDialog } from './EditSubscriberDialog';
 import { ImportDialog } from './ImportDialog';
 import { t } from './messages';
-import { canResend, exportUrl, pageAfterRemoval, subscriberDataUrl, tagStatus } from './query';
+import { canResend, exportUrl, pageAfterRemoval, siteFilterOptions, subscriberDataUrl, tagStatus } from './query';
 import { STATUSES } from './types';
 import type { Filters, ListsData, SubscriberDto } from './types';
 import { PAGE_SIZE, useSubscribers } from './useSubscribers';
@@ -143,6 +143,13 @@ export function SubscribersTab({ api, base, lists, filters, onFilters, onChanged
                 actions={actions}
             >
                 <FilterSelect
+                    label={t('filter.site')}
+                    value={filters.site}
+                    onChange={(site) => change({ ...filters, site })}
+                    emptyLabel={t('filter.site.all')}
+                    options={siteFilterOptions(lists.sites)}
+                />
+                <FilterSelect
                     label={t('filter.list')}
                     value={filters.list}
                     onChange={(list) => change({ ...filters, list })}
@@ -166,7 +173,7 @@ export function SubscribersTab({ api, base, lists, filters, onFilters, onChanged
                     rows={page?.items ?? []}
                     label={t('subscribers.title')}
                     rowKey={(subscriber) => String(subscriber.id)}
-                    empty={{ info: filters.query !== '' || filters.list !== '' || filters.status !== '' ? t('subscribers.none_found') : t('subscribers.empty') }}
+                    empty={{ info: filters.query !== '' || filters.site !== '' || filters.list !== '' || filters.status !== '' ? t('subscribers.none_found') : t('subscribers.empty') }}
                 />
             </div>
             {page !== null ? (
