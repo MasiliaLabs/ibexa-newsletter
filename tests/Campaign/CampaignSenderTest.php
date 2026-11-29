@@ -97,7 +97,7 @@ final class CampaignSenderTest extends TestCase
                 return [];
             }
         };
-        $renderer = new CampaignRenderer($scope, $twig, $items, $provider, $subscriptions, $urls);
+        $renderer = new CampaignRenderer($scope, $twig, $items, $provider, $subscriptions, $urls, new \Masilia\IbexaNewsletter\Campaign\RouterSiteBase($urls));
 
         return new CampaignSender($this->campaigns, $this->deliveries, new DoctrineSubscriberDirectory($this->em), $renderer, $this->mailer, $this->bus, new SendingSettings(batchSize: $batchSize, messagesPerMinute: 60, maxAttempts: 3), new NullLogger());
     }

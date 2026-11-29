@@ -95,7 +95,7 @@ final class CampaignWorld
             {
                 return [];
             }
-        }, $provider, $subscriptions, $urls);
+        }, $provider, $subscriptions, $urls, new \Masilia\IbexaNewsletter\Campaign\RouterSiteBase($urls));
         $settings = new SendingSettings(batchSize: 2, messagesPerMinute: 60, confirmAbove: $confirmAbove);
         $this->sender = new CampaignSender($this->campaigns, $this->deliveries, $directory, $renderer, $this->mailer, $this->bus, $settings, new NullLogger());
         $this->admin = new CampaignAdmin($this->campaigns, $this->deliveries, $this->lists, $directory, new class implements SiteAccessChoices {

@@ -35,6 +35,7 @@ final readonly class IbexaContentItems implements ContentItems
         private ConfigResolverInterface $config,
         private NewsletterSettingsProvider $settings,
         private NonAdminSiteaccessResolver $sites,
+        private SiteBase $siteBase,
         private LoggerInterface $logger,
     ) {
     }
@@ -82,13 +83,14 @@ final readonly class IbexaContentItems implements ContentItems
         }
         // The address is the one of the site that shows the content: its host and prefix, as Ibexa builds them for a siteaccess (a content
         // of another site than the campaign's is linked on that site, not on the campaign's).
-        $served = self::choose(array_values(array_map(static fn ($candidate): string => $candidate->name, $this->sites->getSiteAccessesListForLocation($location))), $preferred);
+        $serving = array_values(array_map(static fn ($candidate): string => $candidate->name, $this->sites->getSiteAccessesListForLocation($location)));
+        $served = self::choose($serving, $preferred, $this->rootDepths($serving));
         if ($served !== null) {
             $url = $this->router->generate(UrlAliasRouter::URL_ALIAS_ROUTE_NAME, ['locationId' => $location->getId(), 'siteaccess' => $served], UrlGeneratorInterface::ABSOLUTE_URL);
             $origin = $url;
         } else {
-            $url = ($settings->baseUrl ?? '').$this->router->generate(UrlAliasRouter::URL_ALIAS_ROUTE_NAME, ['location' => $location], UrlGeneratorInterface::ABSOLUTE_PATH);
-            $origin = $settings->baseUrl;
+            $origin = $this->siteBase->for($preferred);
+            $url = $origin.$this->router->generate(UrlAliasRouter::URL_ALIAS_ROUTE_NAME, ['location' => $location], UrlGeneratorInterface::ABSOLUTE_PATH);
         }
 
         return new ContentItem(
@@ -102,13 +104,44 @@ final readonly class IbexaContentItems implements ContentItems
     }
 
     /**
-     * The siteaccess to link a content on: the campaign's own when it shows the content, else the first that does; none when no site shows it.
+     * The siteaccess to link a content on: the campaign's own when it shows the content; else the one whose root is the deepest on the
+     * content's path (the site of its own, not the technical siteaccess whose root is the whole tree); none when no site shows it.
      *
-     * @param list<string> $serving The siteaccesses that show the content
+     * @param list<string>       $serving The siteaccesses that show the content
+     * @param array<string, int> $depths  The depth of the root location of each (the deeper is the more particular)
      */
-    public static function choose(array $serving, string $preferred): ?string
+    public static function choose(array $serving, string $preferred, array $depths = []): ?string
     {
-        return in_array($preferred, $serving, true) ? $preferred : ($serving[0] ?? null);
+        if (in_array($preferred, $serving, true)) {
+            return $preferred;
+        }
+        $best = null;
+        foreach ($serving as $name) {
+            if ($best === null || ($depths[$name] ?? 0) > ($depths[$best] ?? 0)) {
+                $best = $name;
+            }
+        }
+
+        return $best;
+    }
+
+    /**
+     * @param list<string> $names
+     *
+     * @return array<string, int>
+     */
+    private function rootDepths(array $names): array
+    {
+        $depths = [];
+        foreach ($names as $name) {
+            try {
+                $depths[$name] = $this->locations->loadLocation((int) $this->config->getParameter('content.tree_root.location_id', null, $name))->depth;
+            } catch (Throwable) {
+                $depths[$name] = 0;
+            }
+        }
+
+        return $depths;
     }
 
     /** The first language of the siteaccess that the content has. */
@@ -126,7 +159,7 @@ final readonly class IbexaContentItems implements ContentItems
     /**
      * @param list<string> $names
      */
-    private function image(Content $content, string $language, array $names, string $variation, ?string $baseUrl): ?string
+    private function image(Content $content, string $language, array $names, string $variation, string $baseUrl): ?string
     {
         foreach ($names as $name) {
             $field = $content->getField($name, $language);
@@ -147,17 +180,24 @@ final readonly class IbexaContentItems implements ContentItems
         return null;
     }
 
-    /** An address that starts with the origin (scheme, host, port) of the site: the language prefix of the base address is not part of a file's. */
-    public static function absolute(string $uri, ?string $baseUrl): string
+    /**
+     * An address of a file on the origin (scheme, host, port) of the site: the language prefix of the base address is not part of a file's.
+     * Ibexa gives a file the host of the request it is made in (the admin the person works in, `localhost` in a worker): that host is the
+     * site's, not the context's, so only the path of the file is kept. (A CDN in front of the site is the site's host.)
+     */
+    public static function absolute(string $uri, string $baseUrl): string
     {
-        if (preg_match('#^https?://#i', $uri) === 1 || $baseUrl === null) {
-            return $uri;
-        }
         $parts = parse_url($baseUrl);
         if (!is_array($parts) || !isset($parts['scheme'], $parts['host'])) {
             return $uri;
         }
+        $origin = $parts['scheme'].'://'.$parts['host'].(isset($parts['port']) ? ':'.$parts['port'] : '');
+        if (preg_match('#^https?://#i', $uri) === 1) {
+            $file = parse_url($uri);
 
-        return $parts['scheme'].'://'.$parts['host'].(isset($parts['port']) ? ':'.$parts['port'] : '').'/'.ltrim($uri, '/');
+            return is_array($file) ? $origin.($file['path'] ?? '/').(isset($file['query']) ? '?'.$file['query'] : '') : $uri;
+        }
+
+        return $origin.'/'.ltrim($uri, '/');
     }
 }
