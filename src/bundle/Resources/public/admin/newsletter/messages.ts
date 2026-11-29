@@ -93,6 +93,8 @@ export const DEFAULTS: Readonly<Record<string, string>> = {
     'list.identifier.invalid': 'Lower case letters, digits, “-” and “_” (64 at most), starting with a letter or a digit.',
     'list.name.empty': 'Give the list a name.',
     'list.name.long': '255 characters at most.',
+    'list.sites': 'Sites',
+    'list.sites.hint': 'The sites (and their languages) that use this list: their subscribe forms add people to it and their campaigns go to it. A site has one list: choosing it here takes it from the list it had.',
     'list.description': 'Description',
     'list.delete.title': 'Delete this list?',
     'list.delete.text': 'The list “%name%” is deleted. This cannot be undone.',

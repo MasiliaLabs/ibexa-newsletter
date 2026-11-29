@@ -4,8 +4,11 @@ declare(strict_types=1);
 
 namespace Masilia\IbexaNewsletter\Admin;
 
+use Masilia\IbexaNewsletter\Campaign\SiteAccessChoices;
+use Masilia\IbexaNewsletter\Campaign\SiteGroups;
 use Masilia\IbexaNewsletter\Campaign\SiteLists;
 use Masilia\IbexaNewsletter\Persistence\Entity\NewsletterList;
+use Masilia\IbexaNewsletter\Persistence\ListSiteStore;
 use Masilia\IbexaNewsletter\Persistence\ListStore;
 use Masilia\IbexaNewsletter\Persistence\SubscriberDirectory;
 use Masilia\IbexaNewsletter\Security\NewsletterAccess;
@@ -25,6 +28,9 @@ final readonly class ListAdmin
         private SubscriberDirectory $directory,
         private SiteLists $sites,
         private NewsletterAccess $access,
+        private ListSiteStore $links,
+        private SiteAccessChoices $choices,
+        private SiteGroups $groups,
     ) {
     }
 
@@ -50,6 +56,52 @@ final readonly class ListAdmin
         $allowed = $this->access->allowedLists('view_subscribers');
 
         return $allowed === null ? $rows : array_values(array_filter($rows, static fn (array $row): bool => in_array($row['identifier'], $allowed, true)));
+    }
+
+    /**
+     * The sites a list can be given to, with the siteaccesses (languages) under each: those that the role covers.
+     *
+     * @return list<array{site: string, name: string, siteaccesses: list<string>}>
+     */
+    public function catalog(): array
+    {
+        $catalog = [];
+        foreach ($this->groups->groups() as $group) {
+            $covered = array_values(array_filter($group['siteaccesses'], fn (string $name): bool => $this->access->canSiteAccess($name, 'view_subscribers')));
+            if ($covered !== []) {
+                $catalog[] = ['site' => $group['site'], 'name' => $group['name'], 'siteaccesses' => $covered];
+            }
+        }
+
+        return $catalog;
+    }
+
+    /**
+     * The siteaccesses a list belongs to are exactly these: each leaves the list it had (and falls back to its `list_id` setting when it
+     * has no list any more). The role has to cover every siteaccess that changes (those taken and those let go) and the list.
+     *
+     * @param list<string> $siteaccesses
+     *
+     * @return list<string> The siteaccesses of the list now
+     */
+    public function linkSites(string $identifier, array $siteaccesses): array
+    {
+        $this->lists->byIdentifier($identifier) ?? throw AdminError::notFound(sprintf('There is no list "%s".', $identifier));
+        $this->guard($identifier);
+        $siteaccesses = array_values(array_unique($siteaccesses));
+        $unknown = array_values(array_diff($siteaccesses, $this->choices->names()));
+        if ($unknown !== []) {
+            throw AdminError::invalid('Some of these are not sites.', array_map(static fn (string $name): array => ['path' => 'siteaccesses', 'message' => sprintf('"%s" is not a site.', $name)], $unknown));
+        }
+        $changing = array_values(array_unique([...$siteaccesses, ...array_keys(array_filter($this->links->all(), static fn (string $list): bool => $list === $identifier))]));
+        foreach ($changing as $name) {
+            if (!$this->access->canSiteAccess($name, 'manage_subscribers')) {
+                throw AdminError::forbidden(sprintf('Your role does not cover the site "%s" for this.', $name));
+            }
+        }
+        $this->links->replace($identifier, $siteaccesses);
+
+        return $siteaccesses;
     }
 
     public function create(string $identifier, string $name, ?string $description): NewsletterList
@@ -102,6 +154,7 @@ final readonly class ListAdmin
         if ($total > 0) {
             throw AdminError::conflict(sprintf('The list "%s" has %d subscriber(s): move or erase them first.', $identifier, $total));
         }
+        $this->links->forget($identifier);
         $this->lists->remove($list);
     }
 

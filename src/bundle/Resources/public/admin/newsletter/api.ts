@@ -19,6 +19,7 @@ export function createApi(fetcher: Fetcher, failed: string, base: string) {
     return {
         lists: () => request<ListsData>(fetcher, 'GET', `${base}/lists`, undefined, failed),
         createList: (fields: ListFields) => request<ListFields>(fetcher, 'POST', `${base}/lists`, fields, failed),
+        linkSites: (identifier: string, siteaccesses: string[]) => request<{ identifier: string; siteaccesses: string[] }>(fetcher, 'PUT', `${list(identifier)}/sites`, { siteaccesses }, failed),
         updateList: (identifier: string, fields: Pick<ListFields, 'name' | 'description'>) => request<ListFields>(fetcher, 'PATCH', list(identifier), fields, failed),
         deleteList: (identifier: string) => request<null>(fetcher, 'DELETE', list(identifier), undefined, failed),
         subscribers: (filters: Filters, page: number, limit: number) => request<SubscribersPage>(fetcher, 'GET', `${base}/subscribers?${subscribersQuery(filters, page, limit)}`, undefined, failed),

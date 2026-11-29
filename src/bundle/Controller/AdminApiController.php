@@ -58,6 +58,7 @@ final class AdminApiController extends Controller
             'canExport' => $this->isGranted(new Attribute('masilia_newsletter', 'export_subscribers')),
             'canSend' => $this->isGranted(new Attribute('masilia_newsletter', 'send')),
             'items' => $this->lists->all(),
+            'sites' => $this->lists->catalog(),
         ]);
     }
 
@@ -82,6 +83,21 @@ final class AdminApiController extends Controller
             $list = $this->lists->update($identifier, self::text($body, 'name'), self::nullableText($body, 'description'));
 
             return new JsonResponse(['identifier' => $list->getIdentifier(), 'name' => $list->getName(), 'description' => $list->getDescription()]);
+        });
+    }
+
+    /** The sites (siteaccesses) a list belongs to: exactly the ones given; each leaves the list it had. */
+    #[Route('/lists/{identifier}/sites', name: self::ROUTE_PREFIX.'list_sites', requirements: ['identifier' => '[a-z0-9_-]+'], methods: ['PUT'])]
+    public function linkSites(Request $request, string $identifier): JsonResponse
+    {
+        return $this->guarded(function () use ($request, $identifier): JsonResponse {
+            $this->denyAccessUnlessGranted(new Attribute('masilia_newsletter', 'manage_subscribers'));
+            $sites = self::body($request)['siteaccesses'] ?? null;
+            if (!is_array($sites)) {
+                throw AdminError::invalid('Give the siteaccesses of the list.', [['path' => 'siteaccesses', 'message' => 'A list of siteaccess names.']]);
+            }
+
+            return new JsonResponse(['identifier' => $identifier, 'siteaccesses' => $this->lists->linkSites($identifier, array_values(array_filter($sites, is_string(...))))]);
         });
     }
 

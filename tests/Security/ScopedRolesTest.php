@@ -7,7 +7,6 @@ namespace Masilia\IbexaNewsletter\Tests\Security;
 use Doctrine\ORM\EntityManagerInterface;
 use Ibexa\Contracts\Core\Repository\ContentService;
 use Masilia\IbexaNewsletter\Admin\AdminError;
-use Masilia\IbexaNewsletter\Admin\ListAdmin;
 use Masilia\IbexaNewsletter\Admin\SubscriberAdmin;
 use Masilia\IbexaNewsletter\Persistence\DoctrineConsentStore;
 use Masilia\IbexaNewsletter\Persistence\DoctrineDeliveryStore;
@@ -146,7 +145,7 @@ final class ScopedRolesTest extends TestCase
     {
         $w = $this->world(['africa']);
         $w->lists->ensure('extra', 'Extra');
-        $lists = new ListAdmin($w->lists, new DoctrineSubscriberDirectory($w->em), $w->sites, new FakeAccess(['africa'], $w->sites));
+        $lists = $w->listAdmin(new FakeAccess(['africa'], $w->sites));
 
         self::assertSame(['africa'], array_column($lists->all(), 'identifier'));
         $this->forbidden(fn () => $lists->create('new', 'New', null));
@@ -154,7 +153,7 @@ final class ScopedRolesTest extends TestCase
         $this->forbidden(fn () => $lists->update('imal', 'X', null));
         $this->forbidden(fn () => $lists->delete('imal'));
 
-        $open = new ListAdmin($w->lists, new DoctrineSubscriberDirectory($w->em), $w->sites, new FakeAccess(null, $w->sites));
+        $open = $w->listAdmin(new FakeAccess(null, $w->sites));
         self::assertSame('new', $open->create('new', 'New', null)->getIdentifier(), 'an unlimited role makes lists');
         self::assertContains('extra', array_column($open->all(), 'identifier'));
     }

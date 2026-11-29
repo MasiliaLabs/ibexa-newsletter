@@ -10,11 +10,13 @@ use Masilia\IbexaNewsletter\Admin\CsvExporter;
 use Masilia\IbexaNewsletter\Admin\CsvImporter;
 use Masilia\IbexaNewsletter\Admin\ListAdmin;
 use Masilia\IbexaNewsletter\Admin\SubscriberAdmin;
+use Masilia\IbexaNewsletter\Campaign\RegistrySiteGroups;
 use Masilia\IbexaNewsletter\Persistence\DoctrineCampaignStore;
 use Masilia\IbexaNewsletter\Persistence\DoctrineConsentStore;
 use Masilia\IbexaNewsletter\Persistence\DoctrineDeliveryStore;
 use Masilia\IbexaNewsletter\Persistence\DoctrineErasureStore;
 use Masilia\IbexaNewsletter\Persistence\DoctrineEventStore;
+use Masilia\IbexaNewsletter\Persistence\DoctrineListSiteStore;
 use Masilia\IbexaNewsletter\Persistence\DoctrineListStore;
 use Masilia\IbexaNewsletter\Persistence\DoctrineSubscriberDirectory;
 use Masilia\IbexaNewsletter\Persistence\DoctrineSubscriberStore;
@@ -26,6 +28,7 @@ use Masilia\IbexaNewsletter\Subscription\SubscriptionMailer;
 use Masilia\IbexaNewsletter\Subscription\Subscriptions;
 use Masilia\IbexaNewsletter\Tests\Support\CountingMailer;
 use Masilia\IbexaNewsletter\Tests\Support\FakeAccess;
+use Masilia\IbexaNewsletter\Tests\Support\FakeChoices;
 use Masilia\IbexaNewsletter\Tests\Support\FakeSiteLists;
 use Masilia\IbexaNewsletter\Tests\Support\TestDatabase;
 use Masilia\IbexaNewsletter\Tests\Support\TestSettings;
@@ -81,7 +84,7 @@ final class AdminApiControllerTest extends TestCase
 
         $controller = new AdminApiController(
             new SubscriberAdmin($directory, $this->store, $this->lists, $subscriptions, new SubscriberEraser($directory, $consents, new DoctrineErasureStore($em)), new SubscriberDataExport($consents), new FakeAccess()),
-            new ListAdmin($this->lists, $directory, new FakeSiteLists(), new FakeAccess()),
+            new ListAdmin($this->lists, $directory, new FakeSiteLists(), new FakeAccess(), new DoctrineListSiteStore($em), $choices = new FakeChoices(), new RegistrySiteGroups($choices)),
             new CsvImporter($this->store, $consents, $this->lists),
             new CsvExporter(),
             new Dashboard(new DoctrineCampaignStore($em), new DoctrineDeliveryStore($em), new DoctrineEventStore($em), $directory, $this->lists, new FakeAccess()),
@@ -285,5 +288,27 @@ final class AdminApiControllerTest extends TestCase
         self::assertCount(7, $data['series']);
         self::assertSame(1, $data['subscribed']);
         self::assertSame(404, $controller->listStats(new Request(), 'nope')->getStatusCode());
+    }
+
+    public function testTheSitesOfAListAreGivenByTheApiAndTheCatalogComesWithTheLists(): void
+    {
+        $controller = $this->controller(['view_subscribers', 'manage_subscribers']);
+        $this->lists->ensure('fr', 'FR');
+
+        $catalog = self::data($controller->lists())['sites'];
+        self::assertSame([['site' => 'site', 'name' => 'site', 'siteaccesses' => ['site']], ['site' => 'site_fr', 'name' => 'site_fr', 'siteaccesses' => ['site_fr']]], $catalog);
+
+        $done = $controller->linkSites(self::json(['siteaccesses' => ['site_fr']]), 'fr');
+        self::assertSame(200, $done->getStatusCode());
+        self::assertSame(['identifier' => 'fr', 'siteaccesses' => ['site_fr']], self::data($done));
+        self::assertSame(422, $controller->linkSites(self::json(['siteaccesses' => ['admin']]), 'fr')->getStatusCode());
+        self::assertSame(422, $controller->linkSites(self::json([]), 'fr')->getStatusCode());
+        self::assertSame(404, $controller->linkSites(self::json(['siteaccesses' => []]), 'nope')->getStatusCode());
+    }
+
+    public function testLinkingNeedsThePolicyManage(): void
+    {
+        $this->expectException(\Symfony\Component\Security\Core\Exception\AccessDeniedException::class);
+        $this->controller(['view_subscribers'])->linkSites(self::json(['siteaccesses' => []]), 'fr');
     }
 }

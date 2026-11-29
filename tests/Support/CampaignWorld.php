@@ -8,15 +8,17 @@ use Doctrine\ORM\EntityManagerInterface;
 use Ibexa\Contracts\Core\Repository\ContentService;
 use Masilia\IbexaNewsletter\Admin\CampaignAdmin;
 use Masilia\IbexaNewsletter\Admin\ContentNames;
+use Masilia\IbexaNewsletter\Admin\ListAdmin;
 use Masilia\IbexaNewsletter\Campaign\CampaignRenderer;
 use Masilia\IbexaNewsletter\Campaign\CampaignSender;
 use Masilia\IbexaNewsletter\Campaign\ContentItems;
+use Masilia\IbexaNewsletter\Campaign\RegistrySiteGroups;
 use Masilia\IbexaNewsletter\Campaign\ScopeRunner;
 use Masilia\IbexaNewsletter\Campaign\SendingSettings;
-use Masilia\IbexaNewsletter\Campaign\SiteAccessChoices;
 use Masilia\IbexaNewsletter\Persistence\DoctrineCampaignStore;
 use Masilia\IbexaNewsletter\Persistence\DoctrineDeliveryStore;
 use Masilia\IbexaNewsletter\Persistence\DoctrineEventStore;
+use Masilia\IbexaNewsletter\Persistence\DoctrineListSiteStore;
 use Masilia\IbexaNewsletter\Persistence\DoctrineListStore;
 use Masilia\IbexaNewsletter\Persistence\DoctrineSubscriberDirectory;
 use Masilia\IbexaNewsletter\Persistence\DoctrineSubscriberStore;
@@ -61,6 +63,12 @@ final class CampaignWorld
 
     public CampaignRenderer $renderer;
 
+    public FakeChoices $choices;
+
+    public DoctrineListSiteStore $links;
+
+    private readonly DoctrineSubscriberDirectory $directory;
+
     public function __construct(ContentService $contents, int $confirmAbove = 1000, ?NewsletterAccess $access = null, array $sites = ['site' => 'fr', 'site_fr' => 'fr'])
     {
         $this->em = TestDatabase::entityManager();
@@ -104,17 +112,9 @@ final class CampaignWorld
         }, $provider, $subscriptions, $urls, new \Masilia\IbexaNewsletter\Campaign\RouterSiteBase($urls));
         $settings = new SendingSettings(batchSize: 2, messagesPerMinute: 60, confirmAbove: $confirmAbove);
         $this->sender = new CampaignSender($this->campaigns, $this->deliveries, $directory, $renderer, $this->mailer, $this->bus, $settings, new NullLogger());
-        $this->admin = new CampaignAdmin($this->campaigns, $this->deliveries, $this->lists, $directory, new readonly class(array_keys($sites)) implements SiteAccessChoices {
-            /** @param list<string> $names */
-            public function __construct(private array $names)
-            {
-            }
-
-            public function names(): array
-            {
-                return $this->names;
-            }
-        }, $this->sites, $renderer, $this->sender, $settings, new ContentNames($contents), $this->events, $access ?? new FakeAccess());
+        $this->links = new DoctrineListSiteStore($this->em);
+        $this->directory = $directory;
+        $this->admin = new CampaignAdmin($this->campaigns, $this->deliveries, $this->lists, $directory, $this->choices = new FakeChoices(array_keys($sites)), $this->sites, $renderer, $this->sender, $settings, new ContentNames($contents), $this->events, $access ?? new FakeAccess());
         foreach (array_unique($sites) as $list) {
             $this->lists->ensure($list, strtoupper($list));
         }
@@ -133,5 +133,11 @@ final class CampaignWorld
     public static function valid(): array
     {
         return ['name' => 'May', 'subject' => 'News of May', 'preheader' => 'Read it', 'list' => 'fr', 'siteaccess' => 'site_fr', 'intro' => "Hello.\n\nBye.", 'contents' => [3, '4', 3, 0, 'x']];
+    }
+
+    /** The admin of the lists over the same stores, for a role (no limitation by default). */
+    public function listAdmin(?NewsletterAccess $access = null): ListAdmin
+    {
+        return new ListAdmin($this->lists, $this->directory, $this->sites, $access ?? new FakeAccess(), $this->links, $this->choices, new RegistrySiteGroups($this->choices));
     }
 }

@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 
-import { MAX_IMPORT_BYTES, barHeights, campaignActions, campaignBody, campaignFormProblems, campaignTag, canResend, canRetry, exportUrl, fileProblem, importBody, isIdentifier, isoFromSeconds, listFormProblems, moveItem, nameMatches, pageAfterRemoval, parseAddresses, percent, progress, slugify, statsCsvUrl, subscriberDataUrl, subscribersQuery, tagStatus } from './query';
+import { MAX_IMPORT_BYTES, barHeights, campaignActions, campaignBody, campaignFormProblems, campaignTag, canResend, canRetry, exportUrl, fileProblem, importBody, isIdentifier, isoFromSeconds, listFormProblems, moveItem, nameMatches, pageAfterRemoval, parseAddresses, percent, progress, siteName, siteOptions, sitesChanged, slugify, statsCsvUrl, subscriberDataUrl, subscribersQuery, tagStatus } from './query';
 
 const none = { query: '', list: '', status: '' as const };
 
@@ -153,4 +153,22 @@ test('a rate is written without a useless decimal, and the csv has its address',
     assert.equal(percent(12), '12 %');
     assert.equal(percent(0), '0 %');
     assert.equal(statsCsvUrl('/admin/api/masilia/newsletter', 4), '/admin/api/masilia/newsletter/campaigns/4/stats.csv');
+});
+
+test('the sites picker lists each siteaccess under its site and writes a plain siteaccess once', () => {
+    const groups = [{ site: 'imal', name: 'IMAL Initiative', siteaccesses: ['site', 'site_fr'] }, { site: 'africa', name: 'africa', siteaccesses: ['africa'] }];
+
+    assert.deepEqual(siteOptions(groups), [
+        { value: 'site', label: 'IMAL Initiative · site' },
+        { value: 'site_fr', label: 'IMAL Initiative · site_fr' },
+        { value: 'africa', label: 'africa' },
+    ]);
+    assert.equal(siteName(groups, 'site_fr'), 'IMAL Initiative');
+    assert.equal(siteName(groups, 'unknown'), 'unknown');
+});
+
+test('two sets of siteaccesses differ only by what they hold, not by their order', () => {
+    assert.equal(sitesChanged(['a', 'b'], ['b', 'a']), false);
+    assert.equal(sitesChanged(['a'], ['a', 'b']), true);
+    assert.equal(sitesChanged([], []), false);
 });

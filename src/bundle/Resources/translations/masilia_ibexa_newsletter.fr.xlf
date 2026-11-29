@@ -457,6 +457,16 @@
         <target>255 caractères au plus.</target>
         <note>key: list.name.long</note>
       </trans-unit>
+      <trans-unit id="list.sites" resname="list.sites">
+        <source>Sites</source>
+        <target>Sites</target>
+        <note>key: list.sites</note>
+      </trans-unit>
+      <trans-unit id="list.sites.hint" resname="list.sites.hint">
+        <source>The sites (and their languages) that use this list: their subscribe forms add people to it and their campaigns go to it. A site has one list: choosing it here takes it from the list it had.</source>
+        <target>Les sites (et leurs langues) qui utilisent cette liste : leurs formulaires y inscrivent les gens et leurs campagnes y partent. Un site a une seule liste : le choisir ici le retire de celle qu’il avait.</target>
+        <note>key: list.sites.hint</note>
+      </trans-unit>
       <trans-unit id="list.description" resname="list.description">
         <source>Description</source>
         <target>Description</target>
