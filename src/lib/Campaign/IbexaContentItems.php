@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Masilia\IbexaNewsletter\Campaign;
 
+use Ibexa\AdminUi\Siteaccess\NonAdminSiteaccessResolver;
 use Ibexa\Contracts\Core\Repository\ContentService;
 use Ibexa\Contracts\Core\Repository\LocationService;
 use Ibexa\Contracts\Core\Repository\Repository;
@@ -33,6 +34,7 @@ final readonly class IbexaContentItems implements ContentItems
         private VariationHandler $variations,
         private ConfigResolverInterface $config,
         private NewsletterSettingsProvider $settings,
+        private NonAdminSiteaccessResolver $sites,
         private LoggerInterface $logger,
     ) {
     }
@@ -42,7 +44,7 @@ final readonly class IbexaContentItems implements ContentItems
         $items = [];
         foreach ($campaign->getContentIds() as $id) {
             try {
-                $item = $this->repository->sudo(fn (): ?ContentItem => $this->item($id));
+                $item = $this->repository->sudo(fn (): ?ContentItem => $this->item($id, $campaign->getSiteaccess()));
             } catch (Throwable $e) {
                 $this->logger->warning('A content of a newsletter campaign is left out: {message}', ['id' => $id, 'message' => $e->getMessage()]);
                 continue;
@@ -55,7 +57,7 @@ final readonly class IbexaContentItems implements ContentItems
         return $items;
     }
 
-    private function item(int $id): ?ContentItem
+    private function item(int $id, string $preferred): ?ContentItem
     {
         $content = $this->contents->loadContent($id);
         $info = $content->contentInfo;
@@ -78,16 +80,35 @@ final readonly class IbexaContentItems implements ContentItems
         foreach ($content->getFieldsByLanguage($language) as $field) {
             $values[$field->fieldDefIdentifier] = $field->value;
         }
-        $path = $this->router->generate(UrlAliasRouter::URL_ALIAS_ROUTE_NAME, ['location' => $location], UrlGeneratorInterface::ABSOLUTE_PATH);
+        // The address is the one of the site that shows the content: its host and prefix, as Ibexa builds them for a siteaccess (a content
+        // of another site than the campaign's is linked on that site, not on the campaign's).
+        $served = self::choose(array_values(array_map(static fn ($candidate): string => $candidate->name, $this->sites->getSiteAccessesListForLocation($location))), $preferred);
+        if ($served !== null) {
+            $url = $this->router->generate(UrlAliasRouter::URL_ALIAS_ROUTE_NAME, ['locationId' => $location->getId(), 'siteaccess' => $served], UrlGeneratorInterface::ABSOLUTE_URL);
+            $origin = $url;
+        } else {
+            $url = ($settings->baseUrl ?? '').$this->router->generate(UrlAliasRouter::URL_ALIAS_ROUTE_NAME, ['location' => $location], UrlGeneratorInterface::ABSOLUTE_PATH);
+            $origin = $settings->baseUrl;
+        }
 
         return new ContentItem(
             $id,
             $content->getVersionInfo()->getName($language) ?? $content->getName() ?? (string) $id,
             ItemText::shorten((string) ItemText::firstFilled($values, ItemText::names($settings->summaryFields))),
-            $this->image($content, $language, ItemText::names($settings->imageFields), $settings->imageVariation, $settings->baseUrl),
-            ($settings->baseUrl ?? '').$path,
+            $this->image($content, $language, ItemText::names($settings->imageFields), $settings->imageVariation, $origin),
+            $url,
             $content,
         );
+    }
+
+    /**
+     * The siteaccess to link a content on: the campaign's own when it shows the content, else the first that does; none when no site shows it.
+     *
+     * @param list<string> $serving The siteaccesses that show the content
+     */
+    public static function choose(array $serving, string $preferred): ?string
+    {
+        return in_array($preferred, $serving, true) ? $preferred : ($serving[0] ?? null);
     }
 
     /** The first language of the siteaccess that the content has. */

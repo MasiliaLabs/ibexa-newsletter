@@ -4,6 +4,9 @@ All notable changes to `masilia/ibexa-newsletter` are documented here. The forma
 
 ## [Unreleased]
 
+### Fixed
+- The link of a content in a campaign is now on the site that shows it (its host and prefix, resolved by Ibexa's own siteaccess resolver for the location), the campaign's own site when that one shows it. It was built on the campaign's site, which 404s for a content of another site.
+
 ### Added
 - Capabilities for the assistant of `masilia/ibexa-ai`: `newsletter.lists.list`, `newsletter.subscribers.count`, `newsletter.campaign.draft`, `.preview`, `.test_send`, `.send` (destructive tier; the card says how many people, and a stale number is refused) and `.report`, each behind the policy it needs; the skill that tells the assistant how to use them; and a selftest scenario that sends nothing.
 - The dashboard: the numbers of a campaign (mails, bounces, complaints, departures, and, when measured, openings, clicks and the links followed, with rates of the mails sent) in its report, with a CSV export; the growth of a list day by day over 7 to 365 days. API `GET /campaigns/{id}/stats[.csv]` and `GET /lists/{identifier}/stats`.
