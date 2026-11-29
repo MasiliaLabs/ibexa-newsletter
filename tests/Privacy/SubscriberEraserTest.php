@@ -22,15 +22,21 @@ final class SubscriberEraserTest extends TestCase
         $directory = new DoctrineSubscriberDirectory($em);
         $consents = new DoctrineConsentStore($em);
         $erasures = new DoctrineErasureStore($em);
-        $ada = (new Subscriber())->setEmail('ada@example.org')->setName('Ada Lovelace')->setListId('fr');
-        $bob = (new Subscriber())->setEmail('bob@example.org')->setListId('fr');
+        $ada = (new Subscriber())->setEmail('ada@example.org')->setName('Ada Lovelace')->setListId('fr')->setConfirmed(true);
+        $bob = (new Subscriber())->setEmail('bob@example.org')->setListId('fr')->setConfirmed(true);
         $em->persist($ada);
         $em->persist($bob);
         $em->flush();
         $consents->record($ada, 'text', '1', '203.0.113.0', 'form');
         $consents->record($bob, 'text', '1', null, 'form');
 
-        (new SubscriberEraser($directory, $consents, $erasures))->erase($ada, SubscriberEraser::SOURCE_CLI);
+        $deliveries = new \Masilia\IbexaNewsletter\Persistence\DoctrineDeliveryStore($em);
+        $deliveries->prepare(1, 'fr');
+        self::assertSame(2, $deliveries->counts(1)['pending']);
+
+        (new SubscriberEraser($directory, $consents, $erasures, $deliveries))->erase($ada, SubscriberEraser::SOURCE_CLI);
+
+        self::assertSame(1, $deliveries->counts(1)['pending'], 'the lines of the person go with them');
 
         self::assertSame([], $directory->byEmail('ada@example.org'));
         self::assertNotSame([], $directory->byEmail('bob@example.org'));
