@@ -28,6 +28,11 @@ services:
         resource: '../../../lib/Admin/'
         exclude: ['../../../lib/Admin/AdminError.php', '../../../lib/Admin/ImportReport.php']
 
+    Masilia\IbexaNewsletter\Campaign\:
+        resource: '../../../lib/Campaign/'
+        exclude: ['../../../lib/Campaign/CampaignStatus.php', '../../../lib/Campaign/DeliveryStatus.php', '../../../lib/Campaign/InvalidCampaignChange.php', '../../../lib/Campaign/UnknownSiteAccess.php', '../../../lib/Campaign/ContentItem.php', '../../../lib/Campaign/ItemText.php', '../../../lib/Campaign/HtmlToText.php', '../../../lib/Campaign/RenderedCampaign.php']
+    Masilia\IbexaNewsletter\Campaign\ScopeRunner: '@Masilia\IbexaNewsletter\Campaign\EventScopeRunner'
+    Masilia\IbexaNewsletter\Campaign\ContentItems: '@Masilia\IbexaNewsletter\Campaign\IbexaContentItems'
     Masilia\IbexaNewsletter\Privacy\:
         resource: '../../../lib/Privacy/'
         exclude: '../../../lib/Privacy/IpAnonymizer.php'

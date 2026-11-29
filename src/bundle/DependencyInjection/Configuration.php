@@ -31,6 +31,10 @@ final class Configuration extends SiteAccessAware\Configuration
             ->scalarNode('list_id')->info('The list of subscribers of the site: sites that give the same one share them, the others have their own (default: "default")')->end()
             ->scalarNode('consent_text')->info('What a visitor is told when they subscribe, kept as the proof of their consent (the text of the form, say)')->end()
             ->scalarNode('consent_version')->info('The version of that text: change it when the text changes (default "1")')->end()
+            ->scalarNode('base_url')->info('Where the links of a campaign start from, with the language prefix of the site if it has one ("https://example.org/fr"): a worker has no request to take it from')->end()
+            ->scalarNode('summary_fields')->info('Fields, comma separated: the first filled one is the summary of a content in a campaign')->end()
+            ->scalarNode('image_fields')->info('Fields, comma separated: the first filled one is the image of a content in a campaign')->end()
+            ->scalarNode('image_variation')->info('The image variation used in a campaign (default "medium")')->end()
             ->scalarNode('status_template')->info('The page of the links of the mails: has status (success|info|error), title and message')->end()
             ->append($this->rateLimit())
         ->end();
