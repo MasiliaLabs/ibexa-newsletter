@@ -13,6 +13,7 @@ use Masilia\IbexaNewsletter\Admin\ListAdmin;
 use Masilia\IbexaNewsletter\Admin\SubscriberAdmin;
 use Masilia\IbexaNewsletter\Persistence\Entity\Subscriber;
 use Masilia\IbexaNewsletter\Persistence\SubscriberDirectory;
+use Masilia\IbexaNewsletter\Stats\Dashboard;
 use Masilia\IbexaNewsletter\Subscription\SubscriberFilter;
 use Masilia\IbexaNewsletter\Subscription\SubscriberStatus;
 use Symfony\Component\HttpFoundation\JsonResponse;
@@ -41,6 +42,7 @@ final class AdminApiController extends Controller
         private readonly SubscriberDirectory $directory,
         private readonly CsvImporter $importer,
         private readonly CsvExporter $exporter,
+        private readonly Dashboard $dashboard,
     ) {
     }
 
@@ -94,6 +96,13 @@ final class AdminApiController extends Controller
 
             return new JsonResponse(null, Response::HTTP_NO_CONTENT);
         });
+    }
+
+    /** How a list grows over the last days (30 by default, 365 at most): who subscribed and who left, day by day. */
+    #[Route('/lists/{identifier}/stats', name: self::ROUTE_PREFIX.'list_stats', requirements: ['identifier' => '[a-z0-9_-]+'], methods: ['GET'])]
+    public function listStats(Request $request, string $identifier): JsonResponse
+    {
+        return $this->guarded(fn (): JsonResponse => new JsonResponse($this->dashboard->list($identifier, $request->query->getInt('days', 30))));
     }
 
     #[Route('/subscribers', name: self::ROUTE_PREFIX.'subscribers', methods: ['GET'])]

@@ -29,11 +29,12 @@ type Dialogs =
 interface CampaignsTabProps {
     api: Api;
     lists: ListsData;
+    base: string;
     udw: Record<string, unknown>;
 }
 
 /** The campaigns: made, edited, previewed, tried, scheduled, sent, followed and, when some mails failed, tried again. */
-export function CampaignsTab({ api, lists, udw }: CampaignsTabProps): React.ReactElement {
+export function CampaignsTab({ api, lists, base, udw }: CampaignsTabProps): React.ReactElement {
     const { data, loading, failed, reload } = useCampaigns(api);
     const [dialog, setDialog] = useState<Dialogs | null>(null);
     const [busy, setBusy] = useState(false);
@@ -205,6 +206,7 @@ export function CampaignsTab({ api, lists, udw }: CampaignsTabProps): React.Reac
                 <ReportDialog
                     api={api}
                     campaign={dialog.campaign}
+                    base={base}
                     onRetry={() => void run(async () => {
                         const result = await api.retryCampaign(dialog.campaign.id);
 

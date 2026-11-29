@@ -124,6 +124,10 @@ masilia_ibexa_newsletter:
 
 An address that bounced for good, or complained, is **refused** from then on in every list that has it: it gets nothing more (what waited for it is skipped), and a visitor who tries to subscribe with it is not told. Events are kept for the dashboard with the campaign whose mail they were about.
 
+## The numbers
+
+In the **report** of a campaign (Campaigns tab): mails sent, failed, waiting; bounces (for good, for now), complaints and who left from that mail, each with its rate of the mails sent; and, when the campaign was measured, the people who opened it and followed a link, with the links that were followed. **Export the numbers (CSV)** gives the same as a spreadsheet. In the **Lists** tab each list has a growth view: who subscribed and who left, day by day over 7, 30, 90 or 365 days, with the figures of every status today. API: `GET /campaigns/{id}/stats` and `/stats.csv` (policy `send`), `GET /lists/{identifier}/stats?days=30` (policy `view_subscribers`).
+
 ## Campaigns: how a mail goes out
 
 A campaign has a name, a subject, an introduction (plain text, in paragraphs), Ibexa contents, a list, the siteaccess it speaks for, and a template. It is `draft`, `scheduled`, `sending`, `sent` or `cancelled`; only a draft or a scheduled one can be changed.

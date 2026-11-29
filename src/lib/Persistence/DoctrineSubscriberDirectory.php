@@ -91,6 +91,17 @@ final readonly class DoctrineSubscriberDirectory implements SubscriberDirectory
         }
     }
 
+    public function momentsSince(string $listId, string $what, DateTimeImmutable $since): array
+    {
+        $field = $what === 'unsubscribed' ? 's.unsubscribedAt' : 's.createdAt';
+        $rows = $this->em->createQueryBuilder()->select($field.' AS at')->from(Subscriber::class, 's')
+            ->where('s.listId = :list')->andWhere($field.' >= :since')
+            ->setParameter('list', $listId)->setParameter('since', $since)
+            ->getQuery()->getArrayResult();
+
+        return array_values(array_map(static fn (array $row): DateTimeImmutable => $row['at'] instanceof DateTimeImmutable ? $row['at'] : new DateTimeImmutable((string) $row['at']), $rows));
+    }
+
     public function remove(Subscriber $subscriber): void
     {
         $this->em->remove($subscriber);

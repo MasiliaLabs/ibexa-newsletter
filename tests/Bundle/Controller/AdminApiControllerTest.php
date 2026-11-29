@@ -10,14 +10,18 @@ use Masilia\IbexaNewsletter\Admin\CsvExporter;
 use Masilia\IbexaNewsletter\Admin\CsvImporter;
 use Masilia\IbexaNewsletter\Admin\ListAdmin;
 use Masilia\IbexaNewsletter\Admin\SubscriberAdmin;
+use Masilia\IbexaNewsletter\Persistence\DoctrineCampaignStore;
 use Masilia\IbexaNewsletter\Persistence\DoctrineConsentStore;
+use Masilia\IbexaNewsletter\Persistence\DoctrineDeliveryStore;
 use Masilia\IbexaNewsletter\Persistence\DoctrineErasureStore;
+use Masilia\IbexaNewsletter\Persistence\DoctrineEventStore;
 use Masilia\IbexaNewsletter\Persistence\DoctrineListStore;
 use Masilia\IbexaNewsletter\Persistence\DoctrineSubscriberDirectory;
 use Masilia\IbexaNewsletter\Persistence\DoctrineSubscriberStore;
 use Masilia\IbexaNewsletter\Persistence\Entity\Subscriber;
 use Masilia\IbexaNewsletter\Privacy\SubscriberDataExport;
 use Masilia\IbexaNewsletter\Privacy\SubscriberEraser;
+use Masilia\IbexaNewsletter\Stats\Dashboard;
 use Masilia\IbexaNewsletter\Subscription\SubscriptionMailer;
 use Masilia\IbexaNewsletter\Subscription\Subscriptions;
 use Masilia\IbexaNewsletter\Tests\Support\CountingMailer;
@@ -79,6 +83,7 @@ final class AdminApiControllerTest extends TestCase
             $directory,
             new CsvImporter($this->store, $consents, $this->lists),
             new CsvExporter(),
+            new Dashboard(new DoctrineCampaignStore($em), new DoctrineDeliveryStore($em), new DoctrineEventStore($em), $directory, $this->lists),
         );
         $checker = new readonly class($granted) implements AuthorizationCheckerInterface {
             /** @param list<string> $granted */
@@ -265,5 +270,19 @@ final class AdminApiControllerTest extends TestCase
         self::assertStringContainsString('attachment; filename="subscriber-', (string) $response->headers->get('Content-Disposition'));
         self::assertSame('ada@example.org', self::data($response)['subscriber']['email']);
         self::assertSame(404, $controller->data(9999)->getStatusCode());
+    }
+
+    public function testHowAListGrowsIsAskedByDaysAndAnUnknownListIs404(): void
+    {
+        $controller = $this->controller(['view_subscribers']);
+        $this->lists->ensure('fr', 'FR');
+        $this->store->add((new Subscriber())->setEmail('a@example.org')->setListId('fr')->setConfirmed(true));
+
+        $data = self::data($controller->listStats(new Request(['days' => '7']), 'fr'));
+
+        self::assertSame(7, $data['days']);
+        self::assertCount(7, $data['series']);
+        self::assertSame(1, $data['subscribed']);
+        self::assertSame(404, $controller->listStats(new Request(), 'nope')->getStatusCode());
     }
 }
