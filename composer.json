@@ -53,6 +53,7 @@
         "twig/twig": "^3.8"
     },
     "require-dev": {
+        "masilia/ibexa-ai": "^3.0",
         "masilia/ibexa-dev-tools": "^0.2",
         "phpstan/phpstan": "^2.1",
         "phpunit/phpunit": "^11.5",
@@ -87,7 +88,7 @@
         }
     },
     "suggest": {
-        "masilia/ibexa-ai": "The assistant works with the lists, the subscribers and the campaigns (newsletter.* capabilities)",
+        "masilia/ibexa-ai": "The assistant reads the subscribers (newsletter.subscribers.list) and, next, works with the campaigns",
         "masilia/ibexa-consent": "Tracking of opens and clicks follows the consent of the visitor",
         "masilia/ibexa-sites": "A list can belong to a site of the registry",
         "symfony/rate-limiter": "Limits how often a visitor may subscribe (masilia_ibexa_newsletter rate_limit)"
