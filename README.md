@@ -86,8 +86,8 @@ An imported person is `pending` (no mail is sent; a confirmation is asked from t
 
 What the user may do depends on the policies; buttons they may not use are not drawn. To set it up in the host (after the routes of the API above):
 
-1. In `config/packages/bazinga_js_translation.yaml`, add `masilia_ibexa_newsletter` to `active_domains`; then `php bin/console bazinga:js-translation:dump public/assets --merge-domains`.
-2. `php bin/console cache:clear`, then `php bin/console ibexa:encore:compile` (the entries are in `Resources/encore/ibexa.config.js`). The page route `masilia.ibexa_newsletter.list` is in the same `routing_admin.yaml`.
+1. `php bin/console cache:clear`, then `php bin/console bazinga:js-translation:dump public/assets --merge-domains` (the bundle adds its translation domain `masilia_ibexa_newsletter` to the ones published to the scripts).
+2. `php bin/console ibexa:encore:compile` (the entries are in `Resources/encore/ibexa.config.js`). The page route `masilia.ibexa_newsletter.list` is in the same `routing_admin.yaml`.
 
 ## Privacy (GDPR)
 
@@ -95,6 +95,10 @@ What the user may do depends on the policies; buttons they may not use are not d
 - **Right to erasure**: the delete button of a person, or `php bin/console masilia:newsletter:erase-subscriber <email>` (every list; asks first, `--force` without a terminal). The subscriber and the proofs of their consent are deleted, and a **trace that holds nothing about the person** (the list, the date, the way: `admin`, `cli` or `purge`) is kept in `masilia_newsletter_erasure`, to be able to say that erasures were made.
 - **Storage limitation**: `php bin/console masilia:newsletter:purge-pending --days=30 [--list=fr] [--dry-run]` erases, like any erasure, the subscriptions that were never confirmed. Put it in a cron (daily is enough).
 - **The address of the visitor** is never kept whole: the last byte of an IPv4 address, everything after the first 48 bits of an IPv6 one, is zeroed before it is stored in a proof of consent.
+
+## The campaigns API
+
+Under `/api/masilia/newsletter/campaigns`, all of it needs the policy **`send`** (viewing the subscribers is not enough): `GET` (the campaigns, the siteaccesses to choose from), `POST` (make), `GET|PATCH|DELETE /{id}` (a campaign with its report; edit while it has not started; delete one that has not gone out), `GET /{id}/preview` (the mail without a personal link), `POST /{id}/test` (1 to 5 addresses, marked as a test), `POST|DELETE /{id}/schedule`, `POST /{id}/send`, `POST /{id}/cancel`, `POST /{id}/retry`. Sending says how many people the person saw (`"recipients": 123`): if the list has changed since, it is refused and asked again; for a list bigger than `sending.confirm_above` the name of the campaign must be typed too (`"confirm"`). A campaign that cannot be made (a missing template, a site without a sender) is refused at that point, not found out by the worker for each person.
 
 ## Campaigns: how a mail goes out
 

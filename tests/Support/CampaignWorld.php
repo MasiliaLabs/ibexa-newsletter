@@ -1,0 +1,116 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Masilia\IbexaNewsletter\Tests\Support;
+
+use Doctrine\ORM\EntityManagerInterface;
+use Ibexa\Contracts\Core\Repository\ContentService;
+use Masilia\IbexaNewsletter\Admin\CampaignAdmin;
+use Masilia\IbexaNewsletter\Admin\ContentNames;
+use Masilia\IbexaNewsletter\Campaign\CampaignRenderer;
+use Masilia\IbexaNewsletter\Campaign\CampaignSender;
+use Masilia\IbexaNewsletter\Campaign\ContentItems;
+use Masilia\IbexaNewsletter\Campaign\ScopeRunner;
+use Masilia\IbexaNewsletter\Campaign\SendingSettings;
+use Masilia\IbexaNewsletter\Campaign\SiteAccessChoices;
+use Masilia\IbexaNewsletter\Persistence\DoctrineCampaignStore;
+use Masilia\IbexaNewsletter\Persistence\DoctrineDeliveryStore;
+use Masilia\IbexaNewsletter\Persistence\DoctrineListStore;
+use Masilia\IbexaNewsletter\Persistence\DoctrineSubscriberDirectory;
+use Masilia\IbexaNewsletter\Persistence\DoctrineSubscriberStore;
+use Masilia\IbexaNewsletter\Persistence\Entity\Campaign;
+use Masilia\IbexaNewsletter\Persistence\Entity\Subscriber;
+use Masilia\IbexaNewsletter\Subscription\SubscriptionMailer;
+use Masilia\IbexaNewsletter\Subscription\Subscriptions;
+use Psr\Log\NullLogger;
+use Symfony\Component\Routing\Generator\UrlGeneratorInterface;
+use Symfony\Component\Routing\RequestContext;
+use Twig\Environment;
+use Twig\Loader\ArrayLoader;
+
+/** Everything a campaign needs, wired over SQLite, a recording bus and a mailer that keeps what it is given: for the tests of the admin of the campaigns. */
+final class CampaignWorld
+{
+    public EntityManagerInterface $em;
+
+    public DoctrineCampaignStore $campaigns;
+
+    public DoctrineDeliveryStore $deliveries;
+
+    public DoctrineSubscriberStore $subscribers;
+
+    public DoctrineListStore $lists;
+
+    public CountingMailer $mailer;
+
+    public RecordingBus $bus;
+
+    public CampaignSender $sender;
+
+    public CampaignAdmin $admin;
+
+    public function __construct(ContentService $contents, int $confirmAbove = 1000)
+    {
+        $this->em = TestDatabase::entityManager();
+        $this->campaigns = new DoctrineCampaignStore($this->em);
+        $this->deliveries = new DoctrineDeliveryStore($this->em);
+        $this->subscribers = new DoctrineSubscriberStore($this->em);
+        $this->lists = new DoctrineListStore($this->em);
+        $this->mailer = new CountingMailer();
+        $this->bus = new RecordingBus();
+        $directory = new DoctrineSubscriberDirectory($this->em);
+        $provider = TestSettings::fromParameters(['masilia_ibexa_newsletter:from_address' => 'news@example.org', 'masilia_ibexa_newsletter:list_id' => 'fr']);
+        $urls = new class implements UrlGeneratorInterface {
+            public function generate(string $name, array $parameters = [], int $referenceType = self::ABSOLUTE_PATH): string
+            {
+                return 'https://site.test/u/'.$parameters['token'];
+            }
+
+            public function setContext(RequestContext $context): void
+            {
+            }
+
+            public function getContext(): RequestContext
+            {
+                return new RequestContext();
+            }
+        };
+        $twig = new Environment(new ArrayLoader(['@MasiliaIbexaNewsletter/emails/newsletter/campaign.html.twig' => '<p>{{ subject }}</p><a href="{{ unsubscribe_url }}">Leave</a>']));
+        $subscriptions = new Subscriptions($this->subscribers, new SubscriptionMailer($this->mailer, $twig, $provider), $urls, $provider, new NullLogger());
+        $renderer = new CampaignRenderer(new class implements ScopeRunner {
+            public function run(string $siteaccess, callable $callback): mixed
+            {
+                return $callback();
+            }
+        }, $twig, new class implements ContentItems {
+            public function for(Campaign $campaign): array
+            {
+                return [];
+            }
+        }, $provider, $subscriptions, $urls);
+        $settings = new SendingSettings(batchSize: 2, messagesPerMinute: 60, confirmAbove: $confirmAbove);
+        $this->sender = new CampaignSender($this->campaigns, $this->deliveries, $directory, $renderer, $this->mailer, $this->bus, $settings, new NullLogger());
+        $this->admin = new CampaignAdmin($this->campaigns, $this->deliveries, $this->lists, $directory, new class implements SiteAccessChoices {
+            public function names(): array
+            {
+                return ['site', 'site_fr'];
+            }
+        }, $renderer, $this->sender, $settings, new ContentNames($contents));
+        $this->lists->ensure('fr', 'FR');
+    }
+
+    public function confirmed(string $email): Subscriber
+    {
+        $subscriber = (new Subscriber())->setEmail($email)->setListId('fr')->setConfirmed(true);
+        $this->subscribers->add($subscriber);
+
+        return $subscriber;
+    }
+
+    /** @return array<string, mixed> */
+    public static function valid(): array
+    {
+        return ['name' => 'May', 'subject' => 'News of May', 'preheader' => 'Read it', 'list' => 'fr', 'siteaccess' => 'site_fr', 'intro' => "Hello.\n\nBye.", 'contents' => [3, '4', 3, 0, 'x']];
+    }
+}

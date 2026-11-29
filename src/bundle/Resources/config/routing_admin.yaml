@@ -10,6 +10,12 @@ masilia_ibexa_newsletter_admin_page:
     defaults:
         siteaccess_group_whitelist: '%admin_group_name%'
 
+masilia_ibexa_newsletter_admin_campaigns:
+    resource: '../../Controller/CampaignApiController.php'
+    type: attribute
+    defaults:
+        siteaccess_group_whitelist: '%admin_group_name%'
+
 masilia_ibexa_newsletter_admin:
     resource: '../../Controller/AdminApiController.php'
     type: attribute

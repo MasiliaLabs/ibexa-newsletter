@@ -23,6 +23,16 @@ final class MasiliaIbexaNewsletterExtension extends Extension implements Prepend
     /** The subscribers table and its entity belong to the package: mapped, and migrated, next to the project's own. */
     public function prepend(ContainerBuilder $container): void
     {
+        // The texts of the admin page (React) come from the translation domain of this bundle, published to the scripts of the admin.
+        if ($container->hasExtension('bazinga_js_translation')) {
+            $container->prependExtensionConfig('bazinga_js_translation', ['active_domains' => ['masilia_ibexa_newsletter']]);
+        }
+        // What the Universal Discovery Widget offers to pick the contents of a campaign: one at a time, any content.
+        if ($container->hasExtension('ibexa')) {
+            $container->prependExtensionConfig('ibexa', ['system' => ['default' => ['universal_discovery_widget_module' => ['configuration' => [
+                'masilia_newsletter_content' => ['multiple' => false, 'containers_only' => false, 'allow_confirmation' => true, 'allow_redirects' => false],
+            ]]]]]);
+        }
         if (!$container->hasExtension('doctrine')) {
             return;
         }

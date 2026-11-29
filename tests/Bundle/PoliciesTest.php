@@ -26,10 +26,11 @@ final class PoliciesTest extends TestCase
     public function testTheControllerAsksOnlyForFunctionsThatExist(): void
     {
         $functions = array_keys(Yaml::parseFile(self::CONFIG.'/policies.yaml')['masilia_newsletter']);
-        $source = (string) file_get_contents(__DIR__.'/../../src/bundle/Controller/AdminApiController.php');
+        $source = (string) file_get_contents(__DIR__.'/../../src/bundle/Controller/AdminApiController.php').(string) file_get_contents(__DIR__.'/../../src/bundle/Controller/CampaignApiController.php');
         preg_match_all("/new Attribute\\('masilia_newsletter', '([a-z_]+)'\\)/", $source, $matches);
 
         self::assertNotSame([], $matches[1]);
+        self::assertContains('send', $matches[1], 'the campaigns need the policy that is given with care');
         self::assertSame([], array_diff(array_unique($matches[1]), $functions));
     }
 

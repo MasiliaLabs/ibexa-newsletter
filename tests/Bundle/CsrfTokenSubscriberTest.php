@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Masilia\IbexaNewsletter\Tests\Bundle;
 
 use Masilia\Bundle\IbexaNewsletter\Controller\AdminApiController;
+use Masilia\Bundle\IbexaNewsletter\Controller\CampaignApiController;
 use Masilia\Bundle\IbexaNewsletter\EventListener\CsrfTokenSubscriber;
 use PHPUnit\Framework\TestCase;
 use ReflectionClass;
@@ -17,7 +18,7 @@ use Symfony\Component\Security\Csrf\CsrfTokenManagerInterface;
 
 final class CsrfTokenSubscriberTest extends TestCase
 {
-    private function event(string $method, ?string $token): ControllerEvent
+    private function event(string $method, ?string $token, string $class = AdminApiController::class): ControllerEvent
     {
         $request = Request::create('/api/masilia/newsletter/subscribers/1', $method);
         if ($token !== null) {
@@ -77,5 +78,16 @@ final class CsrfTokenSubscriberTest extends TestCase
         $read = $this->event('GET', null);
         $this->subscriber()->onController($read);
         self::assertIsArray($read->getController());
+    }
+
+    public function testTheCampaignsApiIsGuardedToo(): void
+    {
+        $refused = $this->event('POST', null, CampaignApiController::class);
+        $this->subscriber()->onController($refused);
+        self::assertSame(403, ($refused->getController())()->getStatusCode());
+
+        $allowed = $this->event('POST', 'good', CampaignApiController::class);
+        $this->subscriber()->onController($allowed);
+        self::assertIsArray($allowed->getController());
     }
 }
