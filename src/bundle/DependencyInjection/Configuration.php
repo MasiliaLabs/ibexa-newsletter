@@ -29,6 +29,8 @@ final class Configuration extends SiteAccessAware\Configuration
             ->scalarNode('list_name')->info('What the visitor subscribed to, in the page that confirms it')->end()
             ->scalarNode('confirmation_template')->info('Relative to the templates of the theme: has confirmUrl and subscriber')->end()
             ->scalarNode('list_id')->info('The list of subscribers of the site: sites that give the same one share them, the others have their own (default: "default")')->end()
+            ->scalarNode('consent_text')->info('What a visitor is told when they subscribe, kept as the proof of their consent (the text of the form, say)')->end()
+            ->scalarNode('consent_version')->info('The version of that text: change it when the text changes (default "1")')->end()
             ->scalarNode('status_template')->info('The page of the links of the mails: has status (success|info|error), title and message')->end()
             ->append($this->rateLimit())
         ->end();

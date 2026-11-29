@@ -39,6 +39,8 @@ masilia_ibexa_newsletter:
             subject: 'Confirm your subscription to {site_name}'
             list_name: 'our newsletter'          # what the visitor subscribed to, in the page that confirms it
             list_id: default                     # sites that give the same one share their subscribers
+            consent_text: 'I agree to receive the newsletter of Acme'   # what the visitor is told: kept as the proof of their consent
+            consent_version: '1'                 # change it when the text changes
             confirmation_template: emails/subscription_confirmation.html.twig   # relative to the templates of the theme
             status_template: emails/subscription_status.html.twig
             rate_limit:
@@ -46,6 +48,12 @@ masilia_ibexa_newsletter:
 ```
 
 `php bin/console debug:config masilia_ibexa_newsletter` shows what is set.
+
+## Subscribers, lists and consent
+
+- A **subscriber** has a status read from what they did: *pending* (not confirmed), *confirmed*, *unsubscribed*, or *rejected* (an address that bounced or complained: it is never written to again, and the visitor who tries it again is not told).
+- A **list** is what people subscribe to (`masilia_newsletter_list`): its identifier is the `list_id` of the sites, so the sites that give the same one share it. A list is made the first time somebody subscribes to it.
+- Each subscription keeps a **proof of consent** (`masilia_newsletter_consent`): the date, the address of the visitor made too coarse to point at a person (the last byte of an IPv4 address, everything after the first 48 bits of an IPv6 one), the text they were told and its version, and the way they came (`form`, `import`, `admin`). Erasing a subscriber erases their proofs.
 
 ## Coming from `masilia/ibexa-blocks`
 

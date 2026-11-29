@@ -18,6 +18,8 @@ final readonly class NewsletterSettings
      * @param string      $confirmationTemplate The confirmation mail, relative to the templates of the theme
      * @param string      $statusTemplate       The page shown after a click on a link of the mail
      * @param string      $listId               The list of subscribers: the sites that give the same one share them
+     * @param string      $consentText          What a visitor is told when they subscribe (kept as the proof of their consent)
+     * @param string      $consentVersion       The version of that text: change it when the text changes
      */
     public function __construct(
         public ?string $fromAddress = null,
@@ -26,6 +28,8 @@ final readonly class NewsletterSettings
         public string $confirmationTemplate = 'emails/subscription_confirmation.html.twig',
         public string $statusTemplate = 'emails/subscription_status.html.twig',
         public string $listId = 'default',
+        public string $consentText = '',
+        public string $consentVersion = '1',
     ) {
     }
 
@@ -43,6 +47,8 @@ final readonly class NewsletterSettings
             confirmationTemplate: (string) ($newsletter['confirmation_template'] ?? $d->confirmationTemplate),
             statusTemplate: (string) ($newsletter['status_template'] ?? $d->statusTemplate),
             listId: (string) ($newsletter['list_id'] ?? $d->listId),
+            consentText: (string) ($newsletter['consent_text'] ?? $d->consentText),
+            consentVersion: (string) ($newsletter['consent_version'] ?? $d->consentVersion),
         );
     }
 }

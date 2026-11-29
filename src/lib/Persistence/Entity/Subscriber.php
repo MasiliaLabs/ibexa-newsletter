@@ -7,6 +7,7 @@ namespace Masilia\IbexaNewsletter\Persistence\Entity;
 use DateTimeImmutable;
 use Doctrine\DBAL\Types\Types;
 use Doctrine\ORM\Mapping as ORM;
+use Masilia\IbexaNewsletter\Subscription\SubscriberStatus;
 
 /**
  * A person who subscribed to the newsletter. Table `app_subscriber`, created by the migration of the bundle.
@@ -48,6 +49,18 @@ class Subscriber
 
     #[ORM\Column(type: Types::BOOLEAN)]
     private bool $confirmed = false;
+
+    /** When the person left (null while subscribed). */
+    #[ORM\Column(name: 'unsubscribed_at', type: Types::DATETIME_IMMUTABLE, nullable: true)]
+    private ?DateTimeImmutable $unsubscribedAt = null;
+
+    /** When the address was refused for good (a hard bounce, a complaint): it is never written to again. */
+    #[ORM\Column(name: 'rejected_at', type: Types::DATETIME_IMMUTABLE, nullable: true)]
+    private ?DateTimeImmutable $rejectedAt = null;
+
+    /** How the person came: `form` (a subscribe form), `import`, `admin`. */
+    #[ORM\Column(type: Types::STRING, length: 32, options: ['default' => 'form'])]
+    private string $source = 'form';
 
     #[ORM\PrePersist]
     public function onPrePersist(): void
@@ -148,5 +161,65 @@ class Subscriber
         $this->confirmationToken = bin2hex(random_bytes(32));
 
         return $this->confirmationToken;
+    }
+
+    public function getStatus(): SubscriberStatus
+    {
+        return match (true) {
+            $this->rejectedAt !== null => SubscriberStatus::Rejected,
+            !$this->isActive => SubscriberStatus::Unsubscribed,
+            !$this->confirmed => SubscriberStatus::Pending,
+            default => SubscriberStatus::Confirmed,
+        };
+    }
+
+    /** The person leaves: no campaign is written to them, and the link of the mails no longer works. */
+    public function unsubscribe(?DateTimeImmutable $at = null): self
+    {
+        $this->isActive = false;
+        $this->unsubscribedAt = $at ?? new DateTimeImmutable();
+        $this->confirmationToken = null;
+
+        return $this;
+    }
+
+    /** The person is (again) subscribed: it forgets that they left. */
+    public function resubscribe(): self
+    {
+        $this->isActive = true;
+        $this->unsubscribedAt = null;
+
+        return $this;
+    }
+
+    /** The address is refused for good. */
+    public function reject(?DateTimeImmutable $at = null): self
+    {
+        $this->rejectedAt = $at ?? new DateTimeImmutable();
+        $this->confirmationToken = null;
+
+        return $this;
+    }
+
+    public function getUnsubscribedAt(): ?DateTimeImmutable
+    {
+        return $this->unsubscribedAt;
+    }
+
+    public function getRejectedAt(): ?DateTimeImmutable
+    {
+        return $this->rejectedAt;
+    }
+
+    public function getSource(): string
+    {
+        return $this->source;
+    }
+
+    public function setSource(string $source): self
+    {
+        $this->source = $source;
+
+        return $this;
     }
 }

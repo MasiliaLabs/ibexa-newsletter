@@ -4,8 +4,11 @@ declare(strict_types=1);
 
 namespace Masilia\IbexaNewsletter\Subscription;
 
+use Masilia\IbexaNewsletter\Persistence\ConsentStore;
 use Masilia\IbexaNewsletter\Persistence\Entity\Subscriber;
+use Masilia\IbexaNewsletter\Persistence\ListStore;
 use Masilia\IbexaNewsletter\Persistence\SubscriberStore;
+use Masilia\IbexaNewsletter\Privacy\IpAnonymizer;
 use Masilia\IbexaNewsletter\Settings\NewsletterSettings;
 use Masilia\IbexaNewsletter\Settings\NewsletterSettingsProvider;
 use Psr\Log\LoggerInterface;
@@ -25,13 +28,15 @@ final readonly class Subscriptions
         private UrlGeneratorInterface $urls,
         private NewsletterSettingsProvider $provider,
         private LoggerInterface $logger,
+        private ?ConsentStore $consents = null,
+        private ?ListStore $lists = null,
     ) {
     }
 
     /**
      * @param array<string, mixed> $data The body of the request: email, name and `website`, a field that humans leave empty
      */
-    public function subscribe(array $data): SubscriptionResult
+    public function subscribe(array $data, ?SubscriptionContext $context = null): SubscriptionResult
     {
         $email = trim((string) ($data['email'] ?? ''));
         $name = trim((string) ($data['name'] ?? ''));
@@ -46,12 +51,19 @@ final readonly class Subscriptions
 
         $subscriber = $this->store->byEmail($email, $this->settings()->listId);
         if ($subscriber === null) {
-            $subscriber = (new Subscriber())->setEmail($email)->setListId($this->settings()->listId)->setName($name !== '' ? $name : null);
+            $subscriber = (new Subscriber())->setEmail($email)->setListId($this->settings()->listId)->setName($name !== '' ? $name : null)->setSource($context->source ?? 'form');
             $subscriber->generateConfirmationToken();
             $this->store->add($subscriber);
+            $this->lists?->ensure($subscriber->getListId(), $this->settings()->listName);
+            $this->recordConsent($subscriber, $context);
             $this->sendConfirmation($subscriber);
             $this->logger->info('New subscriber registered');
 
+            return new SubscriptionResult(true, 'Thank you! Please check your email to confirm your subscription.');
+        }
+
+        // An address that bounced or complained is never written to again: the visitor is not told (nothing says which addresses are known).
+        if ($subscriber->getStatus() === SubscriberStatus::Rejected) {
             return new SubscriptionResult(true, 'Thank you! Please check your email to confirm your subscription.');
         }
 
@@ -71,9 +83,10 @@ final readonly class Subscriptions
         }
 
         // Confirmed once, unsubscribed since: it must be confirmed again.
-        $subscriber->setIsActive(true);
+        $subscriber->resubscribe();
         $subscriber->generateConfirmationToken();
         $this->store->save();
+        $this->recordConsent($subscriber, $context);
         $this->sendConfirmation($subscriber);
 
         return new SubscriptionResult(true, 'Welcome back! A confirmation email has been sent.');
@@ -109,8 +122,7 @@ final readonly class Subscriptions
             return new SubscriptionResult(false, 'This unsubscribe link is invalid or has already been used.', 404);
         }
 
-        $subscriber->setIsActive(false);
-        $subscriber->setConfirmationToken(null);
+        $subscriber->unsubscribe();
         $this->store->save();
         $this->logger->info('Subscriber unsubscribed');
 
@@ -126,6 +138,12 @@ final readonly class Subscriptions
         }
 
         return $this->urls->generate('masilia_ibexa_newsletter_unsubscribe', ['token' => $subscriber->getConfirmationToken()], UrlGeneratorInterface::ABSOLUTE_URL);
+    }
+
+    /** The person agreed, now: what they were told and from where is kept, as the proof. */
+    private function recordConsent(Subscriber $subscriber, ?SubscriptionContext $context): void
+    {
+        $this->consents?->record($subscriber, $this->settings()->consentText, $this->settings()->consentVersion, IpAnonymizer::anonymize($context?->ip), $context->source ?? 'form');
     }
 
     private function sendConfirmation(Subscriber $subscriber): void
