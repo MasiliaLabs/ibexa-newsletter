@@ -84,4 +84,35 @@ final class LinkedListTest extends TestCase
 
         self::assertSame('kept', $this->provider('site', $broken, 'kept')->settings()->listId);
     }
+
+    public function testTheSettingsAreAskedForTheSiteaccessBeingServedByNameNotForTheOneOfTheRequest(): void
+    {
+        // A resolver that answers for the siteaccess of the request unless it is told which one (the registry of sites is one).
+        $config = new class implements ConfigResolverInterface {
+            public function getParameter(string $paramName, ?string $namespace = null, ?string $scope = null): mixed
+            {
+                return 'site name of '.($scope ?? 'the request');
+            }
+
+            public function hasParameter(string $paramName, ?string $namespace = null, ?string $scope = null): bool
+            {
+                return $paramName === 'site_name';
+            }
+
+            public function setDefaultNamespace(string $defaultNamespace): void
+            {
+            }
+
+            public function getDefaultNamespace(): string
+            {
+                return 'masilia_ibexa_newsletter';
+            }
+        };
+        $sites = $this->createStub(SiteAccessServiceInterface::class);
+        $sites->method('getCurrent')->willReturn(new SiteAccess('africa_integrates'));
+
+        $name = (new NewsletterSettingsProvider($config, null, $sites))->siteName();
+
+        self::assertSame('site name of africa_integrates', $name);
+    }
 }
