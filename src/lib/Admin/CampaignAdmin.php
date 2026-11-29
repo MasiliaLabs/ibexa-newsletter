@@ -15,6 +15,7 @@ use Masilia\IbexaNewsletter\Campaign\SiteAccessChoices;
 use Masilia\IbexaNewsletter\Persistence\CampaignStore;
 use Masilia\IbexaNewsletter\Persistence\DeliveryStore;
 use Masilia\IbexaNewsletter\Persistence\Entity\Campaign;
+use Masilia\IbexaNewsletter\Persistence\EventStore;
 use Masilia\IbexaNewsletter\Persistence\ListStore;
 use Masilia\IbexaNewsletter\Persistence\SubscriberDirectory;
 use Throwable;
@@ -40,6 +41,7 @@ final readonly class CampaignAdmin
         private CampaignSender $sender,
         private SendingSettings $settings,
         private ContentNames $names,
+        private EventStore $events,
     ) {
     }
 
@@ -79,6 +81,7 @@ final readonly class CampaignAdmin
             'list' => $campaign->getListId(),
             'siteaccess' => $campaign->getSiteaccess(),
             'template' => $campaign->getTemplate(),
+            'track' => $campaign->isTracking(),
             'intro' => $campaign->getIntro(),
             'contents' => $this->names->for($campaign->getContentIds()),
             'status' => $campaign->getStatus()->value,
@@ -98,7 +101,7 @@ final readonly class CampaignAdmin
     {
         $fields = $this->checked($data);
         $campaign = new Campaign($fields['name'], $fields['subject'], $fields['list'], $fields['siteaccess']);
-        $campaign->edit($fields['name'], $fields['subject'], $fields['preheader'], $fields['list'], $fields['siteaccess'], $fields['template'], $fields['intro'], $fields['contents']);
+        $campaign->edit($fields['name'], $fields['subject'], $fields['preheader'], $fields['list'], $fields['siteaccess'], $fields['template'], $fields['intro'], $fields['contents'], $fields['track']);
         $this->campaigns->add($campaign);
 
         return $campaign;
@@ -111,7 +114,7 @@ final readonly class CampaignAdmin
         $fields = $this->checked($data);
 
         return $this->change(function () use ($campaign, $fields): Campaign {
-            $campaign->edit($fields['name'], $fields['subject'], $fields['preheader'], $fields['list'], $fields['siteaccess'], $fields['template'], $fields['intro'], $fields['contents']);
+            $campaign->edit($fields['name'], $fields['subject'], $fields['preheader'], $fields['list'], $fields['siteaccess'], $fields['template'], $fields['intro'], $fields['contents'], $fields['track']);
             $this->campaigns->save();
 
             return $campaign;
@@ -126,6 +129,7 @@ final readonly class CampaignAdmin
             throw AdminError::conflict(sprintf('A campaign that is %s cannot be deleted.', $campaign->getStatus()->value));
         }
         $this->deliveries->eraseForCampaign($id);
+        $this->events->eraseForCampaign($id);
         $this->campaigns->remove($campaign);
     }
 
@@ -277,7 +281,7 @@ final readonly class CampaignAdmin
     /**
      * @param array<string, mixed> $data
      *
-     * @return array{name: string, subject: string, preheader: ?string, list: string, siteaccess: string, template: string, intro: ?string, contents: list<int>}
+     * @return array{name: string, subject: string, preheader: ?string, list: string, siteaccess: string, template: string, intro: ?string, contents: list<int>, track: bool}
      */
     private function checked(array $data): array
     {
@@ -309,6 +313,6 @@ final readonly class CampaignAdmin
             throw AdminError::invalid('The campaign is not valid.', $problems);
         }
 
-        return ['name' => $name, 'subject' => $subject, 'preheader' => $preheader === '' ? null : $preheader, 'list' => $list, 'siteaccess' => $siteaccess, 'template' => $template, 'intro' => $intro === '' ? null : $intro, 'contents' => $contents];
+        return ['name' => $name, 'subject' => $subject, 'preheader' => $preheader === '' ? null : $preheader, 'list' => $list, 'siteaccess' => $siteaccess, 'template' => $template, 'intro' => $intro === '' ? null : $intro, 'contents' => $contents, 'track' => ($data['track'] ?? false) === true];
     }
 }

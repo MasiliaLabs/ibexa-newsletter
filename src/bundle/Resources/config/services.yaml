@@ -40,6 +40,23 @@ services:
     Masilia\IbexaNewsletter\Campaign\ScopeRunner: '@Masilia\IbexaNewsletter\Campaign\EventScopeRunner'
     Masilia\IbexaNewsletter\Campaign\SiteAccessChoices: '@Masilia\IbexaNewsletter\Campaign\IbexaSiteAccessChoices'
     Masilia\IbexaNewsletter\Campaign\ContentItems: '@Masilia\IbexaNewsletter\Campaign\IbexaContentItems'
+    Masilia\IbexaNewsletter\Deliverability\:
+        resource: '../../../lib/Deliverability/'
+        exclude: ['../../../lib/Deliverability/ProviderEvent.php', '../../../lib/Deliverability/WebhookRequest.php', '../../../lib/Deliverability/DeliverabilitySettings.php', '../../../lib/Deliverability/SharedTokenWebhooks.php']
+    Masilia\IbexaNewsletter\Deliverability\DeliverabilitySettings:
+        arguments:
+            $webhookSecret: '%masilia_ibexa_newsletter.deliverability.webhook_secret%'
+            $softBounceLimit: '%masilia_ibexa_newsletter.deliverability.soft_bounce_limit%'
+            $softBounceDays: '%masilia_ibexa_newsletter.deliverability.soft_bounce_days%'
+    Masilia\IbexaNewsletter\Tracking\TrackingSigner:
+        arguments: ['%kernel.secret%']
+    Masilia\IbexaNewsletter\Tracking\TrackingLinks: ~
+    Masilia\IbexaNewsletter\Persistence\DoctrineEventStore: ~
+    Masilia\IbexaNewsletter\Persistence\EventStore: '@Masilia\IbexaNewsletter\Persistence\DoctrineEventStore'
+    Masilia\Bundle\IbexaNewsletter\Controller\TrackingController:
+        tags: ['controller.service_arguments']
+    Masilia\Bundle\IbexaNewsletter\Controller\WebhookController:
+        tags: ['controller.service_arguments']
     Masilia\IbexaNewsletter\Privacy\:
         resource: '../../../lib/Privacy/'
         exclude: '../../../lib/Privacy/IpAnonymizer.php'

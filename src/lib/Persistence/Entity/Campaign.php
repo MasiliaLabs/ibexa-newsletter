@@ -44,6 +44,10 @@ class Campaign
     #[ORM\Column(name: 'content_ids', type: Types::JSON)]
     private array $contentIds = [];
 
+    /** Count the openings and the clicks of this campaign (and only if the site allows it: see the setting `tracking`). */
+    #[ORM\Column(type: Types::BOOLEAN, options: ['default' => false])]
+    private bool $track = false;
+
     #[ORM\Column(type: Types::STRING, length: 16)]
     private string $status = 'draft';
 
@@ -119,6 +123,11 @@ class Campaign
         return $this->contentIds;
     }
 
+    public function isTracking(): bool
+    {
+        return $this->track;
+    }
+
     public function getStatus(): CampaignStatus
     {
         return CampaignStatus::from($this->status);
@@ -154,7 +163,7 @@ class Campaign
      *
      * @param list<int> $contentIds
      */
-    public function edit(string $name, string $subject, ?string $preheader, string $listId, string $siteaccess, string $template, ?string $intro, array $contentIds): self
+    public function edit(string $name, string $subject, ?string $preheader, string $listId, string $siteaccess, string $template, ?string $intro, array $contentIds, bool $track = false): self
     {
         $this->assertEditable('changed');
         $this->name = $name;
@@ -164,6 +173,7 @@ class Campaign
         $this->siteaccess = $siteaccess;
         $this->template = $template;
         $this->intro = $intro;
+        $this->track = $track;
         $this->contentIds = array_values(array_unique(array_map(intval(...), $contentIds)));
 
         return $this->touch();

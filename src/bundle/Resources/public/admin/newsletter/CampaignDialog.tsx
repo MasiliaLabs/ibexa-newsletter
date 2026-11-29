@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 
 import { Alert } from '@masilia-admin-kit/Alert';
+import { CheckboxField } from '@masilia-admin-kit/Checkbox';
 import { Dialog } from '@masilia-admin-kit/Dialog';
 import { DropdownField } from '@masilia-admin-kit/Dropdown';
 import { TextAreaField, TextField } from '@masilia-admin-kit/Field';
@@ -37,6 +38,7 @@ export function CampaignDialog({ campaign, lists, siteaccesses, defaultTemplate,
         list: campaign?.list ?? (lists[0]?.identifier ?? ''),
         siteaccess: campaign?.siteaccess ?? (siteaccesses[0] ?? ''),
         template: campaign?.template ?? defaultTemplate,
+        track: campaign?.track ?? false,
         intro: campaign?.intro ?? '',
         contents: campaign?.contents ?? [],
     });
@@ -76,6 +78,7 @@ export function CampaignDialog({ campaign, lists, siteaccesses, defaultTemplate,
                 <DropdownField label={t('campaign.siteaccess')} hint={t('campaign.siteaccess.hint')} value={form.siteaccess} onChange={(value) => set('siteaccess', value)} options={siteaccesses.map((name) => ({ value: name, label: name }))} error={own('siteaccess')} required />
                 <TextAreaField label={t('campaign.intro')} hint={t('campaign.intro.hint')} value={form.intro} onChange={(value) => set('intro', value)} error={own('intro')} rows={5} />
                 <ContentsField contents={form.contents} udw={udw} onChange={(contents) => set('contents', contents)} />
+                <CheckboxField label={t('campaign.track')} hint={t('campaign.track.hint')} checked={form.track} onChange={(checked) => set('track', checked)} />
                 <TextField label={t('campaign.template')} hint={t('campaign.template.hint')} value={form.template} onChange={(value) => set('template', value)} error={messageFor(problems, 'template')} />
             </FormStack>
         </Dialog>

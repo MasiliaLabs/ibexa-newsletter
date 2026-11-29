@@ -94,6 +94,7 @@ final class NewsletterSettingsProvider implements ResetInterface
             summaryFields: (string) $this->setting('summary_fields', $d->summaryFields),
             imageFields: (string) $this->setting('image_fields', $d->imageFields),
             imageVariation: (string) $this->setting('image_variation', $d->imageVariation),
+            tracking: (bool) $this->setting('tracking', $d->tracking),
         );
     }
 

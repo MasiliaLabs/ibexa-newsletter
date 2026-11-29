@@ -16,6 +16,7 @@ use Masilia\IbexaNewsletter\Campaign\SendingSettings;
 use Masilia\IbexaNewsletter\Campaign\SiteAccessChoices;
 use Masilia\IbexaNewsletter\Persistence\DoctrineCampaignStore;
 use Masilia\IbexaNewsletter\Persistence\DoctrineDeliveryStore;
+use Masilia\IbexaNewsletter\Persistence\DoctrineEventStore;
 use Masilia\IbexaNewsletter\Persistence\DoctrineListStore;
 use Masilia\IbexaNewsletter\Persistence\DoctrineSubscriberDirectory;
 use Masilia\IbexaNewsletter\Persistence\DoctrineSubscriberStore;
@@ -50,6 +51,8 @@ final class CampaignWorld
 
     public CampaignAdmin $admin;
 
+    public DoctrineEventStore $events;
+
     public function __construct(ContentService $contents, int $confirmAbove = 1000)
     {
         $this->em = TestDatabase::entityManager();
@@ -57,6 +60,7 @@ final class CampaignWorld
         $this->deliveries = new DoctrineDeliveryStore($this->em);
         $this->subscribers = new DoctrineSubscriberStore($this->em);
         $this->lists = new DoctrineListStore($this->em);
+        $this->events = new DoctrineEventStore($this->em);
         $this->mailer = new CountingMailer();
         $this->bus = new RecordingBus();
         $directory = new DoctrineSubscriberDirectory($this->em);
@@ -96,7 +100,7 @@ final class CampaignWorld
             {
                 return ['site', 'site_fr'];
             }
-        }, $renderer, $this->sender, $settings, new ContentNames($contents));
+        }, $renderer, $this->sender, $settings, new ContentNames($contents), $this->events);
         $this->lists->ensure('fr', 'FR');
     }
 

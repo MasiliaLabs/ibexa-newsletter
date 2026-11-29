@@ -23,6 +23,7 @@ final readonly class NewsletterSettings
      * @param string|null $baseUrl              The address of the site that the links of a campaign start from (a worker has no request to take it from), with its language prefix if it has one
      * @param string      $summaryFields        The fields (comma separated) whose first filled one is the summary of a content in a campaign
      * @param string      $imageFields          The fields (comma separated) whose first filled one is the image of a content in a campaign
+     * @param bool        $tracking             Openings and clicks may be counted (a campaign must ask for it too): the site says that the people were told
      * @param string      $imageVariation       The image variation used for it
      */
     public function __construct(
@@ -38,6 +39,7 @@ final readonly class NewsletterSettings
         public string $summaryFields = 'summary,intro,description,excerpt,teaser,abstract',
         public string $imageFields = 'image,thumbnail,picture,cover',
         public string $imageVariation = 'medium',
+        public bool $tracking = false,
     ) {
     }
 
@@ -61,6 +63,7 @@ final readonly class NewsletterSettings
             summaryFields: (string) ($newsletter['summary_fields'] ?? $d->summaryFields),
             imageFields: (string) ($newsletter['image_fields'] ?? $d->imageFields),
             imageVariation: (string) ($newsletter['image_variation'] ?? $d->imageVariation),
+            tracking: (bool) ($newsletter['tracking'] ?? $d->tracking),
         );
     }
 }
