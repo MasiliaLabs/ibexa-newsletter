@@ -114,6 +114,10 @@ final readonly class DoctrineSubscriberDirectory implements SubscriberDirectory
         if ($filter->list !== null && $filter->list !== '') {
             $qb->andWhere('s.listId = :list')->setParameter('list', $filter->list);
         }
+        if ($filter->lists !== null) {
+            // A role limited to some sites sees their lists only; none at all sees nothing.
+            $filter->lists === [] ? $qb->andWhere('1 = 0') : $qb->andWhere('s.listId IN (:lists)')->setParameter('lists', $filter->lists);
+        }
         if ($filter->status !== null) {
             self::inStatus($qb, $filter->status);
         }

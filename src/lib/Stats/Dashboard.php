@@ -11,6 +11,7 @@ use Masilia\IbexaNewsletter\Persistence\DeliveryStore;
 use Masilia\IbexaNewsletter\Persistence\EventStore;
 use Masilia\IbexaNewsletter\Persistence\ListStore;
 use Masilia\IbexaNewsletter\Persistence\SubscriberDirectory;
+use Masilia\IbexaNewsletter\Security\NewsletterAccess;
 use Masilia\IbexaNewsletter\Tracking\EventType;
 
 /**
@@ -29,6 +30,7 @@ final readonly class Dashboard
         private EventStore $events,
         private SubscriberDirectory $directory,
         private ListStore $lists,
+        private NewsletterAccess $access,
     ) {
     }
 
@@ -45,6 +47,9 @@ final readonly class Dashboard
     public function campaign(int $id): array
     {
         $campaign = $this->campaigns->find($id) ?? throw AdminError::notFound(sprintf('There is no campaign %d.', $id));
+        if (!$this->access->canSiteAccess($campaign->getSiteaccess(), 'send')) {
+            throw AdminError::forbidden(sprintf('Your role does not cover the site "%s" for this.', $campaign->getSiteaccess()));
+        }
         $mails = $this->deliveries->counts($id);
         $events = $this->events->counts($id);
         $sent = $mails['sent'];
@@ -79,6 +84,9 @@ final readonly class Dashboard
     public function list(string $identifier, int $days = 30, ?DateTimeImmutable $now = null): array
     {
         $list = $this->lists->byIdentifier($identifier) ?? throw AdminError::notFound(sprintf('There is no list "%s".', $identifier));
+        if (!$this->access->canList($identifier, 'view_subscribers')) {
+            throw AdminError::forbidden(sprintf('Your role does not cover the list "%s" for this.', $identifier));
+        }
         $days = max(1, min(self::MAX_DAYS, $days));
         $today = ($now ?? new DateTimeImmutable())->setTime(0, 0);
         $since = $today->modify(sprintf('-%d days', $days - 1));

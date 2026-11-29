@@ -25,6 +25,7 @@ use Masilia\IbexaNewsletter\Stats\Dashboard;
 use Masilia\IbexaNewsletter\Subscription\SubscriptionMailer;
 use Masilia\IbexaNewsletter\Subscription\Subscriptions;
 use Masilia\IbexaNewsletter\Tests\Support\CountingMailer;
+use Masilia\IbexaNewsletter\Tests\Support\FakeAccess;
 use Masilia\IbexaNewsletter\Tests\Support\FakeSiteLists;
 use Masilia\IbexaNewsletter\Tests\Support\TestDatabase;
 use Masilia\IbexaNewsletter\Tests\Support\TestSettings;
@@ -79,12 +80,11 @@ final class AdminApiControllerTest extends TestCase
         $subscriptions = new Subscriptions($this->store, new SubscriptionMailer($this->mailer, $twig, $settings), $urls, $settings, new NullLogger(), $consents, $this->lists);
 
         $controller = new AdminApiController(
-            new SubscriberAdmin($directory, $this->store, $this->lists, $subscriptions, new SubscriberEraser($directory, $consents, new DoctrineErasureStore($em)), new SubscriberDataExport($consents)),
-            new ListAdmin($this->lists, $directory, new FakeSiteLists()),
-            $directory,
+            new SubscriberAdmin($directory, $this->store, $this->lists, $subscriptions, new SubscriberEraser($directory, $consents, new DoctrineErasureStore($em)), new SubscriberDataExport($consents), new FakeAccess()),
+            new ListAdmin($this->lists, $directory, new FakeSiteLists(), new FakeAccess()),
             new CsvImporter($this->store, $consents, $this->lists),
             new CsvExporter(),
-            new Dashboard(new DoctrineCampaignStore($em), new DoctrineDeliveryStore($em), new DoctrineEventStore($em), $directory, $this->lists),
+            new Dashboard(new DoctrineCampaignStore($em), new DoctrineDeliveryStore($em), new DoctrineEventStore($em), $directory, $this->lists, new FakeAccess()),
         );
         $checker = new readonly class($granted) implements AuthorizationCheckerInterface {
             /** @param list<string> $granted */

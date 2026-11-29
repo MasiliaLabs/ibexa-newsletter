@@ -1,11 +1,12 @@
 # The newsletter. The subscribers are personal data (an address, a name, the proof of a consent): each function is given to a role with
-# care, and "all functions" is for administrators only.
+# care, and "all functions" is for administrators only. Each function can be limited to some siteaccesses (the limitation "SiteAccess" of
+# the role): the role then covers the campaigns of those sites and the lists they have, and nothing else.
 #   view_subscribers   see the subscribers and the lists
-#   manage_subscribers change them: rename, move, ask to confirm, delete, import, make and change lists
+#   manage_subscribers change them: rename, move, ask to confirm, delete, import, make and change lists (making a list needs no limitation)
 #   export_subscribers take the subscribers out of the site as a file
 #   send               make the campaigns and send them
 masilia_newsletter:
-    view_subscribers: ~
-    manage_subscribers: ~
-    export_subscribers: ~
-    send: ~
+    view_subscribers: [SiteAccess]
+    manage_subscribers: [SiteAccess]
+    export_subscribers: [SiteAccess]
+    send: [SiteAccess]

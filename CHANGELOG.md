@@ -4,6 +4,9 @@ All notable changes to `masilia/ibexa-newsletter` are documented here. The forma
 
 ## [Unreleased]
 
+### Added
+- Rights by siteaccess: every function of the module `masilia_newsletter` accepts the Ibexa limitation "SiteAccess". A limited role sees and changes the campaigns of its sites and the lists they have (subscribers, import, export, erasure, numbers, sending), refused with a 403 elsewhere, in the pages, the API and the assistant. A role with no limitation does what it did.
+
 ### Changed
 - A campaign is a campaign of a **site**: it goes to the list of its siteaccess (the `list_id` setting of that siteaccess), the form chooses the site and shows the list, and another list is refused. The lists tab shows which sites have each list; the fallback (default) siteaccess is not offered as a site.
 - No `base_url` setting any more: the links of a campaign (the unsubscribe link, the tracking, the contents' images and fallback links) are on the site of the campaign's siteaccess, with the host and prefix that Ibexa resolves for it (the router's `siteaccess` parameter), from the admin and from a worker alike.

@@ -36,6 +36,12 @@ final class AdminError extends RuntimeException
         return new self('invalid', $message, 422, $problems);
     }
 
+    /** The user's role does not cover this site (or its list). */
+    public static function forbidden(string $message): self
+    {
+        return new self('forbidden', $message, 403);
+    }
+
     public static function conflict(string $message): self
     {
         return new self('conflict', $message, 409);

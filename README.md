@@ -117,6 +117,15 @@ A write carries the CSRF token of the admin in the `X-CSRF-Token` header. The mo
 
 An imported person is `pending` (no mail is sent; a confirmation is asked from the admin) unless the administrator attests that every person of the file consented (`"attested": true`): they are then `confirmed`, and the proof of consent says so.
 
+## Rights by site
+
+Each function of the module `masilia_newsletter` accepts the **SiteAccess** limitation, which the role editor of the admin offers and fills like any other: a role limited to `site_fr` covers the campaigns of that site and **the list of that site** (its `list_id`; sites that give the same one share it), and nothing else. Without a limitation a role covers everything, as before.
+
+- **Subscribers and lists:** the tab shows the lists of the allowed sites and the people in them; searching, editing, moving, erasing, importing, exporting and downloading the data of a person in another list is refused (403). Making a new list needs a role with no limitation (lists come with sites); a list that no site has is for those roles only.
+- **Campaigns:** only the campaigns of the allowed sites are listed; making, changing, previewing, trying, scheduling, sending, cancelling, reading the numbers of a campaign of another site is refused, and the site choice offers the allowed sites only.
+- **The assistant** runs as the user and goes through the same rules. The commands (`masilia:newsletter:*`) are not limited: they are for the people who run the server.
+- **To give a site to an editor:** Roles > the role > Policies > `Newsletter / Send campaigns` (or another function) > Edit limitation > *SiteAccess*. Give each site its own `list_id` (`masilia_ibexa_newsletter.system.<scope>.list_id`) if you want its people kept apart; sites that keep the default share one list.
+
 ## The admin page
 
 **Admin > Newsletter** (for who has `view_subscribers`) has two tabs, built with the components of `masilia/ibexa-admin-kit`:

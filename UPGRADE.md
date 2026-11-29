@@ -28,6 +28,8 @@ composer require masilia/ibexa-newsletter masilia/ibexa-blocks:^0.10 masilia/ibe
 
 ## Things to know
 
+- The policies of the module `masilia_newsletter` can now carry the limitation SiteAccess. Existing roles have none, so nothing changes until you add one.
+
 - There is no `base_url` setting: the links of a campaign mail are on the site of the campaign, resolved from its siteaccess.
 
 - A subscriber who is **refused** (an address that bounced for good or complained) is never written to again, and a visitor who tries it is not told. Nothing is lost by this; the status is read, not stored.

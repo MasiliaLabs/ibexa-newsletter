@@ -14,6 +14,7 @@ use Masilia\IbexaNewsletter\Persistence\DoctrineSubscriberDirectory;
 use Masilia\IbexaNewsletter\Persistence\Entity\Campaign;
 use Masilia\IbexaNewsletter\Persistence\Entity\Subscriber;
 use Masilia\IbexaNewsletter\Stats\Dashboard;
+use Masilia\IbexaNewsletter\Tests\Support\FakeAccess;
 use Masilia\IbexaNewsletter\Tests\Support\TestDatabase;
 use Masilia\IbexaNewsletter\Tracking\EventType;
 use PHPUnit\Framework\TestCase;
@@ -39,7 +40,7 @@ final class DashboardTest extends TestCase
         $this->deliveries = new DoctrineDeliveryStore($this->em);
         $this->campaigns = new DoctrineCampaignStore($this->em);
         $this->lists = new DoctrineListStore($this->em);
-        $this->dashboard = new Dashboard($this->campaigns, $this->deliveries, $this->events, new DoctrineSubscriberDirectory($this->em), $this->lists);
+        $this->dashboard = new Dashboard($this->campaigns, $this->deliveries, $this->events, new DoctrineSubscriberDirectory($this->em), $this->lists, new FakeAccess());
     }
 
     public function testACampaignsNumbersAndRatesAreOfTheMailsSent(): void

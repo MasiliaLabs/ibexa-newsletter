@@ -59,6 +59,8 @@ services:
         tags: ['controller.service_arguments']
     Masilia\Bundle\IbexaNewsletter\Controller\WebhookController:
         tags: ['controller.service_arguments']
+    Masilia\IbexaNewsletter\Security\IbexaNewsletterAccess: ~
+    Masilia\IbexaNewsletter\Security\NewsletterAccess: '@Masilia\IbexaNewsletter\Security\IbexaNewsletterAccess'
     Masilia\IbexaNewsletter\Stats\Dashboard: ~
     Masilia\IbexaNewsletter\Privacy\:
         resource: '../../../lib/Privacy/'
