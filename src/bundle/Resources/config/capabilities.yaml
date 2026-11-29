@@ -7,3 +7,5 @@ services:
 
     Masilia\IbexaNewsletter\Capability\:
         resource: '../../../lib/Capability/'
+    Masilia\IbexaNewsletter\Skill\:
+        resource: '../../../lib/Skill/'
