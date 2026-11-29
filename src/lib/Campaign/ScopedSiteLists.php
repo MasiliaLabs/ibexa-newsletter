@@ -28,6 +28,11 @@ final class ScopedSiteLists implements SiteLists
         return $this->map()[$siteaccess] ?? null;
     }
 
+    public function fallbackOf(string $siteaccess): ?string
+    {
+        return in_array($siteaccess, $this->siteAccesses->names(), true) ? $this->scope->run($siteaccess, fn (): string => $this->settings->configuredListId()) : null;
+    }
+
     public function sitesOf(string $list): array
     {
         return array_keys(array_filter($this->map(), static fn (string $id): bool => $id === $list));

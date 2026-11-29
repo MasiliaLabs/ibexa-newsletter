@@ -111,6 +111,12 @@ final readonly class ListAdmin
         if ($unknown !== []) {
             throw AdminError::invalid('Some of these are not sites.', array_map(static fn (string $name): array => ['path' => 'siteaccesses', 'message' => sprintf('"%s" is not a site.', $name)], $unknown));
         }
+        // A site always has a list: one that is let go of falls back to the list its settings name. If that is this very list, letting it go
+        // changes nothing; it is told, not pretended (the site has to be given to another list).
+        $stuck = array_values(array_filter(array_diff($this->sites->sitesOf($identifier), $siteaccesses), fn (string $name): bool => $this->sites->fallbackOf($name) === $identifier));
+        if ($stuck !== []) {
+            throw AdminError::invalid('A site always has a list.', array_map(static fn (string $name): array => ['path' => 'siteaccesses', 'message' => sprintf('"%s" cannot leave "%s": its settings name this list, so it would come back. Give it to another list instead.', $name, $identifier)], $stuck));
+        }
         $changing = array_values(array_unique([...$siteaccesses, ...array_keys(array_filter($this->links->all(), static fn (string $list): bool => $list === $identifier))]));
         foreach ($changing as $name) {
             if (!$this->access->canSiteAccess($name, 'manage_subscribers')) {

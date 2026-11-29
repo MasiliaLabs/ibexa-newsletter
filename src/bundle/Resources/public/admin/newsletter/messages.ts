@@ -97,7 +97,7 @@ export const DEFAULTS: Readonly<Record<string, string>> = {
     'list.name.empty': 'Give the list a name.',
     'list.name.long': '255 characters at most.',
     'list.sites': 'Sites',
-    'list.sites.hint': 'The sites (and their languages) that use this list: their subscribe forms add people to it and their campaigns go to it. A site has one list: choosing it here takes it from the list it had.',
+    'list.sites.hint': 'The sites (and their languages) that use this list: their subscribe forms add people to it and their campaigns go to it. A site has one list: to move a site, choose it in the list that should have it (it leaves the one it had). A site cannot be removed from the list its settings name: give it to another list.',
     'list.description': 'Description',
     'list.delete.title': 'Delete this list?',
     'list.delete.text': 'The list “%name%” is deleted. This cannot be undone.',

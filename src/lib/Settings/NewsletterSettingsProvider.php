@@ -90,6 +90,12 @@ final class NewsletterSettingsProvider implements ResetInterface
         return $linked ?? (string) $this->setting('list_id', $default);
     }
 
+    /** The list the `list_id` setting names for the site being served, whatever was linked in the admin: where a site falls back to. */
+    public function configuredListId(): string
+    {
+        return (string) $this->setting('list_id', (new NewsletterSettings())->listId);
+    }
+
     /** Whether the newsletter is on for the current site. */
     public function enabled(): bool
     {

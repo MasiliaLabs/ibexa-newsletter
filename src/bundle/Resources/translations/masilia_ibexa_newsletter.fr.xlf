@@ -478,8 +478,8 @@
         <note>key: list.sites</note>
       </trans-unit>
       <trans-unit id="list.sites.hint" resname="list.sites.hint">
-        <source>The sites (and their languages) that use this list: their subscribe forms add people to it and their campaigns go to it. A site has one list: choosing it here takes it from the list it had.</source>
-        <target>Les sites (et leurs langues) qui utilisent cette liste : leurs formulaires y inscrivent les gens et leurs campagnes y partent. Un site a une seule liste : le choisir ici le retire de celle qu’il avait.</target>
+        <source>The sites (and their languages) that use this list: their subscribe forms add people to it and their campaigns go to it. A site has one list: to move a site, choose it in the list that should have it (it leaves the one it had). A site cannot be removed from the list its settings name: give it to another list.</source>
+        <target>Les sites (et leurs langues) qui utilisent cette liste : leurs formulaires y inscrivent les gens et leurs campagnes y partent. Un site a une seule liste : pour déplacer un site, choisissez-le dans la liste qui doit l’avoir (il quitte celle qu’il avait). Un site ne peut pas être retiré de la liste que ses réglages désignent : donnez-le à une autre liste.</target>
         <note>key: list.sites.hint</note>
       </trans-unit>
       <trans-unit id="list.description" resname="list.description">

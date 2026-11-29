@@ -298,9 +298,9 @@ final class AdminApiControllerTest extends TestCase
         $catalog = self::data($controller->lists())['sites'];
         self::assertSame([['site' => 'site', 'name' => 'site', 'siteaccesses' => ['site']], ['site' => 'site_fr', 'name' => 'site_fr', 'siteaccesses' => ['site_fr']]], $catalog);
 
-        $done = $controller->linkSites(self::json(['siteaccesses' => ['site_fr']]), 'fr');
+        $done = $controller->linkSites(self::json(['siteaccesses' => ['site', 'site_fr']]), 'fr');
         self::assertSame(200, $done->getStatusCode());
-        self::assertSame(['identifier' => 'fr', 'siteaccesses' => ['site_fr']], self::data($done));
+        self::assertSame(['identifier' => 'fr', 'siteaccesses' => ['site', 'site_fr']], self::data($done));
         self::assertSame(422, $controller->linkSites(self::json(['siteaccesses' => ['admin']]), 'fr')->getStatusCode());
         self::assertSame(422, $controller->linkSites(self::json([]), 'fr')->getStatusCode());
         self::assertSame(404, $controller->linkSites(self::json(['siteaccesses' => []]), 'nope')->getStatusCode());

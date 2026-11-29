@@ -69,10 +69,10 @@ final class CampaignWorld
 
     private readonly DoctrineSubscriberDirectory $directory;
 
-    public function __construct(ContentService $contents, int $confirmAbove = 1000, ?NewsletterAccess $access = null, array $sites = ['site' => 'fr', 'site_fr' => 'fr'])
+    public function __construct(ContentService $contents, int $confirmAbove = 1000, ?NewsletterAccess $access = null, array $sites = ['site' => 'fr', 'site_fr' => 'fr'], array $fallbacks = [])
     {
         $this->em = TestDatabase::entityManager();
-        $this->sites = new FakeSiteLists($sites);
+        $this->sites = new FakeSiteLists($sites, $fallbacks);
         $this->campaigns = new DoctrineCampaignStore($this->em);
         $this->deliveries = new DoctrineDeliveryStore($this->em);
         $this->subscribers = new DoctrineSubscriberStore($this->em);
