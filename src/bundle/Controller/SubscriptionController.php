@@ -8,6 +8,7 @@ use JsonException;
 use Masilia\IbexaNewsletter\RateLimit\RequestRateLimits;
 use Masilia\IbexaNewsletter\Settings\NewsletterSettings;
 use Masilia\IbexaNewsletter\Settings\NewsletterSettingsProvider;
+use Masilia\IbexaNewsletter\Subscription\SubscriptionContext;
 use Masilia\IbexaNewsletter\Subscription\SubscriptionResult;
 use Masilia\IbexaNewsletter\Subscription\Subscriptions;
 use Psr\Log\LoggerInterface;
@@ -53,7 +54,7 @@ final readonly class SubscriptionController
         }
 
         try {
-            $result = $this->subscriptions->subscribe($data);
+            $result = $this->subscriptions->subscribe($data, new SubscriptionContext($request->getClientIp()));
         } catch (Throwable $e) {
             $this->logger->error('Subscription failed: {message}', ['message' => $e->getMessage(), 'exception' => $e]);
 

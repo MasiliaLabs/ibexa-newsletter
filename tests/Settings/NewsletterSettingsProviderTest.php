@@ -122,4 +122,18 @@ final class NewsletterSettingsProviderTest extends TestCase
         self::assertSame('news@example.org', $configured);
         self::assertSame([], $deprecations, 'the setting of the forms is the forms\' own, nobody has to move it');
     }
+
+    public function testTheTextOfTheConsentAndItsVersionAreSettings(): void
+    {
+        self::assertSame('', TestSettings::fromParameters([])->settings()->consentText);
+        self::assertSame('1', TestSettings::fromParameters([])->settings()->consentVersion);
+
+        $settings = TestSettings::fromParameters([
+            'masilia_ibexa_newsletter:consent_text' => 'I agree',
+            'masilia_ibexa_newsletter:consent_version' => '2026-11',
+        ])->settings();
+
+        self::assertSame('I agree', $settings->consentText);
+        self::assertSame('2026-11', $settings->consentVersion);
+    }
 }

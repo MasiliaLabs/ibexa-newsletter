@@ -88,6 +88,8 @@ final class NewsletterSettingsProvider implements ResetInterface
             confirmationTemplate: (string) $this->setting('confirmation_template', $d->confirmationTemplate),
             statusTemplate: (string) $this->setting('status_template', $d->statusTemplate),
             listId: (string) $this->setting('list_id', $d->listId),
+            consentText: (string) $this->setting('consent_text', $d->consentText),
+            consentVersion: (string) $this->setting('consent_version', $d->consentVersion),
         );
     }
 

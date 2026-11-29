@@ -4,6 +4,11 @@ All notable changes to `masilia/ibexa-newsletter` are documented here. The forma
 
 ## [Unreleased]
 
+### Added
+- The status of a subscriber (pending, confirmed, unsubscribed, rejected), read from what they did, with the date they left (`unsubscribed_at`), the date an address was refused (`rejected_at`) and how they came (`source`). A rejected address is never written to again, and the visitor who tries it is not told.
+- The lists (`masilia_newsletter_list`): the identifier is the `list_id` of the sites; the list is made the first time somebody subscribes to it, and the ones that the subscribers already name are made by the migration.
+- The proof of consent (`masilia_newsletter_consent`): date, address of the visitor made too coarse to point at a person, the text they were told (`consent_text`) and its version (`consent_version`), and the source. The subscribers that exist get a proof of the date they consented, marked `legacy`. Nothing is dropped by a rollback.
+
 ## [0.1.0] - 2026-11-30
 
 ### Added

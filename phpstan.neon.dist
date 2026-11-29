@@ -10,4 +10,4 @@ parameters:
         # Doctrine gives the identifier of an entity: by reflection.
         -
             identifier: property.unusedType
-            path: src/lib/Persistence/Entity/Subscriber.php
+            path: src/lib/Persistence/Entity/*
