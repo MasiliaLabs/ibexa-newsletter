@@ -19,9 +19,10 @@ final class SiteAccessChoicesTest extends TestCase
             new SiteAccess('site_fr', 'default', null, null, [new SiteAccessGroup('site_group'), new SiteAccessGroup('front_group')]),
             new SiteAccess('admin', 'default', null, null, [new SiteAccessGroup('admin_group')]),
             new SiteAccess('africa', 'default', null, null, []),
+            new SiteAccess('technical', 'default', null, null, [new SiteAccessGroup('technical_group')]),
             new SiteAccess('admin_other', 'default', null, null, [new SiteAccessGroup('site_group'), new SiteAccessGroup('admin_group')]),
         ]);
 
-        self::assertSame(['africa', 'site_fr'], (new IbexaSiteAccessChoices($service, 'admin_group'))->names());
+        self::assertSame(['africa', 'site_fr'], (new IbexaSiteAccessChoices($service, 'admin_group', 'technical'))->names());
     }
 }

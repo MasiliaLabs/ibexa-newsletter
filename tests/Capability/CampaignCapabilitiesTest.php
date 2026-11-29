@@ -20,6 +20,7 @@ use Masilia\IbexaNewsletter\Capability\SubscribersCountCapability;
 use Masilia\IbexaNewsletter\Persistence\DoctrineSubscriberDirectory;
 use Masilia\IbexaNewsletter\Skill\NewsletterSkill;
 use Masilia\IbexaNewsletter\Tests\Support\CampaignWorld;
+use Masilia\IbexaNewsletter\Tests\Support\FakeSiteLists;
 use PHPUnit\Framework\TestCase;
 
 /** The assistant's way to the campaigns: what each capability reads or writes, its tier, and what it refuses. */
@@ -46,7 +47,7 @@ final class CampaignCapabilitiesTest extends TestCase
     /** @return list<Capability> */
     private function all(): array
     {
-        $lists = new ListAdmin($this->world->lists, new DoctrineSubscriberDirectory($this->world->em));
+        $lists = new ListAdmin($this->world->lists, new DoctrineSubscriberDirectory($this->world->em), new FakeSiteLists());
 
         return [
             new ListsListCapability($lists), new SubscribersCountCapability($lists),
@@ -96,7 +97,7 @@ final class CampaignCapabilitiesTest extends TestCase
     {
         $this->world->confirmed('a@example.org');
         $this->world->confirmed('b@example.org');
-        $lists = new ListAdmin($this->world->lists, new DoctrineSubscriberDirectory($this->world->em));
+        $lists = new ListAdmin($this->world->lists, new DoctrineSubscriberDirectory($this->world->em), new FakeSiteLists());
 
         $all = (new ListsListCapability($lists))->execute([]);
         $count = (new SubscribersCountCapability($lists))->execute(['list' => 'fr']);
@@ -122,7 +123,7 @@ final class CampaignCapabilitiesTest extends TestCase
         $bad = $capability->execute(['name' => '', 'subject' => '', 'list' => 'nope', 'siteaccess' => 'admin']);
         self::assertFalse($bad->success);
         self::assertStringContainsString('subject:', $bad->message);
-        self::assertSame(['name', 'subject', 'list', 'siteaccess'], array_column($bad->data['problems'], 'path'));
+        self::assertSame(['name', 'subject', 'siteaccess'], array_column($bad->data['problems'], 'path'));
         self::assertSame(Risk::WRITE, $capability->risk());
         self::assertSame('Write a newsletter draft', $capability->preview(self::draft())->title);
     }

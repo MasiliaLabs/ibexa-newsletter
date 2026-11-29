@@ -31,7 +31,7 @@ final class ListsListCapability extends AbstractCapability
 
     public function description(): string
     {
-        return 'Lists the lists people subscribe to (identifier, name, description) with the number of people by status: pending, confirmed, unsubscribed, refused. No personal data. A campaign is sent to one of them: its identifier is what newsletter.campaign.draft takes as `list`.';
+        return 'Lists the lists people subscribe to (identifier, name, description) with the number of people by status: pending, confirmed, unsubscribed, refused. No personal data. Each list says which sites (siteaccesses) have it: a campaign of a site goes to the list of that site.';
     }
 
     public function inputSchema(): array

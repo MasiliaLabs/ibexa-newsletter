@@ -103,7 +103,7 @@ final class CampaignWorld
             {
                 return ['site', 'site_fr'];
             }
-        }, $renderer, $this->sender, $settings, new ContentNames($contents), $this->events);
+        }, new FakeSiteLists(), $renderer, $this->sender, $settings, new ContentNames($contents), $this->events);
         $this->lists->ensure('fr', 'FR');
         $this->dashboard = new Dashboard($this->campaigns, $this->deliveries, $this->events, $directory, $this->lists);
     }

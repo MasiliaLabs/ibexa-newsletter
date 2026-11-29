@@ -51,7 +51,36 @@ final class CampaignAdminTest extends TestCase
 
         $error = $this->refused(static fn () => $world->admin->create($bad), 422);
 
-        self::assertSame(['name', 'subject', 'list', 'siteaccess', 'template', 'intro'], array_column($error->problems, 'path'));
+        self::assertSame(['name', 'subject', 'siteaccess', 'template', 'intro'], array_column($error->problems, 'path'), 'the list is the site\'s: with no valid site there is none to refuse');
+    }
+
+    public function testACampaignGoesToTheListOfItsSiteAndAnotherListIsRefused(): void
+    {
+        $world = $this->world();
+        $world->lists->ensure('en', 'EN');
+
+        $derived = $world->admin->create(['list' => ''] + CampaignWorld::valid());
+        self::assertSame('fr', $derived->getListId(), 'the list is not chosen: it is the site\'s');
+        self::assertSame('fr', $world->admin->create(['list' => 'fr'] + CampaignWorld::valid())->getListId());
+
+        $error = $this->refused(static fn () => $world->admin->create(['list' => 'en'] + CampaignWorld::valid()), 422);
+        self::assertSame(['list'], array_column($error->problems, 'path'));
+        self::assertStringContainsString('The list of this site is "fr"', $error->problems[0]['message']);
+    }
+
+    public function testASitesListIsMadeWhenNobodyHasSubscribedToItYet(): void
+    {
+        $world = $this->world();
+        $world->em->getConnection()->executeStatement('DELETE FROM masilia_newsletter_list');
+
+        $world->admin->create(CampaignWorld::valid());
+
+        self::assertNotNull($world->lists->byIdentifier('fr'));
+    }
+
+    public function testTheSitesAreOfferedWithTheirList(): void
+    {
+        self::assertSame([['name' => 'site', 'list' => 'fr'], ['name' => 'site_fr', 'list' => 'fr']], $this->world()->admin->sites());
     }
 
     public function testTheTemplateStaysUnderEmailsAndEndsInHtmlTwig(): void

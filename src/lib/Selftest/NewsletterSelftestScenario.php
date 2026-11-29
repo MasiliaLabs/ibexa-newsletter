@@ -35,26 +35,27 @@ final class NewsletterSelftestScenario implements SelftestScenario
     public function run(SelftestContext $context): void
     {
         $lists = $this->lists->all();
-        $sites = $this->campaigns->siteAccessNames();
+        $sites = $this->campaigns->sites();
         if ($lists === [] || $sites === []) {
-            $context->skip($this->name().': it needs a list and a siteaccess');
+            $context->skip($this->name().': it needs a siteaccess (and a list)');
 
             return;
         }
-        $list = $lists[0]['identifier'];
 
+        $site = $sites[0]['name'];
+        $list = $sites[0]['list'];
         $context->step('the lists are listed', 'newsletter.lists.list', [], static fn (array $d): ?string => ($d['lists'] ?? []) !== [] ? null : 'no list');
         $context->step('the people are counted', 'newsletter.subscribers.count', ['list' => $list], static fn (array $d): ?string => isset($d['counts']['confirmed']) ? null : 'no count');
         $context->step('a list that does not exist is refused', 'newsletter.subscribers.count', ['list' => 'no_such_list_'.$context->stamp], null, null, true);
 
-        $context->step('a draft is made (nothing is sent)', 'newsletter.campaign.draft', ['name' => 'Selftest '.$context->stamp, 'subject' => 'Selftest', 'list' => $list, 'siteaccess' => $sites[0]], static fn (array $d): ?string => ($d['status'] ?? '') === 'draft' ? null : 'not a draft', 'draft');
+        $context->step('a draft is made (nothing is sent)', 'newsletter.campaign.draft', ['name' => 'Selftest '.$context->stamp, 'subject' => 'Selftest', 'list' => $list, 'siteaccess' => $site], static fn (array $d): ?string => ($d['status'] ?? '') === 'draft' ? null : 'not a draft', 'draft');
         $made = (int) ($context->answer('draft')['campaign'] ?? 0);
         if ($made === 0) {
             return;
         }
         $this->draft = $made;
-        $context->step('a draft with no subject is refused', 'newsletter.campaign.draft', ['name' => 'x', 'subject' => '', 'list' => $list, 'siteaccess' => $sites[0]], null, null, true);
-        $context->step('a draft for a list that does not exist is refused', 'newsletter.campaign.draft', ['name' => 'x', 'subject' => 'x', 'list' => 'no_such_list_'.$context->stamp, 'siteaccess' => $sites[0]], null, null, true);
+        $context->step('a draft with no subject is refused', 'newsletter.campaign.draft', ['name' => 'x', 'subject' => '', 'list' => $list, 'siteaccess' => $site], null, null, true);
+        $context->step('a draft for a list that does not exist is refused', 'newsletter.campaign.draft', ['name' => 'x', 'subject' => 'x', 'list' => 'no_such_list_'.$context->stamp, 'siteaccess' => $site], null, null, true);
 
         // The preview makes the mail, which needs the site to have a sender: a site without one says so, and that is a finding, not a failure of the capability.
         try {

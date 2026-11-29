@@ -32,7 +32,7 @@ final class CampaignDraftCapability extends AbstractCapability
 
     public function description(): string
     {
-        return 'Makes a draft campaign: a subject, an introduction (plain text, a blank line between paragraphs), the contents of the site to show in order (their content ids: each gets its title, a few words, its image and a link), the list it will go to and the siteaccess (site) whose sender and design are used. It is only a draft: nobody gets it until newsletter.campaign.send. Use newsletter.lists.list for the lists, and the content tools to find the contents.';
+        return 'Makes a draft campaign: a subject, an introduction (plain text, a blank line between paragraphs), the contents of the site to show in order (their content ids: each gets its title, a few words, its image and a link), the siteaccess (site) it speaks for: its sender, design and language are used, and it goes to the list of that site. It is only a draft: nobody gets it until newsletter.campaign.send. Use newsletter.lists.list for the lists, and the content tools to find the contents.';
     }
 
     public function inputSchema(): array
@@ -42,14 +42,14 @@ final class CampaignDraftCapability extends AbstractCapability
             'properties' => [
                 'name' => ['type' => 'string', 'description' => 'A name for the campaign, for the team (not in the mail)'],
                 'subject' => ['type' => 'string', 'description' => 'The subject of the mail (255 characters at most)'],
-                'list' => ['type' => 'string', 'description' => 'The identifier of the list it goes to'],
+                'list' => ['type' => 'string', 'description' => 'Leave it out: a campaign goes to the list of its site. If given, it must be the list of that site (newsletter.lists.list says which site has which list)'],
                 'siteaccess' => ['type' => 'string', 'description' => 'The siteaccess (site) whose sender, design and language are used'],
                 'preheader' => ['type' => 'string', 'description' => 'The line mail readers show after the subject (optional)'],
                 'intro' => ['type' => 'string', 'description' => 'The introduction, plain text (optional)'],
                 'content_ids' => ['type' => 'array', 'items' => ['type' => 'integer'], 'description' => 'The Ibexa contents to show, in order (up to 50)'],
                 'track' => ['type' => 'boolean', 'description' => 'Count openings and clicks (only if the site allows it; default false)'],
             ],
-            'required' => ['name', 'subject', 'list', 'siteaccess'],
+            'required' => ['name', 'subject', 'siteaccess'],
         ];
     }
 
@@ -65,7 +65,7 @@ final class CampaignDraftCapability extends AbstractCapability
 
     public function examples(): array
     {
-        return [['description' => 'A draft with two articles', 'arguments' => ['name' => 'December news', 'subject' => 'What happened in December', 'list' => 'default', 'siteaccess' => 'site', 'intro' => 'Two things to read this month.', 'content_ids' => [115, 116]]]];
+        return [['description' => 'A draft with two articles', 'arguments' => ['name' => 'December news', 'subject' => 'What happened in December', 'siteaccess' => 'site', 'intro' => 'Two things to read this month.', 'content_ids' => [115, 116]]]];
     }
 
     public function preview(array $arguments): Preview

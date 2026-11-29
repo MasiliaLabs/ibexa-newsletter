@@ -74,6 +74,7 @@ export function ListsTab({ api, lists, onShow, onChanged }: ListsTabProps): Reac
     const columns: Column<ListDto>[] = [
         { key: 'name', header: t('list.name'), render: (list) => <strong>{list.name}</strong> },
         { key: 'identifier', header: t('column.identifier'), render: (list) => <code>{list.identifier}</code> },
+        { key: 'sites', header: t('column.sites'), render: (list) => (list.siteaccesses.length === 0 ? <Muted>—</Muted> : list.siteaccesses.join(', ')) },
         { key: 'description', header: t('column.description'), render: (list) => (list.description === null ? <Muted>—</Muted> : list.description) },
         {
             key: 'subscribers',
