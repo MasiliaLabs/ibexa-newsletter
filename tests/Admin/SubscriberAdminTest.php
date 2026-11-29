@@ -18,6 +18,7 @@ use Masilia\IbexaNewsletter\Subscription\SubscriberStatus;
 use Masilia\IbexaNewsletter\Subscription\SubscriptionMailer;
 use Masilia\IbexaNewsletter\Subscription\Subscriptions;
 use Masilia\IbexaNewsletter\Tests\Support\CountingMailer;
+use Masilia\IbexaNewsletter\Tests\Support\FakeAccess;
 use Masilia\IbexaNewsletter\Tests\Support\TestDatabase;
 use Masilia\IbexaNewsletter\Tests\Support\TestSettings;
 use PHPUnit\Framework\TestCase;
@@ -69,7 +70,7 @@ final class SubscriberAdminTest extends TestCase
         $settings = TestSettings::fromParameters(['masilia_ibexa_newsletter:from_address' => 'news@example.org']);
         $twig = new Environment(new ArrayLoader(['@ibexadesign/emails/subscription_confirmation.html.twig' => '{{ confirmUrl }}']));
         $subscriptions = new Subscriptions($this->store, new SubscriptionMailer($mailer, $twig, $settings), $urls, $settings, new NullLogger(), $this->consents, $lists);
-        $this->admin = new SubscriberAdmin($directory, $this->store, $lists, $subscriptions, new SubscriberEraser($directory, $this->consents, $this->erasures), new SubscriberDataExport($this->consents));
+        $this->admin = new SubscriberAdmin($directory, $this->store, $lists, $subscriptions, new SubscriberEraser($directory, $this->consents, $this->erasures), new SubscriberDataExport($this->consents), new FakeAccess());
     }
 
     private function subscriber(string $email, string $list = 'fr', bool $confirmed = false): Subscriber

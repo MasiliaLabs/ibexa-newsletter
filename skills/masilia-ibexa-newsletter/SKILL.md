@@ -23,6 +23,7 @@ Subscribers confirm by e-mail (double opt-in), each with a proof of consent (dat
 - Assistant (needs `masilia/ibexa-ai`): `newsletter.lists.list`, `.subscribers.count`, `.subscribers.list` (personal data, admins only), `.campaign.draft|preview|test_send|send|report`. `send` is the destructive tier and the card says how many people; the assistant must preview first and send only on an explicit go-ahead.
 
 ## Rules
+- Rights are by siteaccess: each function of `masilia_newsletter` takes the limitation SiteAccess; a limited role covers those sites' campaigns and their lists (the `list_id` of each site), 403 elsewhere; making a list needs no limitation. Commands are not limited.
 - The template of a campaign is under `emails/…` and ends in `.html.twig`; a theme overrides `emails/newsletter/campaign.html.twig` (and `campaign.txt.twig` for the text). Contents are given ready (`items`: title, summary, image, url, content): views of the site are not rendered (a worker has no request).
 - Tracking needs both the site setting `tracking: true` (say it only if the consent text tells the people) and the campaign's box; previews and tests are never counted. The unsubscribe link is never rewritten.
 - A refused address (hard bounce, complaint, or too many soft bounces) is never written to again, in any list.

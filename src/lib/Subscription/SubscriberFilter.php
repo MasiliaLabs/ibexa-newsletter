@@ -14,11 +14,13 @@ use DateTimeImmutable;
  */
 final readonly class SubscriberFilter
 {
+    /** @param list<string>|null $lists Only these lists, whatever else is asked (the lists a role covers); null: no limit */
     public function __construct(
         public ?string $list = null,
         public ?SubscriberStatus $status = null,
         public ?string $query = null,
         public ?DateTimeImmutable $createdBefore = null,
+        public ?array $lists = null,
     ) {
     }
 }

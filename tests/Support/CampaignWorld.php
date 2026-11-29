@@ -22,6 +22,7 @@ use Masilia\IbexaNewsletter\Persistence\DoctrineSubscriberDirectory;
 use Masilia\IbexaNewsletter\Persistence\DoctrineSubscriberStore;
 use Masilia\IbexaNewsletter\Persistence\Entity\Campaign;
 use Masilia\IbexaNewsletter\Persistence\Entity\Subscriber;
+use Masilia\IbexaNewsletter\Security\NewsletterAccess;
 use Masilia\IbexaNewsletter\Stats\Dashboard;
 use Masilia\IbexaNewsletter\Subscription\SubscriptionMailer;
 use Masilia\IbexaNewsletter\Subscription\Subscriptions;
@@ -56,9 +57,14 @@ final class CampaignWorld
 
     public Dashboard $dashboard;
 
-    public function __construct(ContentService $contents, int $confirmAbove = 1000)
+    public FakeSiteLists $sites;
+
+    public CampaignRenderer $renderer;
+
+    public function __construct(ContentService $contents, int $confirmAbove = 1000, ?NewsletterAccess $access = null, array $sites = ['site' => 'fr', 'site_fr' => 'fr'])
     {
         $this->em = TestDatabase::entityManager();
+        $this->sites = new FakeSiteLists($sites);
         $this->campaigns = new DoctrineCampaignStore($this->em);
         $this->deliveries = new DoctrineDeliveryStore($this->em);
         $this->subscribers = new DoctrineSubscriberStore($this->em);
@@ -85,7 +91,7 @@ final class CampaignWorld
         };
         $twig = new Environment(new ArrayLoader(['@MasiliaIbexaNewsletter/emails/newsletter/campaign.html.twig' => '<p>{{ subject }}</p><a href="{{ unsubscribe_url }}">Leave</a>']));
         $subscriptions = new Subscriptions($this->subscribers, new SubscriptionMailer($this->mailer, $twig, $provider), $urls, $provider, new NullLogger());
-        $renderer = new CampaignRenderer(new class implements ScopeRunner {
+        $renderer = $this->renderer = new CampaignRenderer(new class implements ScopeRunner {
             public function run(string $siteaccess, callable $callback): mixed
             {
                 return $callback();
@@ -98,14 +104,21 @@ final class CampaignWorld
         }, $provider, $subscriptions, $urls, new \Masilia\IbexaNewsletter\Campaign\RouterSiteBase($urls));
         $settings = new SendingSettings(batchSize: 2, messagesPerMinute: 60, confirmAbove: $confirmAbove);
         $this->sender = new CampaignSender($this->campaigns, $this->deliveries, $directory, $renderer, $this->mailer, $this->bus, $settings, new NullLogger());
-        $this->admin = new CampaignAdmin($this->campaigns, $this->deliveries, $this->lists, $directory, new class implements SiteAccessChoices {
+        $this->admin = new CampaignAdmin($this->campaigns, $this->deliveries, $this->lists, $directory, new readonly class(array_keys($sites)) implements SiteAccessChoices {
+            /** @param list<string> $names */
+            public function __construct(private array $names)
+            {
+            }
+
             public function names(): array
             {
-                return ['site', 'site_fr'];
+                return $this->names;
             }
-        }, new FakeSiteLists(), $renderer, $this->sender, $settings, new ContentNames($contents), $this->events);
-        $this->lists->ensure('fr', 'FR');
-        $this->dashboard = new Dashboard($this->campaigns, $this->deliveries, $this->events, $directory, $this->lists);
+        }, $this->sites, $renderer, $this->sender, $settings, new ContentNames($contents), $this->events, $access ?? new FakeAccess());
+        foreach (array_unique($sites) as $list) {
+            $this->lists->ensure($list, strtoupper($list));
+        }
+        $this->dashboard = new Dashboard($this->campaigns, $this->deliveries, $this->events, $directory, $this->lists, $access ?? new FakeAccess());
     }
 
     public function confirmed(string $email): Subscriber

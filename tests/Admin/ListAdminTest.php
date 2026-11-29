@@ -9,6 +9,7 @@ use Masilia\IbexaNewsletter\Admin\ListAdmin;
 use Masilia\IbexaNewsletter\Persistence\DoctrineListStore;
 use Masilia\IbexaNewsletter\Persistence\DoctrineSubscriberDirectory;
 use Masilia\IbexaNewsletter\Persistence\Entity\Subscriber;
+use Masilia\IbexaNewsletter\Tests\Support\FakeAccess;
 use Masilia\IbexaNewsletter\Tests\Support\FakeSiteLists;
 use Masilia\IbexaNewsletter\Tests\Support\TestDatabase;
 use PHPUnit\Framework\TestCase;
@@ -20,7 +21,7 @@ final class ListAdminTest extends TestCase
     protected function setUp(): void
     {
         $em = TestDatabase::entityManager();
-        $this->admin = new ListAdmin(new DoctrineListStore($em), new DoctrineSubscriberDirectory($em), new FakeSiteLists(['site' => 'fr', 'site_fr' => 'fr']));
+        $this->admin = new ListAdmin(new DoctrineListStore($em), new DoctrineSubscriberDirectory($em), new FakeSiteLists(['site' => 'fr', 'site_fr' => 'fr']), new FakeAccess());
         $em->persist((new Subscriber())->setEmail('a@example.org')->setListId('fr')->setConfirmed(true));
         $em->persist((new Subscriber())->setEmail('b@example.org')->setListId('orphan'));
         $em->flush();

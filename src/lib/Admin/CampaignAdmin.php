@@ -19,6 +19,7 @@ use Masilia\IbexaNewsletter\Persistence\Entity\Campaign;
 use Masilia\IbexaNewsletter\Persistence\EventStore;
 use Masilia\IbexaNewsletter\Persistence\ListStore;
 use Masilia\IbexaNewsletter\Persistence\SubscriberDirectory;
+use Masilia\IbexaNewsletter\Security\NewsletterAccess;
 use Throwable;
 
 /**
@@ -44,18 +45,32 @@ final readonly class CampaignAdmin
         private SendingSettings $settings,
         private ContentNames $names,
         private EventStore $events,
+        private NewsletterAccess $access,
     ) {
     }
 
     /** @return list<Campaign> */
     public function all(): array
     {
-        return $this->campaigns->all();
+        $allowed = $this->access->allowedSiteAccesses('send');
+
+        return $allowed === null ? $this->campaigns->all() : array_values(array_filter($this->campaigns->all(), static fn (Campaign $c): bool => in_array($c->getSiteaccess(), $allowed, true)));
     }
 
     public function get(int $id): Campaign
     {
-        return $this->campaigns->find($id) ?? throw AdminError::notFound(sprintf('There is no campaign %d.', $id));
+        $campaign = $this->campaigns->find($id) ?? throw AdminError::notFound(sprintf('There is no campaign %d.', $id));
+        $this->guard($campaign->getSiteaccess());
+
+        return $campaign;
+    }
+
+    /** Whether the role may send for this site; refused with a 403 if not. */
+    private function guard(string $siteaccess): void
+    {
+        if (!$this->access->canSiteAccess($siteaccess, 'send')) {
+            throw AdminError::forbidden(sprintf('Your role does not cover the site "%s" for this.', $siteaccess));
+        }
     }
 
     /**
@@ -65,7 +80,10 @@ final readonly class CampaignAdmin
      */
     public function sites(): array
     {
-        return array_map(fn (string $name): array => ['name' => $name, 'list' => (string) $this->siteLists->listOf($name)], $this->siteAccesses->names());
+        $allowed = $this->access->allowedSiteAccesses('send');
+        $names = array_values(array_filter($this->siteAccesses->names(), static fn (string $name): bool => $allowed === null || in_array($name, $allowed, true)));
+
+        return array_map(fn (string $name): array => ['name' => $name, 'list' => (string) $this->siteLists->listOf($name)], $names);
     }
 
     /**
@@ -311,6 +329,9 @@ final readonly class CampaignAdmin
         $require($subject !== '' && mb_strlen($subject) <= 255, 'subject', 'A subject of 1 to 255 characters.');
         $require(mb_strlen($preheader) <= 255, 'preheader', '255 characters at most.');
         $require(in_array($siteaccess, $this->siteAccesses->names(), true), 'siteaccess', 'Choose one of the sites.');
+        if (in_array($siteaccess, $this->siteAccesses->names(), true)) {
+            $this->guard($siteaccess);
+        }
         // The list is the site's: it is not chosen, and a list that is not the site's is refused.
         $list = $this->siteLists->listOf($siteaccess) ?? '';
         $require($asked === '' || $list === '' || $asked === $list, 'list', sprintf('The list of this site is "%s": a campaign goes to the list of its site.', $list));

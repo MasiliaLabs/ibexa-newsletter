@@ -12,7 +12,6 @@ use Masilia\IbexaNewsletter\Admin\CsvImporter;
 use Masilia\IbexaNewsletter\Admin\ListAdmin;
 use Masilia\IbexaNewsletter\Admin\SubscriberAdmin;
 use Masilia\IbexaNewsletter\Persistence\Entity\Subscriber;
-use Masilia\IbexaNewsletter\Persistence\SubscriberDirectory;
 use Masilia\IbexaNewsletter\Stats\Dashboard;
 use Masilia\IbexaNewsletter\Subscription\SubscriberFilter;
 use Masilia\IbexaNewsletter\Subscription\SubscriberStatus;
@@ -39,7 +38,6 @@ final class AdminApiController extends Controller
     public function __construct(
         private readonly SubscriberAdmin $subscribers,
         private readonly ListAdmin $lists,
-        private readonly SubscriberDirectory $directory,
         private readonly CsvImporter $importer,
         private readonly CsvExporter $exporter,
         private readonly Dashboard $dashboard,
@@ -128,7 +126,7 @@ final class AdminApiController extends Controller
             $this->denyAccessUnlessGranted(new Attribute('masilia_newsletter', 'export_subscribers'));
             $filter = $this->filter($request);
             $response = new StreamedResponse(function () use ($filter): void {
-                foreach ($this->exporter->lines($this->directory->each($filter)) as $line) {
+                foreach ($this->exporter->lines($this->subscribers->export($filter)) as $line) {
                     echo $line;
                 }
             });
@@ -149,6 +147,7 @@ final class AdminApiController extends Controller
             $body = self::body($request);
             $csv = self::text($body, 'csv');
             $list = self::text($body, 'list');
+            $this->subscribers->guard($list, 'manage_subscribers');
             $report = ($body['preview'] ?? true) === false
                 ? $this->importer->import($csv, $list, ($body['attested'] ?? false) === true)
                 : $this->importer->preview($csv, $list);
@@ -178,7 +177,7 @@ final class AdminApiController extends Controller
         return $this->guarded(function () use ($request, $id): JsonResponse {
             $this->denyAccessUnlessGranted(new Attribute('masilia_newsletter', 'manage_subscribers'));
             $body = self::body($request);
-            $subscriber = $this->subscribers->get($id);
+            $subscriber = $this->subscribers->get($id, 'manage_subscribers');
             if (array_key_exists('name', $body)) {
                 $subscriber = $this->subscribers->rename($id, self::nullableText($body, 'name'));
             }

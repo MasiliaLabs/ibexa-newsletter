@@ -71,4 +71,11 @@ final class PoliciesTest extends TestCase
 
         self::assertArrayHasKey('masilia_newsletter', $builder->configs[0]);
     }
+
+    public function testEveryFunctionCanBeLimitedToSiteaccesses(): void
+    {
+        foreach (Yaml::parseFile(self::CONFIG.'/policies.yaml')['masilia_newsletter'] as $function => $limitations) {
+            self::assertSame(['SiteAccess'], $limitations, $function.': the role editor offers the limitation of siteaccesses');
+        }
+    }
 }
