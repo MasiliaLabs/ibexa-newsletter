@@ -17,6 +17,10 @@ services:
     Masilia\IbexaNewsletter\Persistence\ListStore: '@Masilia\IbexaNewsletter\Persistence\DoctrineListStore'
     Masilia\IbexaNewsletter\Persistence\DoctrineErasureStore: ~
     Masilia\IbexaNewsletter\Persistence\ErasureStore: '@Masilia\IbexaNewsletter\Persistence\DoctrineErasureStore'
+    Masilia\IbexaNewsletter\Persistence\DoctrineCampaignStore: ~
+    Masilia\IbexaNewsletter\Persistence\CampaignStore: '@Masilia\IbexaNewsletter\Persistence\DoctrineCampaignStore'
+    Masilia\IbexaNewsletter\Persistence\DoctrineDeliveryStore: ~
+    Masilia\IbexaNewsletter\Persistence\DeliveryStore: '@Masilia\IbexaNewsletter\Persistence\DoctrineDeliveryStore'
     Masilia\IbexaNewsletter\Persistence\DoctrineConsentStore: ~
     Masilia\IbexaNewsletter\Persistence\ConsentStore: '@Masilia\IbexaNewsletter\Persistence\DoctrineConsentStore'
 
