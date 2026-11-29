@@ -7,5 +7,8 @@ services:
 
     Masilia\IbexaNewsletter\Capability\:
         resource: '../../../lib/Capability/'
+        exclude: '../../../lib/Capability/CampaignAnswers.php'
     Masilia\IbexaNewsletter\Skill\:
         resource: '../../../lib/Skill/'
+    Masilia\IbexaNewsletter\Selftest\:
+        resource: '../../../lib/Selftest/'

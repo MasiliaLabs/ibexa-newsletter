@@ -128,6 +128,22 @@ An address that bounced for good, or complained, is **refused** from then on in 
 
 In the **report** of a campaign (Campaigns tab): mails sent, failed, waiting; bounces (for good, for now), complaints and who left from that mail, each with its rate of the mails sent; and, when the campaign was measured, the people who opened it and followed a link, with the links that were followed. **Export the numbers (CSV)** gives the same as a spreadsheet. In the **Lists** tab each list has a growth view: who subscribed and who left, day by day over 7, 30, 90 or 365 days, with the figures of every status today. API: `GET /campaigns/{id}/stats` and `/stats.csv` (policy `send`), `GET /lists/{identifier}/stats?days=30` (policy `view_subscribers`).
 
+## The assistant
+
+With `masilia/ibexa-ai` installed (it is only a suggestion), the assistant of the admin can work the newsletter, each capability on the tier of what it does and behind the Ibexa policy it needs:
+
+| Capability | Tier | Policy | Does |
+|---|---|---|---|
+| `newsletter.lists.list`, `newsletter.subscribers.count` | read | `view_subscribers` | the lists and how many people by status (numbers only) |
+| `newsletter.subscribers.list` | access | administrator | the latest subscribers (personal data) |
+| `newsletter.campaign.draft` | write | `send` | a campaign as a draft from Ibexa contents; nothing is sent |
+| `newsletter.campaign.preview` | read | `send` | the mail as it would go out, and how many people it goes to |
+| `newsletter.campaign.test_send` | write | `send` | a test to 1 to 5 addresses |
+| `newsletter.campaign.send` | **destructive** | `send` | sends it for real; the card of approval says how many people; refused if the number given is not the list's now |
+| `newsletter.campaign.report` | read | `send` | the campaigns, or the numbers of one |
+
+The skill tells it to draft, preview, test, and send only on an explicit go-ahead. `masilia:ai:os:selftest` runs them (it sends nothing, not even a test) and deletes its draft.
+
 ## Campaigns: how a mail goes out
 
 A campaign has a name, a subject, an introduction (plain text, in paragraphs), Ibexa contents, a list, the siteaccess it speaks for, and a template. It is `draft`, `scheduled`, `sending`, `sent` or `cancelled`; only a draft or a scheduled one can be changed.
