@@ -2,7 +2,9 @@
 
 The newsletter of an Ibexa DXP 5 site: subscribers and their lists (with a confirmation by e-mail), campaigns made from Ibexa content and sent through Symfony Messenger, statistics, and an admin to run it all.
 
-> **Work in progress.** The package is being built in steps: first the newsletter of [`masilia/ibexa-blocks`](https://github.com/MasiliaLabs/ibexa-blocks) (subscribe, confirm, unsubscribe) moves here without any change of behaviour; then the admin of the subscribers, the campaigns and their sending, the statistics, and the assistant. See the [CHANGELOG](CHANGELOG.md) for what is there.
+It replaces the newsletter that was inside [`masilia/ibexa-blocks`](https://github.com/MasiliaLabs/ibexa-blocks) (see [Coming from `masilia/ibexa-blocks`](#coming-from-masiliaibexa-blocks)); the same table, URLs and behaviour carry over.
+
+**What it does:** a subscribe form with a confirmation by e-mail (double opt-in) and a proof of consent · subscribers and lists, with import, export and the GDPR rights (access, erasure, purge) · campaigns made of Ibexa contents, previewed, tried, scheduled and sent through Symfony Messenger · counting of openings and clicks (off by default) and the handling of bounces and complaints · an admin page (Admin > Newsletter) · capabilities for the assistant of `masilia/ibexa-ai`.
 
 ## Requirements
 
@@ -10,6 +12,7 @@ The newsletter of an Ibexa DXP 5 site: subscribers and their lists (with a confi
 - Ibexa DXP 5.0 (`ibexa/core`), with `doctrine/orm` and `doctrine/doctrine-migrations-bundle`
 - MySQL or MariaDB
 - Symfony Mailer (and Messenger for the campaigns)
+- For the admin page: [`masilia/ibexa-admin-kit`](https://github.com/MasiliaLabs/ibexa-admin-kit) `^0.2`
 
 ## Installation
 
@@ -18,13 +21,47 @@ composer require masilia/ibexa-newsletter
 php bin/console doctrine:migrations:migrate
 ```
 
-Import the routes of the application's routes:
+Enable `Masilia\Bundle\IbexaNewsletter\MasiliaIbexaNewsletterBundle` in `config/bundles.php` (Flex does it), then import the routes: the public ones (subscribe, confirm, unsubscribe, tracking, webhook) and the admin ones (the page and its API; only the siteaccesses of the admin group answer):
 
 ```yaml
 # config/routes/masilia_ibexa_newsletter.yaml
 masilia_ibexa_newsletter:
     resource: '@MasiliaIbexaNewsletterBundle/Resources/config/routing.yaml'
+
+# config/routes/masilia_ibexa_newsletter_admin.yaml
+masilia_ibexa_newsletter_admin:
+    resource: '@MasiliaIbexaNewsletterBundle/Resources/config/routing_admin.yaml'
 ```
+
+Then build the admin page and give the roles their rights:
+
+```bash
+php bin/console cache:clear
+php bin/console bazinga:js-translation:dump public/assets --merge-domains
+php bin/console ibexa:encore:compile
+```
+
+In the admin (Roles), give the module **Newsletter** (`masilia_newsletter`): `view_subscribers`, `manage_subscribers`, `export_subscribers`, `send`. They are personal data and the power to write to people: give them with care.
+
+**To send campaigns in the background**, route the messages to a transport and run a worker; to send the scheduled ones, run a command from a cron (see [Campaigns](#campaigns-how-a-mail-goes-out)):
+
+```yaml
+# config/packages/messenger.yaml
+framework:
+    messenger:
+        transports:
+            async: '%env(MESSENGER_TRANSPORT_DSN)%'
+        routing:
+            'Masilia\\IbexaNewsletter\\Campaign\\Message\\SendCampaign': async
+            'Masilia\\IbexaNewsletter\\Campaign\\Message\\SendBatch': async
+```
+
+```cron
+* * * * *  php bin/console masilia:newsletter:send-due
+0 3 * * *  php bin/console masilia:newsletter:purge-pending --days=30
+```
+
+and `php bin/console messenger:consume async` kept alive by your process manager. Without a transport, a campaign is sent inside the request or command that starts it, and the log says so.
 
 ## Configuration
 
@@ -45,6 +82,10 @@ masilia_ibexa_newsletter:
             status_template: emails/subscription_status.html.twig
             rate_limit:
                 subscribe: { limit: 5, interval: '1 minute' }     # needs symfony/rate-limiter
+            base_url: 'https://example.org'     # where the links of a campaign start from (with the language prefix, if any)
+            tracking: false                     # allow counting openings and clicks (see Measuring)
+    sending: { batch_size: 50, messages_per_minute: 120, max_attempts: 3, confirm_above: 1000 }
+    deliverability: { webhook_secret: '%env(default::NEWSLETTER_WEBHOOK_SECRET)%', soft_bounce_limit: 3, soft_bounce_days: 30 }
 ```
 
 `php bin/console debug:config masilia_ibexa_newsletter` shows what is set.

@@ -1,0 +1,33 @@
+# Upgrade guide
+
+What to change in your project when you move to a version that breaks something. The full list of changes is in the [CHANGELOG](CHANGELOG.md).
+
+## From the newsletter of `masilia/ibexa-blocks` (0.9 and before)
+
+The newsletter now lives here; `masilia/ibexa-blocks` 0.10 no longer has it. Nothing is lost: the table `app_subscriber`, the URLs and the behaviour are the same. Update the three packages together:
+
+```bash
+composer require masilia/ibexa-newsletter masilia/ibexa-blocks:^0.10 masilia/ibexa-ai-craft:^4.0
+```
+
+1. **Enable the bundle** (`config/bundles.php`; Flex does it) and **import the routes of this package instead of `routing_newsletter.yaml` of blocks**:
+
+   ```yaml
+   # before
+   masilia_ibexa_blocks_newsletter:
+       resource: '@MasiliaIbexaBlocksBundle/Resources/config/routing_newsletter.yaml'
+   # after
+   masilia_ibexa_newsletter:
+       resource: '@MasiliaIbexaNewsletterBundle/Resources/config/routing.yaml'
+   ```
+2. **Migrate the database**: `php bin/console doctrine:migrations:migrate`. The migrations adopt the existing table (they add columns and tables, never move or drop data); the subscribers that exist get their list and a proof of consent marked `legacy`. If your project runs other migrations that you do not want to run now, run these by version (`doctrine:migrations:execute --up`).
+3. **Settings**: `masilia_ibexa_blocks.system.<scope>.newsletter` and `rate_limit.subscribe` are still read, with a deprecation notice that names the new place (`masilia_ibexa_newsletter.system.<scope>`, same names). Move them when you can. Add `consent_text` and `consent_version`: they are what is kept as the proof of consent from now on.
+4. **Route names**: `api_subscribe`, `subscription_confirm`, `subscription_unsubscribe`, `subscription_unsubscribe_confirmed` are deprecated aliases of `masilia_ibexa_newsletter_subscribe`, `…_confirm`, `…_unsubscribe`, `…_unsubscribe_confirmed`. Use the new names in your templates (`path('masilia_ibexa_newsletter_subscribe')`).
+5. **Code**: `Masilia\Contracts\IbexaBlocks\Subscribers` is `Masilia\Contracts\IbexaNewsletter\Subscribers`.
+6. **The admin page and the campaigns** need `masilia/ibexa-admin-kit` `^0.2`, the admin routes (`routing_admin.yaml`), the policies of the module `masilia_newsletter` given to a role, and `php bin/console ibexa:encore:compile`: see the README.
+
+## Things to know
+
+- A subscriber who is **refused** (an address that bounced for good or complained) is never written to again, and a visitor who tries it is not told. Nothing is lost by this; the status is read, not stored.
+- Erasing a person (the delete button, `masilia:newsletter:erase-subscriber`) removes them, their proofs of consent, their lines in the campaigns and their events, and leaves one trace with no personal data (the list, the date, the way). It cannot be undone.
+- Changing `kernel.secret` stops the tracking links of mails already sent.
