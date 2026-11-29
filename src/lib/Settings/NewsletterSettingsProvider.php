@@ -90,6 +90,10 @@ final class NewsletterSettingsProvider implements ResetInterface
             listId: (string) $this->setting('list_id', $d->listId),
             consentText: (string) $this->setting('consent_text', $d->consentText),
             consentVersion: (string) $this->setting('consent_version', $d->consentVersion),
+            baseUrl: ($baseUrl = (string) $this->setting('base_url', '')) !== '' ? rtrim($baseUrl, '/') : null,
+            summaryFields: (string) $this->setting('summary_fields', $d->summaryFields),
+            imageFields: (string) $this->setting('image_fields', $d->imageFields),
+            imageVariation: (string) $this->setting('image_variation', $d->imageVariation),
         );
     }
 

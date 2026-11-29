@@ -132,12 +132,18 @@ final readonly class Subscriptions
     /** The link a mail to a subscriber puts at its end to unsubscribe (a token is made when the subscriber has none). */
     public function unsubscribeUrl(Subscriber $subscriber): string
     {
+        return $this->urls->generate('masilia_ibexa_newsletter_unsubscribe', ['token' => $this->unsubscribeToken($subscriber)], UrlGeneratorInterface::ABSOLUTE_URL);
+    }
+
+    /** The token of the link that unsubscribes a person (made, and kept, when they have none). */
+    public function unsubscribeToken(Subscriber $subscriber): string
+    {
         if ($subscriber->getConfirmationToken() === null) {
             $subscriber->generateConfirmationToken();
             $this->store->save();
         }
 
-        return $this->urls->generate('masilia_ibexa_newsletter_unsubscribe', ['token' => $subscriber->getConfirmationToken()], UrlGeneratorInterface::ABSOLUTE_URL);
+        return (string) $subscriber->getConfirmationToken();
     }
 
     /** The confirmation mail, again, to a subscriber that has not confirmed: a new link (the old one stops working). */
