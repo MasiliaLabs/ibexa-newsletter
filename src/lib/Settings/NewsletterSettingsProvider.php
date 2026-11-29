@@ -46,8 +46,12 @@ final class NewsletterSettingsProvider implements ResetInterface
      */
     private function lookup(string $name, string $namespace): array
     {
-        return $this->found[$namespace.':'.$name] ??= $this->config->hasParameter($name, $namespace)
-            ? [true, $this->config->getParameter($name, $namespace)]
+        // The siteaccess being served is asked for by name: a resolver that does not follow a change of scope (the one of the registry of
+        // sites does not) would otherwise answer for the siteaccess of the request, the admin the person works in, not the campaign's site.
+        $scope = $this->siteAccesses?->getCurrent()?->name;
+
+        return $this->found[$scope.'|'.$namespace.':'.$name] ??= $this->config->hasParameter($name, $namespace, $scope)
+            ? [true, $this->config->getParameter($name, $namespace, $scope)]
             : [false, null];
     }
 

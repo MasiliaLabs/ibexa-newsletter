@@ -5,6 +5,7 @@ All notable changes to `masilia/ibexa-newsletter` are documented here. The forma
 ## [Unreleased]
 
 ### Fixed
+- The site name and the sender of a campaign mail were those of the admin the person worked in, not of the campaign's site (the resolver of the registry of sites does not follow a change of scope). The settings are now asked for the siteaccess being served by name.
 - Removing a site from the list its settings name (`list_id`, usually `default`) looked saved and changed nothing, because a site with no link falls back to that list. It is now refused with a message ("give it to another list instead"); moving a site is done by choosing it in the list that should have it.
 
 ### Added
