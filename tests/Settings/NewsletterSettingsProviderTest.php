@@ -95,4 +95,31 @@ final class NewsletterSettingsProviderTest extends TestCase
         ])->settings();
         self::assertSame('Welcome to Acme', $placed->subject);
     }
+
+    public function testTheAddressOfTheFormsIsNotLookedAtWhenABetterOneIsSaid(): void
+    {
+        $deprecations = [];
+        set_error_handler(static function (int $level, string $message) use (&$deprecations): bool {
+            $deprecations[] = $message;
+
+            return true;
+        }, E_USER_DEPRECATED);
+
+        try {
+            $fromRegistry = TestSettings::fromParameters([
+                'masilia_ibexa_sites:site_email' => 'site@example.org',
+                'masilia_ibexa_blocks:forms.from_address' => 'forms@example.org',
+            ])->settings()->fromAddress;
+            $configured = TestSettings::fromParameters([
+                'masilia_ibexa_newsletter:from_address' => 'news@example.org',
+                'masilia_ibexa_blocks:forms.from_address' => 'forms@example.org',
+            ])->settings()->fromAddress;
+        } finally {
+            restore_error_handler();
+        }
+
+        self::assertSame('site@example.org', $fromRegistry);
+        self::assertSame('news@example.org', $configured);
+        self::assertSame([], $deprecations, 'the setting of the forms is the forms\' own, nobody has to move it');
+    }
 }

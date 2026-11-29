@@ -141,12 +141,18 @@ final class NewsletterSettingsProvider implements ResetInterface
     private function fromAddress(): ?string
     {
         [$found, $registry] = $this->lookup('site_email', 'masilia_ibexa_sites');
-        foreach ([$found ? $registry : null, $this->setting('from_address'), $this->legacy('forms.from_address', 'from_address')] as $address) {
-            if (is_string($address) && $address !== '') {
-                return $address;
-            }
+        if ($found && is_string($registry) && $registry !== '') {
+            return $registry;
         }
 
-        return null;
+        $configured = $this->setting('from_address');
+        if (is_string($configured) && $configured !== '') {
+            return $configured;
+        }
+
+        // The address of the forms of masilia/ibexa-blocks: only looked at (and said to be deprecated) when nothing better is said.
+        $forms = $this->legacy('forms.from_address', 'from_address');
+
+        return is_string($forms) && $forms !== '' ? $forms : null;
     }
 }
