@@ -31,6 +31,8 @@ use Symfony\Component\Routing\Attribute\Route;
 #[Route('/api/masilia/newsletter')]
 final class AdminApiController extends Controller
 {
+    use JsonApi;
+
     public const string ROUTE_PREFIX = 'masilia.ibexa_newsletter.api.';
 
     public function __construct(
@@ -199,22 +201,6 @@ final class AdminApiController extends Controller
         });
     }
 
-    /**
-     * @template T of Response
-     *
-     * @param callable(): T $action
-     *
-     * @return T|JsonResponse
-     */
-    private function guarded(callable $action): Response
-    {
-        try {
-            return $action();
-        } catch (AdminError $e) {
-            return new JsonResponse(['error' => ['code' => $e->errorCode, 'message' => $e->getMessage()], 'problems' => $e->problems], $e->status);
-        }
-    }
-
     private function filter(Request $request): SubscriberFilter
     {
         $status = $request->query->getString('status');
@@ -227,29 +213,6 @@ final class AdminApiController extends Controller
         $query = $request->query->getString('q');
 
         return new SubscriberFilter($list === '' ? null : $list, $parsed, $query === '' ? null : $query);
-    }
-
-    /** @return array<string, mixed> */
-    private static function body(Request $request): array
-    {
-        $body = json_decode($request->getContent(), true);
-        if (!is_array($body)) {
-            throw AdminError::invalid('The body must be a JSON object.');
-        }
-
-        return $body;
-    }
-
-    /** @param array<string, mixed> $body */
-    private static function text(array $body, string $key): string
-    {
-        return is_string($body[$key] ?? null) ? $body[$key] : '';
-    }
-
-    /** @param array<string, mixed> $body */
-    private static function nullableText(array $body, string $key): ?string
-    {
-        return is_string($body[$key] ?? null) ? $body[$key] : null;
     }
 
     /** @return array{id: int, email: string, name: ?string, list: string, status: string, source: string, createdAt: string, unsubscribedAt: ?string} */

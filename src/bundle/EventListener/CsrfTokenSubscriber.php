@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Masilia\Bundle\IbexaNewsletter\EventListener;
 
 use Masilia\Bundle\IbexaNewsletter\Controller\AdminApiController;
+use Masilia\Bundle\IbexaNewsletter\Controller\CampaignApiController;
 use Symfony\Component\DependencyInjection\Attribute\Autowire;
 use Symfony\Component\EventDispatcher\EventSubscriberInterface;
 use Symfony\Component\HttpFoundation\JsonResponse;
@@ -41,7 +42,7 @@ final readonly class CsrfTokenSubscriber implements EventSubscriberInterface
         $request = $event->getRequest();
         $controller = $event->getController();
         $instance = is_array($controller) ? $controller[0] : $controller;
-        if (!$instance instanceof AdminApiController || in_array($request->getMethod(), ['GET', 'HEAD', 'OPTIONS'], true)) {
+        if (!($instance instanceof AdminApiController || $instance instanceof CampaignApiController) || in_array($request->getMethod(), ['GET', 'HEAD', 'OPTIONS'], true)) {
             return;
         }
         $value = (string) $request->headers->get(self::HEADER, '');
