@@ -477,6 +477,511 @@
         <target>The list “%name%” was deleted.</target>
         <note>key: flash.list_deleted</note>
       </trans-unit>
+      <trans-unit id="tab.campaigns" resname="tab.campaigns">
+        <source>Campaigns</source>
+        <target>Campaigns</target>
+        <note>key: tab.campaigns</note>
+      </trans-unit>
+      <trans-unit id="campaigns.title" resname="campaigns.title">
+        <source>Campaigns</source>
+        <target>Campaigns</target>
+        <note>key: campaigns.title</note>
+      </trans-unit>
+      <trans-unit id="campaigns.empty" resname="campaigns.empty">
+        <source>No campaign yet. A campaign is a mail made of a few contents of the site, sent to a list.</source>
+        <target>No campaign yet. A campaign is a mail made of a few contents of the site, sent to a list.</target>
+        <note>key: campaigns.empty</note>
+      </trans-unit>
+      <trans-unit id="campaigns.add" resname="campaigns.add">
+        <source>New campaign</source>
+        <target>New campaign</target>
+        <note>key: campaigns.add</note>
+      </trans-unit>
+      <trans-unit id="campaigns.no_list" resname="campaigns.no_list">
+        <source>Make a list first: a campaign is sent to one.</source>
+        <target>Make a list first: a campaign is sent to one.</target>
+        <note>key: campaigns.no_list</note>
+      </trans-unit>
+      <trans-unit id="campaign.status.draft" resname="campaign.status.draft">
+        <source>Draft</source>
+        <target>Draft</target>
+        <note>key: campaign.status.draft</note>
+      </trans-unit>
+      <trans-unit id="campaign.status.scheduled" resname="campaign.status.scheduled">
+        <source>Scheduled</source>
+        <target>Scheduled</target>
+        <note>key: campaign.status.scheduled</note>
+      </trans-unit>
+      <trans-unit id="campaign.status.sending" resname="campaign.status.sending">
+        <source>Going out</source>
+        <target>Going out</target>
+        <note>key: campaign.status.sending</note>
+      </trans-unit>
+      <trans-unit id="campaign.status.sent" resname="campaign.status.sent">
+        <source>Sent</source>
+        <target>Sent</target>
+        <note>key: campaign.status.sent</note>
+      </trans-unit>
+      <trans-unit id="campaign.status.cancelled" resname="campaign.status.cancelled">
+        <source>Cancelled</source>
+        <target>Cancelled</target>
+        <note>key: campaign.status.cancelled</note>
+      </trans-unit>
+      <trans-unit id="column.campaign" resname="column.campaign">
+        <source>Campaign</source>
+        <target>Campaign</target>
+        <note>key: column.campaign</note>
+      </trans-unit>
+      <trans-unit id="column.progress" resname="column.progress">
+        <source>Mails</source>
+        <target>Mails</target>
+        <note>key: column.progress</note>
+      </trans-unit>
+      <trans-unit id="column.when" resname="column.when">
+        <source>When</source>
+        <target>When</target>
+        <note>key: column.when</note>
+      </trans-unit>
+      <trans-unit id="campaigns.progress" resname="campaigns.progress">
+        <source>%done% of %total%</source>
+        <target>%done% of %total%</target>
+        <note>key: campaigns.progress</note>
+      </trans-unit>
+      <trans-unit id="campaigns.failed" resname="campaigns.failed">
+        <source>%failed% failed</source>
+        <target>%failed% failed</target>
+        <note>key: campaigns.failed</note>
+      </trans-unit>
+      <trans-unit id="campaigns.noprogress" resname="campaigns.noprogress">
+        <source>—</source>
+        <target>—</target>
+        <note>key: campaigns.noprogress</note>
+      </trans-unit>
+      <trans-unit id="action.campaign.edit" resname="action.campaign.edit">
+        <source>Edit “%name%”</source>
+        <target>Edit “%name%”</target>
+        <note>key: action.campaign.edit</note>
+      </trans-unit>
+      <trans-unit id="action.campaign.preview" resname="action.campaign.preview">
+        <source>Preview “%name%”</source>
+        <target>Preview “%name%”</target>
+        <note>key: action.campaign.preview</note>
+      </trans-unit>
+      <trans-unit id="action.campaign.test" resname="action.campaign.test">
+        <source>Send a test of “%name%”</source>
+        <target>Send a test of “%name%”</target>
+        <note>key: action.campaign.test</note>
+      </trans-unit>
+      <trans-unit id="action.campaign.schedule" resname="action.campaign.schedule">
+        <source>Schedule “%name%”</source>
+        <target>Schedule “%name%”</target>
+        <note>key: action.campaign.schedule</note>
+      </trans-unit>
+      <trans-unit id="action.campaign.unschedule" resname="action.campaign.unschedule">
+        <source>Take back the date of “%name%”</source>
+        <target>Take back the date of “%name%”</target>
+        <note>key: action.campaign.unschedule</note>
+      </trans-unit>
+      <trans-unit id="action.campaign.send" resname="action.campaign.send">
+        <source>Send “%name%”</source>
+        <target>Send “%name%”</target>
+        <note>key: action.campaign.send</note>
+      </trans-unit>
+      <trans-unit id="action.campaign.cancel" resname="action.campaign.cancel">
+        <source>Cancel “%name%”</source>
+        <target>Cancel “%name%”</target>
+        <note>key: action.campaign.cancel</note>
+      </trans-unit>
+      <trans-unit id="action.campaign.retry" resname="action.campaign.retry">
+        <source>Try again the mails of “%name%” that failed</source>
+        <target>Try again the mails of “%name%” that failed</target>
+        <note>key: action.campaign.retry</note>
+      </trans-unit>
+      <trans-unit id="action.campaign.report" resname="action.campaign.report">
+        <source>Report of “%name%”</source>
+        <target>Report of “%name%”</target>
+        <note>key: action.campaign.report</note>
+      </trans-unit>
+      <trans-unit id="action.campaign.delete" resname="action.campaign.delete">
+        <source>Delete “%name%”</source>
+        <target>Delete “%name%”</target>
+        <note>key: action.campaign.delete</note>
+      </trans-unit>
+      <trans-unit id="campaign.new" resname="campaign.new">
+        <source>New campaign</source>
+        <target>New campaign</target>
+        <note>key: campaign.new</note>
+      </trans-unit>
+      <trans-unit id="campaign.edit" resname="campaign.edit">
+        <source>Campaign “%name%”</source>
+        <target>Campaign “%name%”</target>
+        <note>key: campaign.edit</note>
+      </trans-unit>
+      <trans-unit id="campaign.name" resname="campaign.name">
+        <source>Name</source>
+        <target>Name</target>
+        <note>key: campaign.name</note>
+      </trans-unit>
+      <trans-unit id="campaign.name.hint" resname="campaign.name.hint">
+        <source>For you: it is not in the mail.</source>
+        <target>For you: it is not in the mail.</target>
+        <note>key: campaign.name.hint</note>
+      </trans-unit>
+      <trans-unit id="campaign.name.name" resname="campaign.name.name">
+        <source>Give the campaign a name (255 characters at most).</source>
+        <target>Give the campaign a name (255 characters at most).</target>
+        <note>key: campaign.name.name</note>
+      </trans-unit>
+      <trans-unit id="campaign.subject" resname="campaign.subject">
+        <source>Subject</source>
+        <target>Subject</target>
+        <note>key: campaign.subject</note>
+      </trans-unit>
+      <trans-unit id="campaign.subject.subject" resname="campaign.subject.subject">
+        <source>Write a subject (255 characters at most).</source>
+        <target>Write a subject (255 characters at most).</target>
+        <note>key: campaign.subject.subject</note>
+      </trans-unit>
+      <trans-unit id="campaign.preheader" resname="campaign.preheader">
+        <source>Preview line</source>
+        <target>Preview line</target>
+        <note>key: campaign.preheader</note>
+      </trans-unit>
+      <trans-unit id="campaign.preheader.hint" resname="campaign.preheader.hint">
+        <source>What mail readers show after the subject.</source>
+        <target>What mail readers show after the subject.</target>
+        <note>key: campaign.preheader.hint</note>
+      </trans-unit>
+      <trans-unit id="campaign.list" resname="campaign.list">
+        <source>List</source>
+        <target>List</target>
+        <note>key: campaign.list</note>
+      </trans-unit>
+      <trans-unit id="campaign.list.hint" resname="campaign.list.hint">
+        <source>Only the people of this list who confirmed get it.</source>
+        <target>Only the people of this list who confirmed get it.</target>
+        <note>key: campaign.list.hint</note>
+      </trans-unit>
+      <trans-unit id="campaign.list.list" resname="campaign.list.list">
+        <source>Choose a list.</source>
+        <target>Choose a list.</target>
+        <note>key: campaign.list.list</note>
+      </trans-unit>
+      <trans-unit id="campaign.siteaccess" resname="campaign.siteaccess">
+        <source>Site</source>
+        <target>Site</target>
+        <note>key: campaign.siteaccess</note>
+      </trans-unit>
+      <trans-unit id="campaign.siteaccess.hint" resname="campaign.siteaccess.hint">
+        <source>Its sender, design and language are used to make the mail.</source>
+        <target>Its sender, design and language are used to make the mail.</target>
+        <note>key: campaign.siteaccess.hint</note>
+      </trans-unit>
+      <trans-unit id="campaign.siteaccess.siteaccess" resname="campaign.siteaccess.siteaccess">
+        <source>Choose a site.</source>
+        <target>Choose a site.</target>
+        <note>key: campaign.siteaccess.siteaccess</note>
+      </trans-unit>
+      <trans-unit id="campaign.intro" resname="campaign.intro">
+        <source>Introduction</source>
+        <target>Introduction</target>
+        <note>key: campaign.intro</note>
+      </trans-unit>
+      <trans-unit id="campaign.intro.hint" resname="campaign.intro.hint">
+        <source>Plain text. A blank line starts a new paragraph.</source>
+        <target>Plain text. A blank line starts a new paragraph.</target>
+        <note>key: campaign.intro.hint</note>
+      </trans-unit>
+      <trans-unit id="campaign.intro.intro" resname="campaign.intro.intro">
+        <source>5000 characters at most.</source>
+        <target>5000 characters at most.</target>
+        <note>key: campaign.intro.intro</note>
+      </trans-unit>
+      <trans-unit id="campaign.template" resname="campaign.template">
+        <source>Template</source>
+        <target>Template</target>
+        <note>key: campaign.template</note>
+      </trans-unit>
+      <trans-unit id="campaign.template.hint" resname="campaign.template.hint">
+        <source>Under emails/, ending in .html.twig. Leave it as it is unless your theme brings its own.</source>
+        <target>Under emails/, ending in .html.twig. Leave it as it is unless your theme brings its own.</target>
+        <note>key: campaign.template.hint</note>
+      </trans-unit>
+      <trans-unit id="campaign.contents" resname="campaign.contents">
+        <source>Contents</source>
+        <target>Contents</target>
+        <note>key: campaign.contents</note>
+      </trans-unit>
+      <trans-unit id="campaign.contents.hint" resname="campaign.contents.hint">
+        <source>Shown in this order, each with its title, a few words, its image and a link.</source>
+        <target>Shown in this order, each with its title, a few words, its image and a link.</target>
+        <note>key: campaign.contents.hint</note>
+      </trans-unit>
+      <trans-unit id="campaign.contents.empty" resname="campaign.contents.empty">
+        <source>No content yet.</source>
+        <target>No content yet.</target>
+        <note>key: campaign.contents.empty</note>
+      </trans-unit>
+      <trans-unit id="campaign.contents.add" resname="campaign.contents.add">
+        <source>Add a content</source>
+        <target>Add a content</target>
+        <note>key: campaign.contents.add</note>
+      </trans-unit>
+      <trans-unit id="campaign.contents.title" resname="campaign.contents.title">
+        <source>Choose a content</source>
+        <target>Choose a content</target>
+        <note>key: campaign.contents.title</note>
+      </trans-unit>
+      <trans-unit id="campaign.contents.unavailable" resname="campaign.contents.unavailable">
+        <source>The content browser is not available on this page.</source>
+        <target>The content browser is not available on this page.</target>
+        <note>key: campaign.contents.unavailable</note>
+      </trans-unit>
+      <trans-unit id="campaign.contents.up" resname="campaign.contents.up">
+        <source>Move “%name%” up</source>
+        <target>Move “%name%” up</target>
+        <note>key: campaign.contents.up</note>
+      </trans-unit>
+      <trans-unit id="campaign.contents.down" resname="campaign.contents.down">
+        <source>Move “%name%” down</source>
+        <target>Move “%name%” down</target>
+        <note>key: campaign.contents.down</note>
+      </trans-unit>
+      <trans-unit id="campaign.contents.remove" resname="campaign.contents.remove">
+        <source>Remove “%name%”</source>
+        <target>Remove “%name%”</target>
+        <note>key: campaign.contents.remove</note>
+      </trans-unit>
+      <trans-unit id="preview.title" resname="preview.title">
+        <source>Preview: %subject%</source>
+        <target>Preview: %subject%</target>
+        <note>key: preview.title</note>
+      </trans-unit>
+      <trans-unit id="preview.from" resname="preview.from">
+        <source>From %from%. The link at the end is each person’s own.</source>
+        <target>From %from%. The link at the end is each person’s own.</target>
+        <note>key: preview.from</note>
+      </trans-unit>
+      <trans-unit id="preview.loading" resname="preview.loading">
+        <source>Making the mail…</source>
+        <target>Making the mail…</target>
+        <note>key: preview.loading</note>
+      </trans-unit>
+      <trans-unit id="preview.html" resname="preview.html">
+        <source>Mail</source>
+        <target>Mail</target>
+        <note>key: preview.html</note>
+      </trans-unit>
+      <trans-unit id="preview.text" resname="preview.text">
+        <source>Text version</source>
+        <target>Text version</target>
+        <note>key: preview.text</note>
+      </trans-unit>
+      <trans-unit id="test.title" resname="test.title">
+        <source>Send a test</source>
+        <target>Send a test</target>
+        <note>key: test.title</note>
+      </trans-unit>
+      <trans-unit id="test.addresses" resname="test.addresses">
+        <source>Addresses</source>
+        <target>Addresses</target>
+        <note>key: test.addresses</note>
+      </trans-unit>
+      <trans-unit id="test.addresses.hint" resname="test.addresses.hint">
+        <source>1 to 5 addresses, separated by commas or lines. The mail is marked as a test and nothing is recorded.</source>
+        <target>1 to 5 addresses, separated by commas or lines. The mail is marked as a test and nothing is recorded.</target>
+        <note>key: test.addresses.hint</note>
+      </trans-unit>
+      <trans-unit id="test.send" resname="test.send">
+        <source>Send the test</source>
+        <target>Send the test</target>
+        <note>key: test.send</note>
+      </trans-unit>
+      <trans-unit id="test.sent" resname="test.sent">
+        <source>The test was sent to %count% address(es).</source>
+        <target>The test was sent to %count% address(es).</target>
+        <note>key: test.sent</note>
+      </trans-unit>
+      <trans-unit id="schedule.title" resname="schedule.title">
+        <source>Schedule “%name%”</source>
+        <target>Schedule “%name%”</target>
+        <note>key: schedule.title</note>
+      </trans-unit>
+      <trans-unit id="schedule.at" resname="schedule.at">
+        <source>Date and time</source>
+        <target>Date and time</target>
+        <note>key: schedule.at</note>
+      </trans-unit>
+      <trans-unit id="schedule.calendar" resname="schedule.calendar">
+        <source>Open the calendar</source>
+        <target>Open the calendar</target>
+        <note>key: schedule.calendar</note>
+      </trans-unit>
+      <trans-unit id="schedule.clear" resname="schedule.clear">
+        <source>Clear the date</source>
+        <target>Clear the date</target>
+        <note>key: schedule.clear</note>
+      </trans-unit>
+      <trans-unit id="schedule.hint" resname="schedule.hint">
+        <source>It goes out at that time, if a cron runs masilia:newsletter:send-due.</source>
+        <target>It goes out at that time, if a cron runs masilia:newsletter:send-due.</target>
+        <note>key: schedule.hint</note>
+      </trans-unit>
+      <trans-unit id="schedule.save" resname="schedule.save">
+        <source>Schedule it</source>
+        <target>Schedule it</target>
+        <note>key: schedule.save</note>
+      </trans-unit>
+      <trans-unit id="schedule.when" resname="schedule.when">
+        <source>Goes out %when%</source>
+        <target>Goes out %when%</target>
+        <note>key: schedule.when</note>
+      </trans-unit>
+      <trans-unit id="send.title" resname="send.title">
+        <source>Send “%name%”?</source>
+        <target>Send “%name%”?</target>
+        <note>key: send.title</note>
+      </trans-unit>
+      <trans-unit id="send.text" resname="send.text">
+        <source>“%name%” goes to %count% people who confirmed their subscription to the list. It cannot be undone.</source>
+        <target>“%name%” goes to %count% people who confirmed their subscription to the list. It cannot be undone.</target>
+        <note>key: send.text</note>
+      </trans-unit>
+      <trans-unit id="send.nobody" resname="send.nobody">
+        <source>Nobody has confirmed their subscription to this list yet: there is nobody to send to.</source>
+        <target>Nobody has confirmed their subscription to this list yet: there is nobody to send to.</target>
+        <note>key: send.nobody</note>
+      </trans-unit>
+      <trans-unit id="send.confirm_name" resname="send.confirm_name">
+        <source>To send it to so many people, type the name of the campaign:</source>
+        <target>To send it to so many people, type the name of the campaign:</target>
+        <note>key: send.confirm_name</note>
+      </trans-unit>
+      <trans-unit id="send.confirm_name.error" resname="send.confirm_name.error">
+        <source>That is not the name of the campaign.</source>
+        <target>That is not the name of the campaign.</target>
+        <note>key: send.confirm_name.error</note>
+      </trans-unit>
+      <trans-unit id="send.confirm" resname="send.confirm">
+        <source>Send it</source>
+        <target>Send it</target>
+        <note>key: send.confirm</note>
+      </trans-unit>
+      <trans-unit id="flash.campaign_saved" resname="flash.campaign_saved">
+        <source>The campaign “%name%” was saved.</source>
+        <target>The campaign “%name%” was saved.</target>
+        <note>key: flash.campaign_saved</note>
+      </trans-unit>
+      <trans-unit id="flash.campaign_deleted" resname="flash.campaign_deleted">
+        <source>The campaign “%name%” was deleted.</source>
+        <target>The campaign “%name%” was deleted.</target>
+        <note>key: flash.campaign_deleted</note>
+      </trans-unit>
+      <trans-unit id="flash.campaign_sent" resname="flash.campaign_sent">
+        <source>“%name%” is going out.</source>
+        <target>“%name%” is going out.</target>
+        <note>key: flash.campaign_sent</note>
+      </trans-unit>
+      <trans-unit id="flash.campaign_cancelled" resname="flash.campaign_cancelled">
+        <source>“%name%” was cancelled: %skipped% mail(s) will not go out.</source>
+        <target>“%name%” was cancelled: %skipped% mail(s) will not go out.</target>
+        <note>key: flash.campaign_cancelled</note>
+      </trans-unit>
+      <trans-unit id="flash.campaign_retried" resname="flash.campaign_retried">
+        <source>%again% mail(s) of “%name%” will be tried again.</source>
+        <target>%again% mail(s) of “%name%” will be tried again.</target>
+        <note>key: flash.campaign_retried</note>
+      </trans-unit>
+      <trans-unit id="flash.campaign_scheduled" resname="flash.campaign_scheduled">
+        <source>“%name%” is scheduled.</source>
+        <target>“%name%” is scheduled.</target>
+        <note>key: flash.campaign_scheduled</note>
+      </trans-unit>
+      <trans-unit id="flash.campaign_unscheduled" resname="flash.campaign_unscheduled">
+        <source>“%name%” is a draft again.</source>
+        <target>“%name%” is a draft again.</target>
+        <note>key: flash.campaign_unscheduled</note>
+      </trans-unit>
+      <trans-unit id="campaign.delete.title" resname="campaign.delete.title">
+        <source>Delete this campaign?</source>
+        <target>Delete this campaign?</target>
+        <note>key: campaign.delete.title</note>
+      </trans-unit>
+      <trans-unit id="campaign.delete.text" resname="campaign.delete.text">
+        <source>The campaign “%name%” is deleted. This cannot be undone.</source>
+        <target>The campaign “%name%” is deleted. This cannot be undone.</target>
+        <note>key: campaign.delete.text</note>
+      </trans-unit>
+      <trans-unit id="campaign.cancel.title" resname="campaign.cancel.title">
+        <source>Cancel this campaign?</source>
+        <target>Cancel this campaign?</target>
+        <note>key: campaign.cancel.title</note>
+      </trans-unit>
+      <trans-unit id="campaign.cancel.text" resname="campaign.cancel.text">
+        <source>What was sent was sent; the people who have not got “%name%” yet will not.</source>
+        <target>What was sent was sent; the people who have not got “%name%” yet will not.</target>
+        <note>key: campaign.cancel.text</note>
+      </trans-unit>
+      <trans-unit id="campaign.cancel.confirm" resname="campaign.cancel.confirm">
+        <source>Cancel it</source>
+        <target>Cancel it</target>
+        <note>key: campaign.cancel.confirm</note>
+      </trans-unit>
+      <trans-unit id="campaign.cancel.keep" resname="campaign.cancel.keep">
+        <source>Keep it</source>
+        <target>Keep it</target>
+        <note>key: campaign.cancel.keep</note>
+      </trans-unit>
+      <trans-unit id="report.title" resname="report.title">
+        <source>Report of “%name%”</source>
+        <target>Report of “%name%”</target>
+        <note>key: report.title</note>
+      </trans-unit>
+      <trans-unit id="report.counts.sent" resname="report.counts.sent">
+        <source>Sent</source>
+        <target>Sent</target>
+        <note>key: report.counts.sent</note>
+      </trans-unit>
+      <trans-unit id="report.counts.failed" resname="report.counts.failed">
+        <source>Failed</source>
+        <target>Failed</target>
+        <note>key: report.counts.failed</note>
+      </trans-unit>
+      <trans-unit id="report.counts.pending" resname="report.counts.pending">
+        <source>Waiting</source>
+        <target>Waiting</target>
+        <note>key: report.counts.pending</note>
+      </trans-unit>
+      <trans-unit id="report.counts.skipped" resname="report.counts.skipped">
+        <source>Skipped</source>
+        <target>Skipped</target>
+        <note>key: report.counts.skipped</note>
+      </trans-unit>
+      <trans-unit id="report.failed.title" resname="report.failed.title">
+        <source>Mails that failed</source>
+        <target>Mails that failed</target>
+        <note>key: report.failed.title</note>
+      </trans-unit>
+      <trans-unit id="report.failed.none" resname="report.failed.none">
+        <source>No mail failed.</source>
+        <target>No mail failed.</target>
+        <note>key: report.failed.none</note>
+      </trans-unit>
+      <trans-unit id="report.failed.row" resname="report.failed.row">
+        <source>%email%: %error%</source>
+        <target>%email%: %error%</target>
+        <note>key: report.failed.row</note>
+      </trans-unit>
+      <trans-unit id="report.failed.gone" resname="report.failed.gone">
+        <source>(erased)</source>
+        <target>(erased)</target>
+        <note>key: report.failed.gone</note>
+      </trans-unit>
+      <trans-unit id="report.retry" resname="report.retry">
+        <source>Try the failed ones again</source>
+        <target>Try the failed ones again</target>
+        <note>key: report.retry</note>
+      </trans-unit>
       <trans-unit id="ids.dropdown.placeholder" resname="ids.dropdown.placeholder">
         <source>Select an item</source>
         <target>Select an item</target>

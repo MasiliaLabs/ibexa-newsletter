@@ -37,3 +37,50 @@
     max-height: calculateRem(180px);
     overflow-y: auto;
 }
+
+.masilia-newsletter-contents {
+    &__list {
+        margin: 0 0 calculateRem(12px);
+        padding: 0;
+        list-style: none;
+    }
+
+    &__item {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: calculateRem(8px);
+        padding: calculateRem(6px) 0;
+        border-bottom: 1px solid ibexa.$ibexa-color-light;
+    }
+
+    &__actions {
+        display: inline-flex;
+        flex-shrink: 0;
+    }
+}
+
+// The mail as it will look: a frame that runs nothing, as wide as a mail is.
+.masilia-newsletter-preview {
+    display: block;
+    width: 100%;
+    height: calculateRem(560px);
+    border: 1px solid ibexa.$ibexa-color-light;
+    background: ibexa.$ibexa-color-white;
+}
+
+.masilia-newsletter-text {
+    margin: 0;
+    padding: calculateRem(12px);
+    max-height: calculateRem(560px);
+    overflow: auto;
+    white-space: pre-wrap;
+    font-size: ibexa.$ibexa-text-font-size;
+}
+
+.masilia-newsletter-stats {
+    display: flex;
+    flex-wrap: wrap;
+    gap: calculateRem(24px);
+    margin-bottom: calculateRem(16px);
+}

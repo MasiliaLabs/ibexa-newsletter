@@ -7,6 +7,7 @@ import { Notice } from '@masilia-admin-kit/Notice';
 import { Spinner } from '@masilia-admin-kit/Spinner';
 import { Tabs } from '@masilia-admin-kit/Tabs';
 import { apiBase, createApi } from './api';
+import { CampaignsTab } from './CampaignsTab';
 import { ListsTab } from './ListsTab';
 import { t } from './messages';
 import { SubscribersTab } from './SubscribersTab';
@@ -16,10 +17,12 @@ import { useLists } from './useLists';
 interface NewsletterAppProps {
     /** The address of the `lists` route of the API, as the page's siteaccess builds it */
     listsUrl: string;
+    /** The configuration of the page for the content browser (ibexa_udw_config), to pick the contents of a campaign */
+    udw: Record<string, unknown>;
 }
 
 /** The newsletter page of the admin: the subscribers and the lists, in two tabs. */
-export function NewsletterApp({ listsUrl }: NewsletterAppProps): React.ReactElement {
+export function NewsletterApp({ listsUrl, udw }: NewsletterAppProps): React.ReactElement {
     const base = apiBase(listsUrl);
     const api = useMemo(() => createApi((input, init) => window.fetch(input, init), t('ui.failed'), base), [base]);
     const { data, loading, failed, reload } = useLists(api);
@@ -43,6 +46,11 @@ export function NewsletterApp({ listsUrl }: NewsletterAppProps): React.ReactElem
                         label: t('tab.subscribers'),
                         content: <SubscribersTab api={api} base={base} lists={data} filters={filters} onFilters={setFilters} onChanged={() => void reload()} />,
                     },
+                    ...(data.canSend ? [{
+                        id: 'campaigns',
+                        label: t('tab.campaigns'),
+                        content: <CampaignsTab api={api} lists={data} udw={udw} />,
+                    }] : []),
                     {
                         id: 'lists',
                         label: t('tab.lists'),

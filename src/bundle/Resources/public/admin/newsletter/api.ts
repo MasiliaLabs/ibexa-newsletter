@@ -1,7 +1,7 @@
 import { request } from '@masilia-admin-kit/http';
 import type { ApiResult, Fetcher } from '@masilia-admin-kit/http';
 import { importBody, subscribersQuery } from './query';
-import type { Filters, ImportReport, ListDto, ListsData, SubscriberDto, SubscribersPage } from './types';
+import type { CampaignDto, CampaignPreview, CampaignReport, CampaignsData, Filters, ImportReport, ListDto, ListsData, SubscriberDto, SubscribersPage } from './types';
 
 /** The base of the API of the pages, from the address of its `lists` route (the page knows its siteaccess prefix: the script does not guess it). */
 export function apiBase(listsUrl: string): string {
@@ -14,6 +14,7 @@ type ListFields = Pick<ListDto, 'identifier' | 'name' | 'description'>;
 export function createApi(fetcher: Fetcher, failed: string, base: string) {
     const list = (identifier: string): string => `${base}/lists/${encodeURIComponent(identifier)}`;
     const subscriber = (id: number): string => `${base}/subscribers/${id}`;
+    const campaign = (id: number): string => `${base}/campaigns/${id}`;
 
     return {
         lists: () => request<ListsData>(fetcher, 'GET', `${base}/lists`, undefined, failed),
@@ -25,6 +26,18 @@ export function createApi(fetcher: Fetcher, failed: string, base: string) {
         resend: (id: number) => request<SubscriberDto>(fetcher, 'POST', `${subscriber(id)}/confirmation`, undefined, failed),
         deleteSubscriber: (id: number) => request<null>(fetcher, 'DELETE', subscriber(id), undefined, failed),
         importCsv: (csv: string, listIdentifier: string, write: boolean, attested: boolean) => request<ImportReport>(fetcher, 'POST', `${base}/subscribers/import`, importBody(csv, listIdentifier, write, attested), failed),
+        campaigns: () => request<CampaignsData>(fetcher, 'GET', `${base}/campaigns`, undefined, failed),
+        campaign: (id: number) => request<CampaignDto & { report: CampaignReport }>(fetcher, 'GET', campaign(id), undefined, failed),
+        createCampaign: (body: Record<string, unknown>) => request<CampaignDto>(fetcher, 'POST', `${base}/campaigns`, body, failed),
+        updateCampaign: (id: number, body: Record<string, unknown>) => request<CampaignDto>(fetcher, 'PATCH', campaign(id), body, failed),
+        deleteCampaign: (id: number) => request<null>(fetcher, 'DELETE', campaign(id), undefined, failed),
+        previewCampaign: (id: number) => request<CampaignPreview>(fetcher, 'GET', `${campaign(id)}/preview`, undefined, failed),
+        testCampaign: (id: number, addresses: string[]) => request<{ sent: number }>(fetcher, 'POST', `${campaign(id)}/test`, { addresses }, failed),
+        scheduleCampaign: (id: number, at: string) => request<CampaignDto>(fetcher, 'POST', `${campaign(id)}/schedule`, { at }, failed),
+        unscheduleCampaign: (id: number) => request<CampaignDto>(fetcher, 'DELETE', `${campaign(id)}/schedule`, undefined, failed),
+        sendCampaign: (id: number, recipients: number, confirm: string | null) => request<CampaignDto>(fetcher, 'POST', `${campaign(id)}/send`, { recipients, confirm }, failed),
+        cancelCampaign: (id: number) => request<CampaignDto & { skipped: number }>(fetcher, 'POST', `${campaign(id)}/cancel`, undefined, failed),
+        retryCampaign: (id: number) => request<CampaignDto & { again: number }>(fetcher, 'POST', `${campaign(id)}/retry`, undefined, failed),
     };
 }
 

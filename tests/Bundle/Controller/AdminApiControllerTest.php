@@ -131,6 +131,7 @@ final class AdminApiControllerTest extends TestCase
 
         self::assertFalse($data['canManage']);
         self::assertTrue($data['canExport']);
+        self::assertFalse($data['canSend'], 'seeing and exporting do not give the right to write to people');
         self::assertSame('fr', $data['items'][0]['identifier']);
     }
 

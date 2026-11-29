@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 
-import { MAX_IMPORT_BYTES, canResend, exportUrl, fileProblem, importBody, isIdentifier, listFormProblems, pageAfterRemoval, slugify, subscriberDataUrl, subscribersQuery, tagStatus } from './query';
+import { MAX_IMPORT_BYTES, campaignActions, campaignBody, campaignFormProblems, campaignTag, canResend, canRetry, exportUrl, fileProblem, importBody, isIdentifier, isoFromSeconds, listFormProblems, moveItem, nameMatches, pageAfterRemoval, parseAddresses, progress, slugify, subscriberDataUrl, subscribersQuery, tagStatus } from './query';
 
 const none = { query: '', list: '', status: '' as const };
 
@@ -77,4 +77,67 @@ test('after the last row of a page is deleted, the page before is shown', () => 
     assert.equal(pageAfterRemoval(3, 1), 2);
     assert.equal(pageAfterRemoval(1, 1), 1);
     assert.equal(pageAfterRemoval(3, 10), 3);
+});
+
+
+const counts = { pending: 0, sending: 0, sent: 0, failed: 0, skipped: 0 };
+
+test('a campaign is drawn as waiting, going out or done, or stopped', () => {
+    assert.equal(campaignTag('draft'), 'draft');
+    assert.equal(campaignTag('scheduled'), 'draft');
+    assert.equal(campaignTag('sending'), 'active');
+    assert.equal(campaignTag('sent'), 'active');
+    assert.equal(campaignTag('cancelled'), 'disabled');
+});
+
+test('the progress counts what is over, and says nothing for a campaign without mails', () => {
+    assert.deepEqual(progress(counts), { done: 0, total: 0, percent: 0 });
+    assert.deepEqual(progress({ pending: 5, sending: 1, sent: 3, failed: 1, skipped: 0 }), { done: 4, total: 10, percent: 40 });
+    assert.equal(progress({ ...counts, sent: 3 }).percent, 100);
+});
+
+test('the mails that failed can be tried again only for a campaign that went out', () => {
+    assert.equal(canRetry('sent', { ...counts, failed: 1 }), true);
+    assert.equal(canRetry('sending', { ...counts, sending: 2 }), true, 'a mail a dead worker left half done');
+    assert.equal(canRetry('sent', { ...counts, sent: 9 }), false);
+    assert.equal(canRetry('draft', { ...counts, failed: 1 }), false);
+    assert.equal(canRetry('cancelled', { ...counts, failed: 1 }), false);
+});
+
+test('what can be done to a campaign depends on where it is', () => {
+    assert.deepEqual(campaignActions('draft'), { edit: true, send: true, schedule: true, unschedule: false, cancel: false, remove: true });
+    assert.deepEqual(campaignActions('scheduled'), { edit: true, send: true, schedule: true, unschedule: true, cancel: true, remove: true });
+    assert.deepEqual(campaignActions('sending'), { edit: false, send: false, schedule: false, unschedule: false, cancel: true, remove: false });
+    assert.deepEqual(campaignActions('sent'), { edit: false, send: false, schedule: false, unschedule: false, cancel: false, remove: false });
+    assert.deepEqual(campaignActions('cancelled'), { edit: false, send: false, schedule: false, unschedule: false, cancel: false, remove: true });
+});
+
+test('the addresses of a box are split on any separator, once each, in lower case', () => {
+    assert.deepEqual(parseAddresses('A@x.org, b@x.org;\n a@X.org  c@x.org'), ['a@x.org', 'b@x.org', 'c@x.org']);
+    assert.deepEqual(parseAddresses('  \n '), []);
+});
+
+test('the form of a campaign says what is wrong with each field', () => {
+    assert.deepEqual(campaignFormProblems({ name: 'May', subject: 'S', list: 'fr', siteaccess: 'site', intro: '' }), {});
+    assert.deepEqual(campaignFormProblems({ name: ' ', subject: '', list: '', siteaccess: '', intro: 'x'.repeat(5001) }), { name: 'name', subject: 'subject', list: 'list', siteaccess: 'siteaccess', intro: 'intro' });
+});
+
+test('the body of the form carries the numbers of the contents, trimmed', () => {
+    assert.deepEqual(campaignBody({ name: ' May ', subject: ' S ', preheader: ' ', list: 'fr', siteaccess: 'site', template: ' ', intro: ' Hello ', contents: [{ id: 3, name: 'A' }, { id: 9, name: 'B' }] }), {
+        name: 'May', subject: 'S', preheader: '', list: 'fr', siteaccess: 'site', template: '', intro: 'Hello', contents: [3, 9],
+    });
+});
+
+test('a moment goes to the server as ISO text, and the typed name must be the name', () => {
+    assert.equal(isoFromSeconds(0), '1970-01-01T00:00:00.000Z');
+    assert.equal(nameMatches(' May 2026 ', 'May 2026'), true);
+    assert.equal(nameMatches('may 2026', 'May 2026'), false);
+});
+
+test('an item moves one place up or down and stays where it is at the ends', () => {
+    assert.deepEqual(moveItem(['a', 'b', 'c'], 1, -1), ['b', 'a', 'c']);
+    assert.deepEqual(moveItem(['a', 'b', 'c'], 1, 1), ['a', 'c', 'b']);
+    assert.deepEqual(moveItem(['a', 'b', 'c'], 0, -1), ['a', 'b', 'c']);
+    assert.deepEqual(moveItem(['a', 'b', 'c'], 2, 1), ['a', 'b', 'c']);
+    assert.deepEqual(moveItem(['a'], 5, 1), ['a']);
 });

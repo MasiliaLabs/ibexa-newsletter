@@ -7,4 +7,10 @@
 {% set kit_entry = 'masilia-newsletter-react' %}
 {% set kit_body_class = 'masilia-newsletter-view' %}
 {% set kit_container = true %}
-{% set kit_root = { id: 'masilia-newsletter-root', data: { api: path('masilia.ibexa_newsletter.api.lists') } } %}
+{% set kit_root = {
+    id: 'masilia-newsletter-root',
+    data: {
+        api: path('masilia.ibexa_newsletter.api.lists'),
+        'udw-content': ibexa_udw_config('masilia_newsletter_content', {}),
+    },
+} %}
