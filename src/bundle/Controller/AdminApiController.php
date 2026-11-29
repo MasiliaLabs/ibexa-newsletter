@@ -237,7 +237,9 @@ final class AdminApiController extends Controller
         $list = $request->query->getString('list');
         $query = $request->query->getString('q');
 
-        return new SubscriberFilter($list === '' ? null : $list, $parsed, $query === '' ? null : $query);
+        $site = $request->query->getString('site');
+
+        return new SubscriberFilter($list === '' ? null : $list, $parsed, $query === '' ? null : $query, null, $site === '' ? null : $this->lists->listsOfSite($site));
     }
 
     /** @return array{id: int, email: string, name: ?string, list: string, status: string, source: string, createdAt: string, unsubscribedAt: ?string} */

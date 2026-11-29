@@ -117,6 +117,12 @@ A write carries the CSRF token of the admin in the `X-CSRF-Token` header. The mo
 
 An imported person is `pending` (no mail is sent; a confirmation is asked from the admin) unless the administrator attests that every person of the file consented (`"attested": true`): they are then `confirmed`, and the proof of consent says so.
 
+## Sites and lists
+
+A **list** belongs to **sites**; a **campaign** speaks for one siteaccess (a language) of a site. In Admin > Newsletter > Lists, the dialog of a list has a **Sites** picker: each siteaccess is under its site (the names come from the registry of `masilia/ibexa-sites` when it is installed; without it each siteaccess is a site). A siteaccess has **one** list: choosing it for a list takes it from the one it had. That choice is kept in the database and comes **before** the `list_id` setting, which stays the answer for a siteaccess that has no link; the subscribe form of a site and the campaigns of its siteaccesses follow it.
+
+The **Site** filter narrows the subscribers (and their export), the campaigns and the lists to what a site's siteaccesses have. A filter only narrows: a role limited to some sites never sees more through it.
+
 ## Rights by site
 
 Each function of the module `masilia_newsletter` accepts the **SiteAccess** limitation, which the role editor of the admin offers and fills like any other: a role limited to `site_fr` covers the campaigns of that site and **the list of that site** (its `list_id`; sites that give the same one share it), and nothing else. Without a limitation a role covers everything, as before.

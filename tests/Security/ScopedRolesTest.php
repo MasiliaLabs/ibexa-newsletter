@@ -224,4 +224,17 @@ final class ScopedRolesTest extends TestCase
     {
         self::assertInstanceOf(EntityManagerInterface::class, $this->world(null)->em);
     }
+
+    public function testAFilterBySiteNarrowsWhatTheRoleSeesAndNeverWidensIt(): void
+    {
+        $admin = $this->subscriberAdmin(['africa']);
+        $this->person($this->world, 'imal@example.org', 'imal');
+        $this->person($this->world, 'africa@example.org', 'africa');
+
+        $asked = fn (array $lists): array => array_map(static fn (Subscriber $s): string => $s->getEmail(), $admin->search(new SubscriberFilter(null, null, null, null, $lists), 1, 50)->items);
+
+        self::assertSame(['africa@example.org'], $asked(['imal', 'africa']), 'it asked for both: it gets its own');
+        self::assertSame([], $asked(['imal']), 'the list of a site it does not cover gives nothing');
+        self::assertSame(['africa@example.org'], $asked(['africa']));
+    }
 }

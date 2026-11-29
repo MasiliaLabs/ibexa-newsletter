@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 
 import { ConfirmDialog } from '@masilia-admin-kit/ConfirmDialog';
+import { FilterCard, FilterSelect } from '@masilia-admin-kit/FilterCard';
 import { IconButton } from '@masilia-admin-kit/IconButton';
 import { Muted } from '@masilia-admin-kit/Layout';
 import { notify } from '@masilia-admin-kit/notify';
@@ -12,7 +13,7 @@ import type { Api } from './api';
 import { GrowthDialog } from './GrowthDialog';
 import { ListDialog } from './ListDialog';
 import { t } from './messages';
-import { sitesChanged } from './query';
+import { listsOfSite, siteFilterOptions, sitesChanged } from './query';
 import type { ListDto, ListsData } from './types';
 
 interface ListsTabProps {
@@ -29,6 +30,7 @@ export function ListsTab({ api, lists, onShow, onChanged }: ListsTabProps): Reac
     const [deleting, setDeleting] = useState<ListDto | null>(null);
     const [growth, setGrowth] = useState<ListDto | null>(null);
     const [saving, setSaving] = useState(false);
+    const [site, setSite] = useState('');
     const [error, setError] = useState<string | undefined>(undefined);
     const [problems, setProblems] = useState<readonly FieldProblem[]>([]);
 
@@ -123,12 +125,15 @@ export function ListsTab({ api, lists, onShow, onChanged }: ListsTabProps): Reac
 
     return (
         <section className="masilia-newsletter-lists">
+            <FilterCard>
+                <FilterSelect label={t('filter.site')} value={site} onChange={setSite} emptyLabel={t('filter.site.all')} options={siteFilterOptions(lists.sites)} />
+            </FilterCard>
             <TableHeader
                 headline={t('lists.title')}
-                count={lists.items.length}
+                count={listsOfSite(lists.items, lists.sites, site).length}
                 actions={lists.canManage ? <Button type="secondary" size="small" icon="create" onClick={() => setEditing('new')}>{t('lists.add')}</Button> : undefined}
             />
-            <DataTable columns={columns} rows={lists.items} label={t('lists.title')} rowKey={(list) => list.identifier} empty={{ info: t('lists.empty') }} />
+            <DataTable columns={columns} rows={listsOfSite(lists.items, lists.sites, site)} label={t('lists.title')} rowKey={(list) => list.identifier} empty={{ info: t('lists.empty') }} />
 
             {editing !== null ? (
                 <ListDialog list={editing === 'new' ? null : editing} sites={lists.sites} saving={saving} error={error} problems={problems} onSave={(fields) => void save(fields)} onClose={close} />

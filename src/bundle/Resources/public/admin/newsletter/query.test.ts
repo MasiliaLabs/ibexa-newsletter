@@ -1,23 +1,23 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 
-import { MAX_IMPORT_BYTES, barHeights, campaignActions, campaignBody, campaignFormProblems, campaignTag, canResend, canRetry, exportUrl, fileProblem, importBody, isIdentifier, isoFromSeconds, listFormProblems, moveItem, nameMatches, pageAfterRemoval, parseAddresses, percent, progress, siteName, siteOptions, sitesChanged, slugify, statsCsvUrl, subscriberDataUrl, subscribersQuery, tagStatus } from './query';
+import { MAX_IMPORT_BYTES, barHeights, campaignActions, campaignBody, campaignsOfSite, campaignFormProblems, campaignTag, canResend, canRetry, exportUrl, fileProblem, importBody, isIdentifier, isoFromSeconds, listFormProblems, listsOfSite, moveItem, nameMatches, pageAfterRemoval, parseAddresses, percent, progress, siteFilterOptions, siteName, siteOptions, sitesChanged, slugify, statsCsvUrl, subscriberDataUrl, subscribersQuery, tagStatus } from './query';
 
-const none = { query: '', list: '', status: '' as const };
+const none = { query: '', site: '', list: '', status: '' as const };
 
 test('a page of subscribers is asked for with the filters that are set, and no empty one', () => {
     assert.equal(subscribersQuery(none, 1, 25), 'page=1&limit=25');
-    assert.equal(subscribersQuery({ query: '  ada ', list: 'fr', status: 'pending' }, 3, 50), 'list=fr&status=pending&q=ada&page=3&limit=50');
+    assert.equal(subscribersQuery({ query: '  ada ', site: 'imal', list: 'fr', status: 'pending' }, 3, 50), 'site=imal&list=fr&status=pending&q=ada&page=3&limit=50');
     assert.equal(subscribersQuery(none, 0, 25), 'page=1&limit=25', 'pages count from 1');
 });
 
 test('what is typed is encoded, so that it cannot add a parameter', () => {
-    assert.equal(subscribersQuery({ query: 'a&status=rejected', list: '', status: '' }, 1, 10), 'q=a%26status%3Drejected&page=1&limit=10');
+    assert.equal(subscribersQuery({ query: 'a&status=rejected', site: '', list: '', status: '' }, 1, 10), 'q=a%26status%3Drejected&page=1&limit=10');
 });
 
 test('the export is the same filters without a page, and a bare address when there are none', () => {
     assert.equal(exportUrl('/admin/api/masilia/newsletter', none), '/admin/api/masilia/newsletter/subscribers/export');
-    assert.equal(exportUrl('/api', { query: 'x', list: 'fr', status: 'confirmed' }), '/api/subscribers/export?list=fr&status=confirmed&q=x');
+    assert.equal(exportUrl('/api', { query: 'x', site: '', list: 'fr', status: 'confirmed' }), '/api/subscribers/export?list=fr&status=confirmed&q=x');
 });
 
 test('the data of a person is at the address of their number under the base of the API', () => {
@@ -171,4 +171,17 @@ test('two sets of siteaccesses differ only by what they hold, not by their order
     assert.equal(sitesChanged(['a', 'b'], ['b', 'a']), false);
     assert.equal(sitesChanged(['a'], ['a', 'b']), true);
     assert.equal(sitesChanged([], []), false);
+});
+
+test('the campaigns and the lists of a site are the ones its siteaccesses hold', () => {
+    const groups = [{ site: 'imal', name: 'IMAL', siteaccesses: ['site', 'site_fr'] }, { site: 'africa', name: 'africa', siteaccesses: ['africa'] }];
+    const campaigns = [{ id: 1, siteaccess: 'site_fr' }, { id: 2, siteaccess: 'africa' }];
+    const lists = [{ id: 'imal', siteaccesses: ['site', 'site_fr'] }, { id: 'africa', siteaccesses: ['africa'] }, { id: 'orphan', siteaccesses: [] as string[] }];
+
+    assert.deepEqual(campaignsOfSite(campaigns, groups, 'imal').map((c) => c.id), [1]);
+    assert.deepEqual(campaignsOfSite(campaigns, groups, '').map((c) => c.id), [1, 2]);
+    assert.deepEqual(campaignsOfSite(campaigns, groups, 'nope'), []);
+    assert.deepEqual(listsOfSite(lists, groups, 'africa').map((l) => l.id), ['africa']);
+    assert.deepEqual(listsOfSite(lists, groups, '').map((l) => l.id), ['imal', 'africa', 'orphan'], 'with no filter even a list no site has is shown');
+    assert.deepEqual(siteFilterOptions(groups), [{ value: 'imal', label: 'IMAL' }, { value: 'africa', label: 'africa' }]);
 });

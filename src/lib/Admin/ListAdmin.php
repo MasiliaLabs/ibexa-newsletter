@@ -59,6 +59,24 @@ final readonly class ListAdmin
     }
 
     /**
+     * The lists the siteaccesses of a site have (the filter "Site" of the pages).
+     *
+     * @return list<string>
+     */
+    public function listsOfSite(string $site): array
+    {
+        $lists = [];
+        foreach ($this->groups->siteaccessesOf($site) as $siteaccess) {
+            $list = $this->sites->listOf($siteaccess);
+            if ($list !== null) {
+                $lists[$list] = $list;
+            }
+        }
+
+        return array_values($lists);
+    }
+
+    /**
      * The sites a list can be given to, with the siteaccesses (languages) under each: those that the role covers.
      *
      * @return list<array{site: string, name: string, siteaccesses: list<string>}>

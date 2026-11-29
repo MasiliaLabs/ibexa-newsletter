@@ -311,4 +311,19 @@ final class AdminApiControllerTest extends TestCase
         $this->expectException(\Symfony\Component\Security\Core\Exception\AccessDeniedException::class);
         $this->controller(['view_subscribers'])->linkSites(self::json(['siteaccesses' => []]), 'fr');
     }
+
+    public function testTheSubscribersAreFilteredBySiteThroughItsLists(): void
+    {
+        $controller = $this->controller(['view_subscribers']);
+        $this->store->add((new Subscriber())->setEmail('fr@example.org')->setListId('fr')->setConfirmed(true));
+        $this->store->add((new Subscriber())->setEmail('other@example.org')->setListId('other')->setConfirmed(true));
+
+        $all = self::data($controller->search(new Request()));
+        $site = self::data($controller->search(new Request(['site' => 'site'])));
+        $nobody = self::data($controller->search(new Request(['site' => 'no_such_site'])));
+
+        self::assertSame(2, $all['total']);
+        self::assertSame(['fr@example.org'], array_column($site['items'], 'email'));
+        self::assertSame(0, $nobody['total'], 'a site that is not known has no list');
+    }
 }
