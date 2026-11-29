@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Masilia\Bundle\IbexaNewsletter\DependencyInjection;
 
 use Ibexa\Bundle\Core\DependencyInjection\Configuration\SiteAccessAware\ConfigurationProcessor;
+use Masilia\Contracts\IbexaAi\Os\Capability;
 use Masilia\IbexaNewsletter\RateLimit\RequestRateLimits;
 use Masilia\IbexaNewsletter\Settings\NewsletterSettingsProvider;
 use Symfony\Component\Config\FileLocator;
@@ -49,7 +50,12 @@ final class MasiliaIbexaNewsletterExtension extends Extension implements Prepend
     {
         $config = $this->processConfiguration(new Configuration(), $configs);
 
-        (new YamlFileLoader($container, new FileLocator(__DIR__.'/../Resources/config')))->load('services.yaml');
+        $loader = new YamlFileLoader($container, new FileLocator(__DIR__.'/../Resources/config'));
+        $loader->load('services.yaml');
+        // The capabilities of the assistant only when masilia/ibexa-ai is there to run them.
+        if (interface_exists(Capability::class)) {
+            $loader->load('capabilities.yaml');
+        }
         $container->register(RequestRateLimits::class, RequestRateLimits::class)->setArguments([new Reference(NewsletterSettingsProvider::class), new Reference('cache.app', ContainerBuilder::NULL_ON_INVALID_REFERENCE)]);
 
         // The settings that change from one site to the next: read with the ConfigResolver, in the "masilia_ibexa_newsletter"
