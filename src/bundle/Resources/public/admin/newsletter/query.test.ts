@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 
-import { MAX_IMPORT_BYTES, canResend, exportUrl, fileProblem, importBody, isIdentifier, listFormProblems, pageAfterRemoval, slugify, subscribersQuery, tagStatus } from './query';
+import { MAX_IMPORT_BYTES, canResend, exportUrl, fileProblem, importBody, isIdentifier, listFormProblems, pageAfterRemoval, slugify, subscriberDataUrl, subscribersQuery, tagStatus } from './query';
 
 const none = { query: '', list: '', status: '' as const };
 
@@ -18,6 +18,10 @@ test('what is typed is encoded, so that it cannot add a parameter', () => {
 test('the export is the same filters without a page, and a bare address when there are none', () => {
     assert.equal(exportUrl('/admin/api/masilia/newsletter', none), '/admin/api/masilia/newsletter/subscribers/export');
     assert.equal(exportUrl('/api', { query: 'x', list: 'fr', status: 'confirmed' }), '/api/subscribers/export?list=fr&status=confirmed&q=x');
+});
+
+test('the data of a person is at the address of their number under the base of the API', () => {
+    assert.equal(subscriberDataUrl('/admin/api/masilia/newsletter', 42), '/admin/api/masilia/newsletter/subscribers/42/data');
 });
 
 test('a status is drawn as waiting, in or out', () => {

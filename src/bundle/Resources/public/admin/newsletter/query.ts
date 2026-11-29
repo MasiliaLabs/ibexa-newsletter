@@ -37,6 +37,11 @@ export function exportUrl(base: string, filters: Filters): string {
     return `${base}/subscribers/export${query === '' ? '' : `?${query}`}`;
 }
 
+/** The address of the data kept about a person (the right of access): a JSON file, which needs the policy of the export. */
+export function subscriberDataUrl(base: string, id: number): string {
+    return `${base}/subscribers/${id}/data`;
+}
+
 /** How a status is drawn: the admin's three tags (a person that is waiting, one that is in, one that is out). */
 export function tagStatus(status: Status): 'draft' | 'active' | 'disabled' {
     switch (status) {

@@ -2,6 +2,7 @@ import React, { useMemo, useState } from 'react';
 
 import { Alert } from '@masilia-admin-kit/Alert';
 import { ConfirmDialog } from '@masilia-admin-kit/ConfirmDialog';
+import { downloadFile } from '@masilia-admin-kit/files';
 import { FilterButton, FilterCard, FilterSelect } from '@masilia-admin-kit/FilterCard';
 import { IconButton } from '@masilia-admin-kit/IconButton';
 import { LinkButton } from '@masilia-admin-kit/LinkButton';
@@ -16,7 +17,7 @@ import type { Api } from './api';
 import { EditSubscriberDialog } from './EditSubscriberDialog';
 import { ImportDialog } from './ImportDialog';
 import { t } from './messages';
-import { canResend, exportUrl, pageAfterRemoval, tagStatus } from './query';
+import { canResend, exportUrl, pageAfterRemoval, subscriberDataUrl, tagStatus } from './query';
 import { STATUSES } from './types';
 import type { Filters, ListsData, SubscriberDto } from './types';
 import { PAGE_SIZE, useSubscribers } from './useSubscribers';
@@ -120,6 +121,7 @@ export function SubscribersTab({ api, base, lists, filters, onFilters, onChanged
             render: (subscriber: SubscriberDto) => (
                 <>
                     <IconButton icon="edit" label={t('action.edit', { email: subscriber.email })} onClick={() => { setError(undefined); setEditing(subscriber); }} />
+                    {lists.canExport ? <IconButton icon="download" label={t('action.access', { email: subscriber.email })} onClick={() => downloadFile(subscriberDataUrl(base, subscriber.id), `subscriber-${subscriber.id}.json`)} /> : null}
                     {canResend(subscriber.status) ? <IconButton icon="mail" label={t('action.resend', { email: subscriber.email })} onClick={() => void resend(subscriber)} /> : null}
                     <IconButton icon="trash" label={t('action.delete', { email: subscriber.email })} onClick={() => setDeleting(subscriber)} />
                 </>

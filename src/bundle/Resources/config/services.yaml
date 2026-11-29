@@ -15,12 +15,20 @@ services:
     Masilia\IbexaNewsletter\Persistence\SubscriberDirectory: '@Masilia\IbexaNewsletter\Persistence\DoctrineSubscriberDirectory'
     Masilia\IbexaNewsletter\Persistence\DoctrineListStore: ~
     Masilia\IbexaNewsletter\Persistence\ListStore: '@Masilia\IbexaNewsletter\Persistence\DoctrineListStore'
+    Masilia\IbexaNewsletter\Persistence\DoctrineErasureStore: ~
+    Masilia\IbexaNewsletter\Persistence\ErasureStore: '@Masilia\IbexaNewsletter\Persistence\DoctrineErasureStore'
     Masilia\IbexaNewsletter\Persistence\DoctrineConsentStore: ~
     Masilia\IbexaNewsletter\Persistence\ConsentStore: '@Masilia\IbexaNewsletter\Persistence\DoctrineConsentStore'
 
     Masilia\IbexaNewsletter\Admin\:
         resource: '../../../lib/Admin/'
         exclude: ['../../../lib/Admin/AdminError.php', '../../../lib/Admin/ImportReport.php']
+
+    Masilia\IbexaNewsletter\Privacy\:
+        resource: '../../../lib/Privacy/'
+        exclude: '../../../lib/Privacy/IpAnonymizer.php'
+    Masilia\Bundle\IbexaNewsletter\Command\:
+        resource: '../../Command/'
 
     # For the assistant (masilia/ibexa-ai-craft) and any package that reads the subscribers.
     Masilia\Contracts\IbexaNewsletter\Subscribers: '@Masilia\IbexaNewsletter\Subscription\StoredSubscribers'

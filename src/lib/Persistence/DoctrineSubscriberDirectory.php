@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Masilia\IbexaNewsletter\Persistence;
 
+use DateTimeImmutable;
 use Doctrine\ORM\EntityManagerInterface;
 use Doctrine\ORM\QueryBuilder;
 use Masilia\IbexaNewsletter\Persistence\Entity\Subscriber;
@@ -43,6 +44,16 @@ final readonly class DoctrineSubscriberDirectory implements SubscriberDirectory
     public function find(int $id): ?Subscriber
     {
         return $this->em->find(Subscriber::class, $id);
+    }
+
+    public function byEmail(string $email): array
+    {
+        // An address is the same whatever the case it was typed in.
+        $found = $this->em->createQueryBuilder()->select('s')->from(Subscriber::class, 's')
+            ->where('LOWER(s.email) = :email')->setParameter('email', mb_strtolower(trim($email)))
+            ->orderBy('s.id', 'ASC')->getQuery()->getResult();
+
+        return array_values($found);
     }
 
     public function counts(): array
@@ -100,6 +111,10 @@ final readonly class DoctrineSubscriberDirectory implements SubscriberDirectory
             // every database, a backslash does not).
             $like = '%'.str_replace(['!', '%', '_'], ['!!', '!%', '!_'], mb_strtolower(trim($filter->query))).'%';
             $qb->andWhere("LOWER(s.email) LIKE :query ESCAPE '!' OR LOWER(s.name) LIKE :query ESCAPE '!'")->setParameter('query', $like);
+        }
+
+        if ($filter->createdBefore instanceof DateTimeImmutable) {
+            $qb->andWhere('s.createdAt < :before')->setParameter('before', $filter->createdBefore);
         }
 
         return $qb;

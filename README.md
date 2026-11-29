@@ -89,6 +89,13 @@ What the user may do depends on the policies; buttons they may not use are not d
 1. In `config/packages/bazinga_js_translation.yaml`, add `masilia_ibexa_newsletter` to `active_domains`; then `php bin/console bazinga:js-translation:dump public/assets --merge-domains`.
 2. `php bin/console cache:clear`, then `php bin/console ibexa:encore:compile` (the entries are in `Resources/encore/ibexa.config.js`). The page route `masilia.ibexa_newsletter.list` is in the same `routing_admin.yaml`.
 
+## Privacy (GDPR)
+
+- **Right of access**: *Admin > Newsletter*, the download button of a person (`export_subscribers`), or `php bin/console masilia:newsletter:export-subscriber <email>`: everything that is kept (the subscriber and the proofs of their consent) as JSON. The confirmation token, a secret of the mails, is not in it.
+- **Right to erasure**: the delete button of a person, or `php bin/console masilia:newsletter:erase-subscriber <email>` (every list; asks first, `--force` without a terminal). The subscriber and the proofs of their consent are deleted, and a **trace that holds nothing about the person** (the list, the date, the way: `admin`, `cli` or `purge`) is kept in `masilia_newsletter_erasure`, to be able to say that erasures were made.
+- **Storage limitation**: `php bin/console masilia:newsletter:purge-pending --days=30 [--list=fr] [--dry-run]` erases, like any erasure, the subscriptions that were never confirmed. Put it in a cron (daily is enough).
+- **The address of the visitor** is never kept whole: the last byte of an IPv4 address, everything after the first 48 bits of an IPv6 one, is zeroed before it is stored in a proof of consent.
+
 ## Coming from `masilia/ibexa-blocks`
 
 The newsletter of `masilia/ibexa-blocks` (up to 0.9) is this package, with the same table (`app_subscriber`, adopted by the migrations: nothing is moved or made twice), the same URLs, and the same behaviour.
