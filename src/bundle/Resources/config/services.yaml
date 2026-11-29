@@ -3,3 +3,17 @@ services:
         autowire: true
         autoconfigure: true
         public: false
+
+    Masilia\IbexaNewsletter\Settings\NewsletterSettingsProvider: ~
+
+    Masilia\IbexaNewsletter\Subscription\:
+        resource: '../../../lib/Subscription/'
+        exclude: '../../../lib/Subscription/SubscriptionResult.php'
+    Masilia\IbexaNewsletter\Persistence\DoctrineSubscriberStore: ~
+    Masilia\IbexaNewsletter\Persistence\SubscriberStore: '@Masilia\IbexaNewsletter\Persistence\DoctrineSubscriberStore'
+
+    # For the assistant (masilia/ibexa-ai-craft) and any package that reads the subscribers.
+    Masilia\Contracts\IbexaNewsletter\Subscribers: '@Masilia\IbexaNewsletter\Subscription\StoredSubscribers'
+
+    Masilia\Bundle\IbexaNewsletter\Controller\SubscriptionController:
+        tags: ['controller.service_arguments']
