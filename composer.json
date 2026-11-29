@@ -59,6 +59,7 @@
     "require-dev": {
         "masilia/ibexa-ai": "^3.0",
         "masilia/ibexa-dev-tools": "^0.2",
+        "masilia/ibexa-sites": "^0.3",
         "phpstan/phpstan": "^2.1",
         "phpunit/phpunit": "^11.5",
         "symfony/rate-limiter": "^7.4"
