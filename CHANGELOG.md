@@ -5,6 +5,8 @@ All notable changes to `masilia/ibexa-newsletter` are documented here. The forma
 ## [Unreleased]
 
 ### Added
+- The page **Admin > Newsletter** (React, on `masilia/ibexa-admin-kit`; English and French): the subscribers (filters, pages, edit, ask again to confirm, delete with a confirmation, CSV import with a preview and an attestation of consent, CSV export) and the lists (counts, make, rename, delete when empty). Route `masilia.ibexa_newsletter.list`, in `routing_admin.yaml`; Encore entries `masilia-newsletter-react`. The texts are in the domain `masilia_ibexa_newsletter`: add it to `bazinga_js_translation.active_domains`.
+- Requires `masilia/ibexa-admin-kit` `^0.2` and `knplabs/knp-menu`.
 - The API of the admin, under `/api/masilia/newsletter` (routes in `routing_admin.yaml`, for the admin siteaccesses): the lists (make, rename, delete when empty), the subscribers (search by list, status and text, with pages; rename; move to a list; ask again to confirm; delete with their proofs of consent), the CSV import (a preview of what the file holds before anything is written; invalid lines with their number, duplicates counted) and export (streamed; no cell can run as a formula in a spreadsheet). A write needs the CSRF token of the admin.
 - The Ibexa policies of the module `masilia_newsletter`: `view_subscribers`, `manage_subscribers`, `export_subscribers` and `send`, labelled in English and French.
 - Requires `ibexa/admin-ui` and `symfony/security-csrf`.

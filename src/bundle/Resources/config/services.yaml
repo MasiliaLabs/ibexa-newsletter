@@ -30,3 +30,6 @@ services:
     Masilia\Bundle\IbexaNewsletter\Controller\AdminApiController:
         tags: ['controller.service_arguments']
     Masilia\Bundle\IbexaNewsletter\EventListener\CsrfTokenSubscriber: ~
+    Masilia\Bundle\IbexaNewsletter\Controller\NewsletterController:
+        tags: ['controller.service_arguments']
+    Masilia\Bundle\IbexaNewsletter\EventListener\MainMenuBuilderListener: ~

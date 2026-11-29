@@ -1,0 +1,32 @@
+import { request } from '@masilia-admin-kit/http';
+import type { ApiResult, Fetcher } from '@masilia-admin-kit/http';
+import { importBody, subscribersQuery } from './query';
+import type { Filters, ImportReport, ListDto, ListsData, SubscriberDto, SubscribersPage } from './types';
+
+/** The base of the API of the pages, from the address of its `lists` route (the page knows its siteaccess prefix: the script does not guess it). */
+export function apiBase(listsUrl: string): string {
+    return listsUrl.replace(/\/lists$/, '');
+}
+
+type ListFields = Pick<ListDto, 'identifier' | 'name' | 'description'>;
+
+/** The calls of the newsletter pages: one function for each thing they ask of the server. */
+export function createApi(fetcher: Fetcher, failed: string, base: string) {
+    const list = (identifier: string): string => `${base}/lists/${encodeURIComponent(identifier)}`;
+    const subscriber = (id: number): string => `${base}/subscribers/${id}`;
+
+    return {
+        lists: () => request<ListsData>(fetcher, 'GET', `${base}/lists`, undefined, failed),
+        createList: (fields: ListFields) => request<ListFields>(fetcher, 'POST', `${base}/lists`, fields, failed),
+        updateList: (identifier: string, fields: Pick<ListFields, 'name' | 'description'>) => request<ListFields>(fetcher, 'PATCH', list(identifier), fields, failed),
+        deleteList: (identifier: string) => request<null>(fetcher, 'DELETE', list(identifier), undefined, failed),
+        subscribers: (filters: Filters, page: number, limit: number) => request<SubscribersPage>(fetcher, 'GET', `${base}/subscribers?${subscribersQuery(filters, page, limit)}`, undefined, failed),
+        updateSubscriber: (id: number, fields: { name?: string | null; list?: string }) => request<SubscriberDto>(fetcher, 'PATCH', subscriber(id), fields, failed),
+        resend: (id: number) => request<SubscriberDto>(fetcher, 'POST', `${subscriber(id)}/confirmation`, undefined, failed),
+        deleteSubscriber: (id: number) => request<null>(fetcher, 'DELETE', subscriber(id), undefined, failed),
+        importCsv: (csv: string, listIdentifier: string, write: boolean, attested: boolean) => request<ImportReport>(fetcher, 'POST', `${base}/subscribers/import`, importBody(csv, listIdentifier, write, attested), failed),
+    };
+}
+
+export type Api = ReturnType<typeof createApi>;
+export type { ApiResult };

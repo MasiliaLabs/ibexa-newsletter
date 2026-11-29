@@ -41,6 +41,8 @@ final class RoutingTest extends TestCase
         $routes = Yaml::parseFile(__DIR__.'/../../src/bundle/Resources/config/routing_admin.yaml');
 
         self::assertSame('../../Controller/AdminApiController.php', $routes['masilia_ibexa_newsletter_admin']['resource']);
+        self::assertSame('../../Controller/NewsletterController.php', $routes['masilia_ibexa_newsletter_admin_page']['resource']);
+        self::assertSame('%admin_group_name%', $routes['masilia_ibexa_newsletter_admin_page']['defaults']['siteaccess_group_whitelist']);
         self::assertSame('%admin_group_name%', $routes['masilia_ibexa_newsletter_admin']['defaults']['siteaccess_group_whitelist']);
     }
 }

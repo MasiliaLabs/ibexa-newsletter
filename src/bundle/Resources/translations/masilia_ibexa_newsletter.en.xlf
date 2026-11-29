@@ -1,0 +1,492 @@
+<?xml version="1.0" encoding="utf-8"?>
+<xliff xmlns="urn:oasis:names:tc:xliff:document:1.2" version="1.2">
+  <file source-language="en" target-language="en" datatype="plaintext" original="file.ext">
+    <body>
+      <trans-unit id="menu.newsletter" resname="menu.newsletter">
+        <source>Newsletter</source>
+        <target>Newsletter</target>
+        <note>key: menu.newsletter</note>
+      </trans-unit>
+      <trans-unit id="ui.title" resname="ui.title">
+        <source>Newsletter</source>
+        <target>Newsletter</target>
+        <note>key: ui.title</note>
+      </trans-unit>
+      <trans-unit id="ui.intro" resname="ui.intro">
+        <source>The people who subscribed to your lists, and the lists themselves. A person gets the newsletter once they have confirmed their address; whoever unsubscribes is never written to again unless they ask for it.</source>
+        <target>The people who subscribed to your lists, and the lists themselves. A person gets the newsletter once they have confirmed their address; whoever unsubscribes is never written to again unless they ask for it.</target>
+        <note>key: ui.intro</note>
+      </trans-unit>
+      <trans-unit id="ui.loading" resname="ui.loading">
+        <source>Loading the newsletter…</source>
+        <target>Loading the newsletter…</target>
+        <note>key: ui.loading</note>
+      </trans-unit>
+      <trans-unit id="ui.load_failed" resname="ui.load_failed">
+        <source>The newsletter could not be loaded.</source>
+        <target>The newsletter could not be loaded.</target>
+        <note>key: ui.load_failed</note>
+      </trans-unit>
+      <trans-unit id="ui.failed" resname="ui.failed">
+        <source>The request failed.</source>
+        <target>The request failed.</target>
+        <note>key: ui.failed</note>
+      </trans-unit>
+      <trans-unit id="tabs.label" resname="tabs.label">
+        <source>Newsletter</source>
+        <target>Newsletter</target>
+        <note>key: tabs.label</note>
+      </trans-unit>
+      <trans-unit id="tab.subscribers" resname="tab.subscribers">
+        <source>Subscribers</source>
+        <target>Subscribers</target>
+        <note>key: tab.subscribers</note>
+      </trans-unit>
+      <trans-unit id="tab.lists" resname="tab.lists">
+        <source>Lists</source>
+        <target>Lists</target>
+        <note>key: tab.lists</note>
+      </trans-unit>
+      <trans-unit id="subscribers.title" resname="subscribers.title">
+        <source>Subscribers</source>
+        <target>Subscribers</target>
+        <note>key: subscribers.title</note>
+      </trans-unit>
+      <trans-unit id="subscribers.search" resname="subscribers.search">
+        <source>Search an address or a name…</source>
+        <target>Search an address or a name…</target>
+        <note>key: subscribers.search</note>
+      </trans-unit>
+      <trans-unit id="subscribers.search.clear" resname="subscribers.search.clear">
+        <source>Clear the search</source>
+        <target>Clear the search</target>
+        <note>key: subscribers.search.clear</note>
+      </trans-unit>
+      <trans-unit id="subscribers.empty" resname="subscribers.empty">
+        <source>Nobody has subscribed yet.</source>
+        <target>Nobody has subscribed yet.</target>
+        <note>key: subscribers.empty</note>
+      </trans-unit>
+      <trans-unit id="subscribers.none_found" resname="subscribers.none_found">
+        <source>Nobody matches.</source>
+        <target>Nobody matches.</target>
+        <note>key: subscribers.none_found</note>
+      </trans-unit>
+      <trans-unit id="filter.list" resname="filter.list">
+        <source>List</source>
+        <target>List</target>
+        <note>key: filter.list</note>
+      </trans-unit>
+      <trans-unit id="filter.list.all" resname="filter.list.all">
+        <source>All lists</source>
+        <target>All lists</target>
+        <note>key: filter.list.all</note>
+      </trans-unit>
+      <trans-unit id="filter.status" resname="filter.status">
+        <source>Status</source>
+        <target>Status</target>
+        <note>key: filter.status</note>
+      </trans-unit>
+      <trans-unit id="filter.status.all" resname="filter.status.all">
+        <source>Any status</source>
+        <target>Any status</target>
+        <note>key: filter.status.all</note>
+      </trans-unit>
+      <trans-unit id="status.pending" resname="status.pending">
+        <source>Pending</source>
+        <target>Pending</target>
+        <note>key: status.pending</note>
+      </trans-unit>
+      <trans-unit id="status.confirmed" resname="status.confirmed">
+        <source>Confirmed</source>
+        <target>Confirmed</target>
+        <note>key: status.confirmed</note>
+      </trans-unit>
+      <trans-unit id="status.unsubscribed" resname="status.unsubscribed">
+        <source>Unsubscribed</source>
+        <target>Unsubscribed</target>
+        <note>key: status.unsubscribed</note>
+      </trans-unit>
+      <trans-unit id="status.rejected" resname="status.rejected">
+        <source>Rejected</source>
+        <target>Rejected</target>
+        <note>key: status.rejected</note>
+      </trans-unit>
+      <trans-unit id="column.email" resname="column.email">
+        <source>Address</source>
+        <target>Address</target>
+        <note>key: column.email</note>
+      </trans-unit>
+      <trans-unit id="column.name" resname="column.name">
+        <source>Name</source>
+        <target>Name</target>
+        <note>key: column.name</note>
+      </trans-unit>
+      <trans-unit id="column.list" resname="column.list">
+        <source>List</source>
+        <target>List</target>
+        <note>key: column.list</note>
+      </trans-unit>
+      <trans-unit id="column.status" resname="column.status">
+        <source>Status</source>
+        <target>Status</target>
+        <note>key: column.status</note>
+      </trans-unit>
+      <trans-unit id="column.since" resname="column.since">
+        <source>Subscribed</source>
+        <target>Subscribed</target>
+        <note>key: column.since</note>
+      </trans-unit>
+      <trans-unit id="column.source" resname="column.source">
+        <source>Source</source>
+        <target>Source</target>
+        <note>key: column.source</note>
+      </trans-unit>
+      <trans-unit id="column.actions" resname="column.actions">
+        <source>Actions</source>
+        <target>Actions</target>
+        <note>key: column.actions</note>
+      </trans-unit>
+      <trans-unit id="column.identifier" resname="column.identifier">
+        <source>Identifier</source>
+        <target>Identifier</target>
+        <note>key: column.identifier</note>
+      </trans-unit>
+      <trans-unit id="column.description" resname="column.description">
+        <source>Description</source>
+        <target>Description</target>
+        <note>key: column.description</note>
+      </trans-unit>
+      <trans-unit id="column.subscribers" resname="column.subscribers">
+        <source>Subscribers</source>
+        <target>Subscribers</target>
+        <note>key: column.subscribers</note>
+      </trans-unit>
+      <trans-unit id="source.form" resname="source.form">
+        <source>Form</source>
+        <target>Form</target>
+        <note>key: source.form</note>
+      </trans-unit>
+      <trans-unit id="source.import" resname="source.import">
+        <source>Import</source>
+        <target>Import</target>
+        <note>key: source.import</note>
+      </trans-unit>
+      <trans-unit id="source.admin" resname="source.admin">
+        <source>Admin</source>
+        <target>Admin</target>
+        <note>key: source.admin</note>
+      </trans-unit>
+      <trans-unit id="action.edit" resname="action.edit">
+        <source>Edit “%email%”</source>
+        <target>Edit “%email%”</target>
+        <note>key: action.edit</note>
+      </trans-unit>
+      <trans-unit id="action.resend" resname="action.resend">
+        <source>Ask “%email%” to confirm again</source>
+        <target>Ask “%email%” to confirm again</target>
+        <note>key: action.resend</note>
+      </trans-unit>
+      <trans-unit id="action.delete" resname="action.delete">
+        <source>Delete “%email%”</source>
+        <target>Delete “%email%”</target>
+        <note>key: action.delete</note>
+      </trans-unit>
+      <trans-unit id="action.import" resname="action.import">
+        <source>Import a CSV</source>
+        <target>Import a CSV</target>
+        <note>key: action.import</note>
+      </trans-unit>
+      <trans-unit id="action.export" resname="action.export">
+        <source>Export a CSV</source>
+        <target>Export a CSV</target>
+        <note>key: action.export</note>
+      </trans-unit>
+      <trans-unit id="action.save" resname="action.save">
+        <source>Save</source>
+        <target>Save</target>
+        <note>key: action.save</note>
+      </trans-unit>
+      <trans-unit id="action.cancel" resname="action.cancel">
+        <source>Cancel</source>
+        <target>Cancel</target>
+        <note>key: action.cancel</note>
+      </trans-unit>
+      <trans-unit id="action.close" resname="action.close">
+        <source>Close</source>
+        <target>Close</target>
+        <note>key: action.close</note>
+      </trans-unit>
+      <trans-unit id="pagination.info" resname="pagination.info">
+        <source>%shown% of %total%</source>
+        <target>%shown% of %total%</target>
+        <note>key: pagination.info</note>
+      </trans-unit>
+      <trans-unit id="pagination.previous" resname="pagination.previous">
+        <source>Previous</source>
+        <target>Previous</target>
+        <note>key: pagination.previous</note>
+      </trans-unit>
+      <trans-unit id="pagination.next" resname="pagination.next">
+        <source>Next</source>
+        <target>Next</target>
+        <note>key: pagination.next</note>
+      </trans-unit>
+      <trans-unit id="edit.title" resname="edit.title">
+        <source>Subscriber “%email%”</source>
+        <target>Subscriber “%email%”</target>
+        <note>key: edit.title</note>
+      </trans-unit>
+      <trans-unit id="edit.name" resname="edit.name">
+        <source>Name</source>
+        <target>Name</target>
+        <note>key: edit.name</note>
+      </trans-unit>
+      <trans-unit id="edit.list" resname="edit.list">
+        <source>List</source>
+        <target>List</target>
+        <note>key: edit.list</note>
+      </trans-unit>
+      <trans-unit id="edit.list.hint" resname="edit.list.hint">
+        <source>Moving a subscriber to a list where the address already is is refused.</source>
+        <target>Moving a subscriber to a list where the address already is is refused.</target>
+        <note>key: edit.list.hint</note>
+      </trans-unit>
+      <trans-unit id="delete.title" resname="delete.title">
+        <source>Delete this subscriber?</source>
+        <target>Delete this subscriber?</target>
+        <note>key: delete.title</note>
+      </trans-unit>
+      <trans-unit id="delete.text" resname="delete.text">
+        <source>“%email%” and the proof of their consent are deleted. This cannot be undone.</source>
+        <target>“%email%” and the proof of their consent are deleted. This cannot be undone.</target>
+        <note>key: delete.text</note>
+      </trans-unit>
+      <trans-unit id="delete.confirm" resname="delete.confirm">
+        <source>Delete</source>
+        <target>Delete</target>
+        <note>key: delete.confirm</note>
+      </trans-unit>
+      <trans-unit id="flash.saved" resname="flash.saved">
+        <source>“%email%” was saved.</source>
+        <target>“%email%” was saved.</target>
+        <note>key: flash.saved</note>
+      </trans-unit>
+      <trans-unit id="flash.deleted" resname="flash.deleted">
+        <source>“%email%” was deleted.</source>
+        <target>“%email%” was deleted.</target>
+        <note>key: flash.deleted</note>
+      </trans-unit>
+      <trans-unit id="flash.resent" resname="flash.resent">
+        <source>A confirmation was sent to “%email%”.</source>
+        <target>A confirmation was sent to “%email%”.</target>
+        <note>key: flash.resent</note>
+      </trans-unit>
+      <trans-unit id="import.title" resname="import.title">
+        <source>Import subscribers</source>
+        <target>Import subscribers</target>
+        <note>key: import.title</note>
+      </trans-unit>
+      <trans-unit id="import.list" resname="import.list">
+        <source>Import into the list</source>
+        <target>Import into the list</target>
+        <note>key: import.list</note>
+      </trans-unit>
+      <trans-unit id="import.file" resname="import.file">
+        <source>CSV file</source>
+        <target>CSV file</target>
+        <note>key: import.file</note>
+      </trans-unit>
+      <trans-unit id="import.file.hint" resname="import.file.hint">
+        <source>A first line naming the column “email” (and “name”, if you have it). Commas, semicolons and tabs are fine. 5000 lines and 2 MB at most.</source>
+        <target>A first line naming the column “email” (and “name”, if you have it). Commas, semicolons and tabs are fine. 5000 lines and 2 MB at most.</target>
+        <note>key: import.file.hint</note>
+      </trans-unit>
+      <trans-unit id="import.file.too_big" resname="import.file.too_big">
+        <source>This file is too big (2 MB at most).</source>
+        <target>This file is too big (2 MB at most).</target>
+        <note>key: import.file.too_big</note>
+      </trans-unit>
+      <trans-unit id="import.file.empty" resname="import.file.empty">
+        <source>This file is empty.</source>
+        <target>This file is empty.</target>
+        <note>key: import.file.empty</note>
+      </trans-unit>
+      <trans-unit id="import.file.unreadable" resname="import.file.unreadable">
+        <source>This file could not be read.</source>
+        <target>This file could not be read.</target>
+        <note>key: import.file.unreadable</note>
+      </trans-unit>
+      <trans-unit id="import.read" resname="import.read">
+        <source>Read the file</source>
+        <target>Read the file</target>
+        <note>key: import.read</note>
+      </trans-unit>
+      <trans-unit id="import.run" resname="import.run">
+        <source>Import</source>
+        <target>Import</target>
+        <note>key: import.run</note>
+      </trans-unit>
+      <trans-unit id="import.summary" resname="import.summary">
+        <source>%rows% lines: %new% new, %existing% already in the list, %duplicates% repeated, %invalid% not usable.</source>
+        <target>%rows% lines: %new% new, %existing% already in the list, %duplicates% repeated, %invalid% not usable.</target>
+        <note>key: import.summary</note>
+      </trans-unit>
+      <trans-unit id="import.nothing_new" resname="import.nothing_new">
+        <source>There is nothing new to import.</source>
+        <target>There is nothing new to import.</target>
+        <note>key: import.nothing_new</note>
+      </trans-unit>
+      <trans-unit id="import.invalid.title" resname="import.invalid.title">
+        <source>Lines that cannot be used</source>
+        <target>Lines that cannot be used</target>
+        <note>key: import.invalid.title</note>
+      </trans-unit>
+      <trans-unit id="import.invalid.row" resname="import.invalid.row">
+        <source>Line %row%: %reason%</source>
+        <target>Line %row%: %reason%</target>
+        <note>key: import.invalid.row</note>
+      </trans-unit>
+      <trans-unit id="import.reason.no_address" resname="import.reason.no_address">
+        <source>no address</source>
+        <target>no address</target>
+        <note>key: import.reason.no_address</note>
+      </trans-unit>
+      <trans-unit id="import.reason.not_an_email_address" resname="import.reason.not_an_email_address">
+        <source>not an email address</source>
+        <target>not an email address</target>
+        <note>key: import.reason.not_an_email_address</note>
+      </trans-unit>
+      <trans-unit id="import.attest" resname="import.attest">
+        <source>I attest that every person in this file agreed to receive this list</source>
+        <target>I attest that every person in this file agreed to receive this list</target>
+        <note>key: import.attest</note>
+      </trans-unit>
+      <trans-unit id="import.attest.hint" resname="import.attest.hint">
+        <source>They are then confirmed at once, and the proof of their consent says that you attested it. Without it they are pending, and nobody is written to: ask them to confirm one by one.</source>
+        <target>They are then confirmed at once, and the proof of their consent says that you attested it. Without it they are pending, and nobody is written to: ask them to confirm one by one.</target>
+        <note>key: import.attest.hint</note>
+      </trans-unit>
+      <trans-unit id="import.done" resname="import.done">
+        <source>%created% subscribers imported.</source>
+        <target>%created% subscribers imported.</target>
+        <note>key: import.done</note>
+      </trans-unit>
+      <trans-unit id="lists.title" resname="lists.title">
+        <source>Lists</source>
+        <target>Lists</target>
+        <note>key: lists.title</note>
+      </trans-unit>
+      <trans-unit id="lists.empty" resname="lists.empty">
+        <source>There is no list yet. A list is made when someone subscribes, or here.</source>
+        <target>There is no list yet. A list is made when someone subscribes, or here.</target>
+        <note>key: lists.empty</note>
+      </trans-unit>
+      <trans-unit id="lists.add" resname="lists.add">
+        <source>New list</source>
+        <target>New list</target>
+        <note>key: lists.add</note>
+      </trans-unit>
+      <trans-unit id="lists.counts" resname="lists.counts">
+        <source>%confirmed% confirmed · %pending% pending</source>
+        <target>%confirmed% confirmed · %pending% pending</target>
+        <note>key: lists.counts</note>
+      </trans-unit>
+      <trans-unit id="lists.show" resname="lists.show">
+        <source>Show the subscribers of “%name%”</source>
+        <target>Show the subscribers of “%name%”</target>
+        <note>key: lists.show</note>
+      </trans-unit>
+      <trans-unit id="lists.edit" resname="lists.edit">
+        <source>Edit “%name%”</source>
+        <target>Edit “%name%”</target>
+        <note>key: lists.edit</note>
+      </trans-unit>
+      <trans-unit id="lists.delete" resname="lists.delete">
+        <source>Delete “%name%”</source>
+        <target>Delete “%name%”</target>
+        <note>key: lists.delete</note>
+      </trans-unit>
+      <trans-unit id="list.new" resname="list.new">
+        <source>New list</source>
+        <target>New list</target>
+        <note>key: list.new</note>
+      </trans-unit>
+      <trans-unit id="list.edit" resname="list.edit">
+        <source>List “%name%”</source>
+        <target>List “%name%”</target>
+        <note>key: list.edit</note>
+      </trans-unit>
+      <trans-unit id="list.name" resname="list.name">
+        <source>Name</source>
+        <target>Name</target>
+        <note>key: list.name</note>
+      </trans-unit>
+      <trans-unit id="list.identifier" resname="list.identifier">
+        <source>Identifier</source>
+        <target>Identifier</target>
+        <note>key: list.identifier</note>
+      </trans-unit>
+      <trans-unit id="list.identifier.hint" resname="list.identifier.hint">
+        <source>What the sites give as their list_id. It is chosen once and never changes.</source>
+        <target>What the sites give as their list_id. It is chosen once and never changes.</target>
+        <note>key: list.identifier.hint</note>
+      </trans-unit>
+      <trans-unit id="list.identifier.invalid" resname="list.identifier.invalid">
+        <source>Lower case letters, digits, “-” and “_” (64 at most), starting with a letter or a digit.</source>
+        <target>Lower case letters, digits, “-” and “_” (64 at most), starting with a letter or a digit.</target>
+        <note>key: list.identifier.invalid</note>
+      </trans-unit>
+      <trans-unit id="list.name.empty" resname="list.name.empty">
+        <source>Give the list a name.</source>
+        <target>Give the list a name.</target>
+        <note>key: list.name.empty</note>
+      </trans-unit>
+      <trans-unit id="list.name.long" resname="list.name.long">
+        <source>255 characters at most.</source>
+        <target>255 characters at most.</target>
+        <note>key: list.name.long</note>
+      </trans-unit>
+      <trans-unit id="list.description" resname="list.description">
+        <source>Description</source>
+        <target>Description</target>
+        <note>key: list.description</note>
+      </trans-unit>
+      <trans-unit id="list.delete.title" resname="list.delete.title">
+        <source>Delete this list?</source>
+        <target>Delete this list?</target>
+        <note>key: list.delete.title</note>
+      </trans-unit>
+      <trans-unit id="list.delete.text" resname="list.delete.text">
+        <source>The list “%name%” is deleted. This cannot be undone.</source>
+        <target>The list “%name%” is deleted. This cannot be undone.</target>
+        <note>key: list.delete.text</note>
+      </trans-unit>
+      <trans-unit id="flash.list_saved" resname="flash.list_saved">
+        <source>The list “%name%” was saved.</source>
+        <target>The list “%name%” was saved.</target>
+        <note>key: flash.list_saved</note>
+      </trans-unit>
+      <trans-unit id="flash.list_deleted" resname="flash.list_deleted">
+        <source>The list “%name%” was deleted.</source>
+        <target>The list “%name%” was deleted.</target>
+        <note>key: flash.list_deleted</note>
+      </trans-unit>
+      <trans-unit id="ids.dropdown.placeholder" resname="ids.dropdown.placeholder">
+        <source>Select an item</source>
+        <target>Select an item</target>
+        <note>key: ids.dropdown.placeholder</note>
+      </trans-unit>
+      <trans-unit id="ids.dropdown.search.placeholder" resname="ids.dropdown.search.placeholder">
+        <source>Search…</source>
+        <target>Search…</target>
+        <note>key: ids.dropdown.search.placeholder</note>
+      </trans-unit>
+      <trans-unit id="ids.clear_btn.label" resname="ids.clear_btn.label">
+        <source>Clear</source>
+        <target>Clear</target>
+        <note>key: ids.clear_btn.label</note>
+      </trans-unit>
+    </body>
+  </file>
+</xliff>

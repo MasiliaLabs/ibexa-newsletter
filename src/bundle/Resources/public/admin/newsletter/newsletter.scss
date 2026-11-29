@@ -1,0 +1,39 @@
+// The newsletter pages. The components are the kit's (@masilia-admin-kit/kit); here is the layout of the page itself.
+@use '@masilia-admin-kit/kit';
+@use '@ibexa-admin-ui/src/bundle/Resources/public/scss/custom' as ibexa;
+@use '@ibexa-admin-ui/src/bundle/Resources/public/scss/functions/calculate.rem' as *;
+
+.masilia-newsletter-react {
+    display: flex;
+    flex-direction: column;
+    gap: calculateRem(16px);
+    padding: calculateRem(8px) 0 calculateRem(32px);
+    color: ibexa.$ibexa-color-dark;
+    font-size: ibexa.$ibexa-text-font-size;
+
+    code {
+        color: inherit;
+    }
+}
+
+// A number that opens the people of a list: a link in a table cell, drawn as the admin's links.
+.masilia-newsletter-link {
+    padding: 0;
+    border: 0;
+    background: none;
+    color: ibexa.$ibexa-color-primary;
+    font-weight: 600;
+    cursor: pointer;
+
+    &:hover,
+    &:focus-visible {
+        text-decoration: underline;
+    }
+}
+
+.masilia-newsletter-invalid {
+    margin: 0 0 calculateRem(16px);
+    padding-left: calculateRem(20px);
+    max-height: calculateRem(180px);
+    overflow-y: auto;
+}

@@ -1,0 +1,62 @@
+import React, { useMemo, useState } from 'react';
+
+import { AdminProviders } from '@masilia-admin-kit/AdminProviders';
+import { Alert } from '@masilia-admin-kit/Alert';
+import { Muted } from '@masilia-admin-kit/Layout';
+import { Notice } from '@masilia-admin-kit/Notice';
+import { Spinner } from '@masilia-admin-kit/Spinner';
+import { Tabs } from '@masilia-admin-kit/Tabs';
+import { apiBase, createApi } from './api';
+import { ListsTab } from './ListsTab';
+import { t } from './messages';
+import { SubscribersTab } from './SubscribersTab';
+import type { Filters } from './types';
+import { useLists } from './useLists';
+
+interface NewsletterAppProps {
+    /** The address of the `lists` route of the API, as the page's siteaccess builds it */
+    listsUrl: string;
+}
+
+/** The newsletter page of the admin: the subscribers and the lists, in two tabs. */
+export function NewsletterApp({ listsUrl }: NewsletterAppProps): React.ReactElement {
+    const base = apiBase(listsUrl);
+    const api = useMemo(() => createApi((input, init) => window.fetch(input, init), t('ui.failed'), base), [base]);
+    const { data, loading, failed, reload } = useLists(api);
+    const [tab, setTab] = useState('subscribers');
+    const [filters, setFilters] = useState<Filters>({ query: '', list: '', status: '' });
+
+    let body: React.ReactElement;
+    if (loading) {
+        body = <p role="status"><Muted><Spinner label={t('ui.loading')} /> {t('ui.loading')}</Muted></p>;
+    } else if (failed || data === null) {
+        body = <Alert type="error" title={t('ui.load_failed')} />;
+    } else {
+        body = (
+            <Tabs
+                label={t('tabs.label')}
+                active={tab}
+                onChange={setTab}
+                tabs={[
+                    {
+                        id: 'subscribers',
+                        label: t('tab.subscribers'),
+                        content: <SubscribersTab api={api} base={base} lists={data} filters={filters} onFilters={setFilters} onChanged={() => void reload()} />,
+                    },
+                    {
+                        id: 'lists',
+                        label: t('tab.lists'),
+                        content: <ListsTab api={api} lists={data} onChanged={reload} onShow={(list) => { setFilters({ query: '', status: '', list }); setTab('subscribers'); }} />,
+                    },
+                ]}
+            />
+        );
+    }
+
+    return (
+        <AdminProviders t={t} className="masilia-newsletter-react">
+            <Notice>{t('ui.intro')}</Notice>
+            {body}
+        </AdminProviders>
+    );
+}
