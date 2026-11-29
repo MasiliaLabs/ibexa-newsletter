@@ -5,30 +5,34 @@ import { Dialog } from '@masilia-admin-kit/Dialog';
 import { TextAreaField, TextField } from '@masilia-admin-kit/Field';
 import { FormStack } from '@masilia-admin-kit/Layout';
 import { Button } from '@masilia-admin-kit/ids';
+import { MultiDropdownField } from '@masilia-admin-kit/Dropdown';
 import { messageFor } from '@masilia-admin-kit/http';
 import type { FieldProblem } from '@masilia-admin-kit/http';
 import { t } from './messages';
-import { listFormProblems, slugify } from './query';
-import type { ListDto } from './types';
+import { listFormProblems, siteOptions, slugify } from './query';
+import type { ListDto, SiteGroup } from './types';
 
 interface ListDialogProps {
     /** The list being changed; none: a new one */
     list: ListDto | null;
+    /** The sites the list can be given to */
+    sites: readonly SiteGroup[];
     saving: boolean;
     error: string | undefined;
     /** What the server found wrong in a field */
     problems: readonly FieldProblem[];
-    onSave: (fields: { identifier: string; name: string; description: string | null }) => void;
+    onSave: (fields: { identifier: string; name: string; description: string | null; siteaccesses: string[] }) => void;
     onClose: () => void;
 }
 
 /** A list's name and description; the identifier is chosen when it is made (suggested from the name) and then it never changes. */
-export function ListDialog({ list, saving, error, problems, onSave, onClose }: ListDialogProps): React.ReactElement {
+export function ListDialog({ list, sites, saving, error, problems, onSave, onClose }: ListDialogProps): React.ReactElement {
     const [name, setName] = useState(list?.name ?? '');
     const [identifier, setIdentifier] = useState(list?.identifier ?? '');
     const [identifierTouched, setIdentifierTouched] = useState(false);
     const [description, setDescription] = useState(list?.description ?? '');
     const [submitted, setSubmitted] = useState(false);
+    const [siteaccesses, setSiteaccesses] = useState<string[]>(list?.siteaccesses ?? []);
 
     const fixed = list !== null;
     const found = listFormProblems(identifier, name, fixed);
@@ -45,7 +49,7 @@ export function ListDialog({ list, saving, error, problems, onSave, onClose }: L
         if (found.identifier !== undefined || found.name !== undefined) {
             return;
         }
-        onSave({ identifier: identifier.trim(), name: name.trim(), description: description.trim() === '' ? null : description.trim() });
+        onSave({ identifier: identifier.trim(), name: name.trim(), description: description.trim() === '' ? null : description.trim(), siteaccesses });
     };
 
     const nameError = submitted && found.name !== undefined ? t(`list.name.${found.name}`) : messageFor(problems, 'name');
@@ -76,6 +80,7 @@ export function ListDialog({ list, saving, error, problems, onSave, onClose }: L
                     readOnly={fixed}
                     required
                 />
+                <MultiDropdownField label={t('list.sites')} hint={t('list.sites.hint')} values={siteaccesses} onChange={setSiteaccesses} options={siteOptions(sites)} />
                 <TextAreaField label={t('list.description')} value={description} onChange={setDescription} />
             </FormStack>
         </Dialog>

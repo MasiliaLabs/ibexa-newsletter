@@ -10,6 +10,9 @@ All notable changes to `masilia/ibexa-newsletter` are documented here. The forma
 ### Added
 - The list of a siteaccess can be linked in the database (table `masilia_newsletter_list_site`, migration `Version20261204000000`): it comes before the `list_id` setting, which stays the answer for a siteaccess that has no link. The subscribe form and the campaigns follow it.
 
+### Added
+- The sites of a list are edited in the admin: the list dialog has a "Sites" picker (each siteaccess under its site, from the registry of `masilia/ibexa-sites` when installed), `PUT /lists/{identifier}/sites`, and `GET /lists` gives the catalog of sites. A siteaccess has one list: giving it to a list takes it from the one it had. A limited role may only move the sites it covers, onto lists it covers.
+
 ### Changed
 - A campaign is a campaign of a **site**: it goes to the list of its siteaccess (the `list_id` setting of that siteaccess), the form chooses the site and shows the list, and another list is refused. The lists tab shows which sites have each list; the fallback (default) siteaccess is not offered as a site.
 - No `base_url` setting any more: the links of a campaign (the unsubscribe link, the tracking, the contents' images and fallback links) are on the site of the campaign's siteaccess, with the host and prefix that Ibexa resolves for it (the router's `siteaccess` parameter), from the admin and from a worker alike.

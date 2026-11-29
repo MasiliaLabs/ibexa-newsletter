@@ -4,24 +4,25 @@ declare(strict_types=1);
 
 namespace Masilia\IbexaNewsletter\Tests\Admin;
 
+use Ibexa\Contracts\Core\Repository\ContentService;
 use Masilia\IbexaNewsletter\Admin\AdminError;
 use Masilia\IbexaNewsletter\Admin\ListAdmin;
-use Masilia\IbexaNewsletter\Persistence\DoctrineListStore;
-use Masilia\IbexaNewsletter\Persistence\DoctrineSubscriberDirectory;
 use Masilia\IbexaNewsletter\Persistence\Entity\Subscriber;
-use Masilia\IbexaNewsletter\Tests\Support\FakeAccess;
-use Masilia\IbexaNewsletter\Tests\Support\FakeSiteLists;
-use Masilia\IbexaNewsletter\Tests\Support\TestDatabase;
+use Masilia\IbexaNewsletter\Tests\Support\CampaignWorld;
 use PHPUnit\Framework\TestCase;
 
 final class ListAdminTest extends TestCase
 {
     private ListAdmin $admin;
 
+    private CampaignWorld $world;
+
     protected function setUp(): void
     {
-        $em = TestDatabase::entityManager();
-        $this->admin = new ListAdmin(new DoctrineListStore($em), new DoctrineSubscriberDirectory($em), new FakeSiteLists(['site' => 'fr', 'site_fr' => 'fr']), new FakeAccess());
+        $this->world = new CampaignWorld($this->createStub(ContentService::class), 1000, null, ['site' => 'fr', 'site_fr' => 'fr', 'africa' => 'africa']);
+        $em = $this->world->em;
+        $em->getConnection()->executeStatement('DELETE FROM masilia_newsletter_list');
+        $this->admin = $this->world->listAdmin();
         $em->persist((new Subscriber())->setEmail('a@example.org')->setListId('fr')->setConfirmed(true));
         $em->persist((new Subscriber())->setEmail('b@example.org')->setListId('orphan'));
         $em->flush();
@@ -94,5 +95,69 @@ final class ListAdminTest extends TestCase
 
         $this->admin->delete('empty');
         self::assertSame(['fr', 'orphan'], array_column($this->admin->all(), 'identifier'));
+    }
+
+    public function testASiteaccessIsGivenToAListAndLeavesTheOneItHad(): void
+    {
+        $this->admin->create('fr', 'FR', null);
+        $this->admin->create('africa', 'Africa', null);
+
+        self::assertSame(['site', 'site_fr'], $this->admin->linkSites('fr', ['site', 'site_fr', 'site']));
+        self::assertSame(['site_fr', 'africa'], $this->admin->linkSites('africa', ['site_fr', 'africa']), 'site_fr moves to the other list');
+        self::assertSame('africa', $this->world->links->listOf('site_fr'));
+        self::assertSame('fr', $this->world->links->listOf('site'));
+        self::assertSame([], $this->admin->linkSites('fr', []), 'a list can let all its sites go');
+        self::assertNull($this->world->links->listOf('site'));
+    }
+
+    public function testASiteaccessThatIsNotASiteAndAListThatIsNotThereAreRefused(): void
+    {
+        $this->admin->create('fr', 'FR', null);
+
+        try {
+            $this->admin->linkSites('fr', ['site', 'admin']);
+            self::fail('Refused.');
+        } catch (AdminError $e) {
+            self::assertSame(422, $e->status);
+            self::assertSame(['siteaccesses'], array_column($e->problems, 'path'));
+        }
+        self::assertNull($this->world->links->listOf('site'), 'nothing was linked');
+
+        $this->expectException(AdminError::class);
+        $this->admin->linkSites('nope', ['site']);
+    }
+
+    public function testTheSitesAreOfferedWithTheirLanguagesAndADeletedListLetsItsSitesGo(): void
+    {
+        $this->admin->create('empty', 'Empty', null);
+        $this->admin->linkSites('empty', ['africa']);
+
+        self::assertSame(['africa', 'site', 'site_fr'], array_merge(...array_column($this->admin->catalog(), 'siteaccesses')));
+        $this->admin->delete('empty');
+        self::assertNull($this->world->links->listOf('africa'));
+    }
+
+    public function testARoleLimitedToASiteMayOnlyMoveItsOwnSitesOnToListsItCovers(): void
+    {
+        $w = new CampaignWorld($this->createStub(ContentService::class), 1000, null, ['site' => 'fr', 'africa' => 'africa']);
+        $w->em->getConnection()->executeStatement('DELETE FROM masilia_newsletter_list');
+        $w->lists->ensure('fr', 'FR');
+        $w->lists->ensure('africa', 'Africa');
+        $limited = $w->listAdmin(new \Masilia\IbexaNewsletter\Tests\Support\FakeAccess(['site'], $w->sites));
+
+        self::assertSame(['site'], array_merge(...array_column($limited->catalog(), 'siteaccesses')), 'only the sites it covers are offered');
+        self::assertSame(['site'], $limited->linkSites('fr', ['site']));
+        try {
+            $limited->linkSites('fr', ['site', 'africa']);
+            self::fail('A site it does not cover.');
+        } catch (AdminError $e) {
+            self::assertSame(403, $e->status);
+        }
+        try {
+            $limited->linkSites('africa', ['site']);
+            self::fail('A list it does not cover.');
+        } catch (AdminError $e) {
+            self::assertSame(403, $e->status);
+        }
     }
 }

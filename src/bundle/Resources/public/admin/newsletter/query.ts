@@ -1,4 +1,4 @@
-import type { CampaignForm, CampaignStatus, DeliveryCounts, Filters, Status } from './types';
+import type { CampaignForm, CampaignStatus, DeliveryCounts, Filters, SiteGroup, Status } from './types';
 
 /** What the server refuses above this (the same limit as the importer: it is said before the file is sent). */
 export const MAX_IMPORT_BYTES = 2_000_000;
@@ -238,3 +238,18 @@ export function statsCsvUrl(base: string, id: number): string {
 
 /** The ranges of days a list's growth can be looked at. */
 export const GROWTH_RANGES = [7, 30, 90, 365] as const;
+
+/** The choices of the sites picker: each siteaccess under its site, written "Site · siteaccess" (a site that is only its own siteaccess is written once). */
+export function siteOptions(groups: readonly SiteGroup[]): { value: string; label: string }[] {
+    return groups.flatMap((group) => group.siteaccesses.map((name) => ({ value: name, label: group.name === name ? name : `${group.name} · ${name}` })));
+}
+
+/** Whether two sets of siteaccesses are not the same (the order does not matter). */
+export function sitesChanged(before: readonly string[], after: readonly string[]): boolean {
+    return before.length !== after.length || [...before].sort().join('\n') !== [...after].sort().join('\n');
+}
+
+/** The name of the site a siteaccess is under, for a column or a filter (the siteaccess itself when no group holds it). */
+export function siteName(groups: readonly SiteGroup[], siteaccess: string): string {
+    return groups.find((group) => group.siteaccesses.includes(siteaccess))?.name ?? siteaccess;
+}

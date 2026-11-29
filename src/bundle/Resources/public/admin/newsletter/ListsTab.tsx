@@ -12,6 +12,7 @@ import type { Api } from './api';
 import { GrowthDialog } from './GrowthDialog';
 import { ListDialog } from './ListDialog';
 import { t } from './messages';
+import { sitesChanged } from './query';
 import type { ListDto, ListsData } from './types';
 
 interface ListsTabProps {
@@ -37,11 +38,25 @@ export function ListsTab({ api, lists, onShow, onChanged }: ListsTabProps): Reac
         setProblems([]);
     };
 
-    const save = async (fields: { identifier: string; name: string; description: string | null }): Promise<void> => {
+    const save = async (fields: { identifier: string; name: string; description: string | null; siteaccesses: string[] }): Promise<void> => {
         setSaving(true);
         const result = editing === 'new' || editing === null
             ? await api.createList(fields)
             : await api.updateList(editing.identifier, { name: fields.name, description: fields.description });
+        if (result.ok) {
+            const before = editing === 'new' || editing === null ? [] : editing.siteaccesses;
+            if (sitesChanged(before, fields.siteaccesses)) {
+                const linked = await api.linkSites(fields.identifier, fields.siteaccesses);
+                if (!linked.ok) {
+                    setSaving(false);
+                    setError(linked.message);
+                    setProblems(linked.problems);
+                    await onChanged();
+
+                    return;
+                }
+            }
+        }
         setSaving(false);
         if (!result.ok) {
             setError(result.message);
@@ -116,7 +131,7 @@ export function ListsTab({ api, lists, onShow, onChanged }: ListsTabProps): Reac
             <DataTable columns={columns} rows={lists.items} label={t('lists.title')} rowKey={(list) => list.identifier} empty={{ info: t('lists.empty') }} />
 
             {editing !== null ? (
-                <ListDialog list={editing === 'new' ? null : editing} saving={saving} error={error} problems={problems} onSave={(fields) => void save(fields)} onClose={close} />
+                <ListDialog list={editing === 'new' ? null : editing} sites={lists.sites} saving={saving} error={error} problems={problems} onSave={(fields) => void save(fields)} onClose={close} />
             ) : null}
             {growth !== null ? <GrowthDialog api={api} list={growth} onClose={() => setGrowth(null)} /> : null}
             {deleting !== null ? (
