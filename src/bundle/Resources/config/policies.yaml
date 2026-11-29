@@ -1,0 +1,11 @@
+# The newsletter. The subscribers are personal data (an address, a name, the proof of a consent): each function is given to a role with
+# care, and "all functions" is for administrators only.
+#   view_subscribers   see the subscribers and the lists
+#   manage_subscribers change them: rename, move, ask to confirm, delete, import, make and change lists
+#   export_subscribers take the subscribers out of the site as a file
+#   send               make the campaigns and send them
+masilia_newsletter:
+    view_subscribers: ~
+    manage_subscribers: ~
+    export_subscribers: ~
+    send: ~
