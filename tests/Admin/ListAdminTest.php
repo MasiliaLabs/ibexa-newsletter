@@ -19,7 +19,7 @@ final class ListAdminTest extends TestCase
 
     protected function setUp(): void
     {
-        $this->world = new CampaignWorld($this->createStub(ContentService::class), 1000, null, ['site' => 'fr', 'site_fr' => 'fr', 'africa' => 'africa']);
+        $this->world = new CampaignWorld($this->createStub(ContentService::class), 1000, null, ['site' => 'fr', 'site_fr' => 'fr', 'africa' => 'africa'], ['site' => 'default', 'site_fr' => 'default', 'africa' => 'default']);
         $em = $this->world->em;
         $em->getConnection()->executeStatement('DELETE FROM masilia_newsletter_list');
         $this->admin = $this->world->listAdmin();
@@ -108,6 +108,26 @@ final class ListAdminTest extends TestCase
         self::assertSame('fr', $this->world->links->listOf('site'));
         self::assertSame([], $this->admin->linkSites('fr', []), 'a list can let all its sites go');
         self::assertNull($this->world->links->listOf('site'));
+    }
+
+    public function testASiteCannotLeaveTheListItsSettingsNameBecauseItWouldComeBack(): void
+    {
+        $w = new CampaignWorld($this->createStub(ContentService::class), 1000, null, ['site' => 'fr', 'site_fr' => 'fr', 'africa' => 'africa']);
+        $w->em->getConnection()->executeStatement('DELETE FROM masilia_newsletter_list');
+        $w->lists->ensure('fr', 'FR');
+        $admin = $w->listAdmin();
+
+        try {
+            $admin->linkSites('fr', ['site']);
+            self::fail('site_fr would come back.');
+        } catch (AdminError $e) {
+            self::assertSame(422, $e->status);
+            self::assertSame(['siteaccesses'], array_column($e->problems, 'path'));
+            self::assertStringContainsString('"site_fr" cannot leave "fr"', $e->problems[0]['message']);
+            self::assertStringContainsString('Give it to another list instead', $e->problems[0]['message']);
+        }
+        self::assertNull($w->links->listOf('site_fr'), 'nothing was written');
+        self::assertSame(['site', 'site_fr'], $admin->linkSites('fr', ['site', 'site_fr']), 'keeping them is fine');
     }
 
     public function testASiteaccessThatIsNotASiteAndAListThatIsNotThereAreRefused(): void

@@ -4,6 +4,9 @@ All notable changes to `masilia/ibexa-newsletter` are documented here. The forma
 
 ## [Unreleased]
 
+### Fixed
+- Removing a site from the list its settings name (`list_id`, usually `default`) looked saved and changed nothing, because a site with no link falls back to that list. It is now refused with a message ("give it to another list instead"); moving a site is done by choosing it in the list that should have it.
+
 ### Added
 - Rights by siteaccess: every function of the module `masilia_newsletter` accepts the Ibexa limitation "SiteAccess". A limited role sees and changes the campaigns of its sites and the lists they have (subscribers, import, export, erasure, numbers, sending), refused with a 403 elsewhere, in the pages, the API and the assistant. A role with no limitation does what it did.
 
