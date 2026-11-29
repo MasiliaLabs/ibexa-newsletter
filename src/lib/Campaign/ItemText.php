@@ -26,8 +26,10 @@ final class ItemText
         if ($value instanceof DOMDocument) {
             return self::collapse($value->textContent);
         }
-        if (is_object($value) && isset($value->xml) && $value->xml instanceof DOMDocument) {
-            return self::collapse($value->xml->textContent);
+        // The value of a rich text field holds its document as `xml`.
+        $xml = is_object($value) ? (get_object_vars($value)['xml'] ?? null) : null;
+        if ($xml instanceof DOMDocument) {
+            return self::collapse($xml->textContent);
         }
         if (is_string($value) || $value instanceof Stringable) {
             // A text may carry markup (a text block, an old rich text): the tags are not words.
