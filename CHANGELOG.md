@@ -4,10 +4,15 @@ All notable changes to `masilia/ibexa-newsletter` are documented here. The forma
 
 ## [Unreleased]
 
+## [0.1.0] - 2026-11-30
+
 ### Added
-- The package: the bundle and its skeleton. Next: the admin of the subscribers, the campaigns, their sending, the statistics and the capabilities of the assistant.
+- The package, first release: the newsletter of `masilia/ibexa-blocks` as a package of its own. Next: the admin of the subscribers, the campaigns, their sending, the statistics and more capabilities of the assistant.
 - The newsletter of `masilia/ibexa-blocks`, moved here without any change of behaviour: subscribing with a confirmation by e-mail (double opt-in), the links of the mails, unsubscribing (a GET only asks; the POST of its page changes), lists by `list_id`, the rate limit of the subscription, `Contracts\IbexaNewsletter\Subscribers`.
 - Settings per site in their own namespace, `masilia_ibexa_newsletter.system.<scope>.*`. The old `masilia_ibexa_blocks.newsletter.*`, `rate_limit.subscribe` and `forms.from_address` are still read, with a deprecation notice that says where to move them.
 - Routes `masilia_ibexa_newsletter_*`; the names that they had in `masilia/ibexa-blocks` are deprecated aliases with the same URLs.
 - The capability `newsletter.subscribers.list` of the assistant (it was in `masilia/ibexa-ai-craft`): the number of subscribers and the latest, with their list. Personal data: an administrator only, risk tier "access". Loaded only when `masilia/ibexa-ai` is installed, with a skill that tells the assistant what it can do with the newsletter.
 - The migrations create `app_subscriber` only when it does not exist and make `(email, list_id)` unique: a project that has the table from `masilia/ibexa-blocks` keeps it and its rows.
+
+[Unreleased]: https://github.com/MasiliaLabs/ibexa-newsletter/compare/0.1.0...HEAD
+[0.1.0]: https://github.com/MasiliaLabs/ibexa-newsletter/releases/tag/0.1.0
