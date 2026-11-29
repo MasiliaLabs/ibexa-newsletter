@@ -31,27 +31,32 @@
         }
     ],
     "require": {
-        "php": ">=8.3",
         "doctrine/doctrine-bundle": "^2.13",
         "doctrine/doctrine-migrations-bundle": "^3.4",
         "doctrine/orm": "^2.20 || ^3.0",
         "ibexa/core": "^5.0",
+        "php": ">=8.3",
+        "psr/cache": "^3.0",
         "psr/log": "^3.0",
         "symfony/config": "^7.4",
         "symfony/dependency-injection": "^7.4",
+        "symfony/deprecation-contracts": "^3.0",
         "symfony/framework-bundle": "^7.4",
         "symfony/http-foundation": "^7.4",
         "symfony/http-kernel": "^7.4",
         "symfony/mailer": "^7.4",
         "symfony/messenger": "^7.4",
+        "symfony/mime": "^7.4",
         "symfony/routing": "^7.4",
+        "symfony/service-contracts": "^3.0",
         "symfony/yaml": "^7.4",
         "twig/twig": "^3.8"
     },
     "require-dev": {
         "masilia/ibexa-dev-tools": "^0.2",
         "phpstan/phpstan": "^2.1",
-        "phpunit/phpunit": "^11.5"
+        "phpunit/phpunit": "^11.5",
+        "symfony/rate-limiter": "^7.4"
     },
     "autoload": {
         "psr-4": {
@@ -84,6 +89,7 @@
     "suggest": {
         "masilia/ibexa-ai": "The assistant works with the lists, the subscribers and the campaigns (newsletter.* capabilities)",
         "masilia/ibexa-consent": "Tracking of opens and clicks follows the consent of the visitor",
-        "masilia/ibexa-sites": "A list can belong to a site of the registry"
+        "masilia/ibexa-sites": "A list can belong to a site of the registry",
+        "symfony/rate-limiter": "Limits how often a visitor may subscribe (masilia_ibexa_newsletter rate_limit)"
     }
 }

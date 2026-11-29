@@ -5,4 +5,8 @@ All notable changes to `masilia/ibexa-newsletter` are documented here. The forma
 ## [Unreleased]
 
 ### Added
-- The package: the bundle and its skeleton. The newsletter of `masilia/ibexa-blocks` (double opt-in subscription, lists, unsubscribe) moves here in the next changes, then the admin of the subscribers, the campaigns, their sending, the statistics and the capabilities of the assistant.
+- The package: the bundle and its skeleton. Next: the admin of the subscribers, the campaigns, their sending, the statistics and the capabilities of the assistant.
+- The newsletter of `masilia/ibexa-blocks`, moved here without any change of behaviour: subscribing with a confirmation by e-mail (double opt-in), the links of the mails, unsubscribing (a GET only asks; the POST of its page changes), lists by `list_id`, the rate limit of the subscription, `Contracts\IbexaNewsletter\Subscribers`.
+- Settings per site in their own namespace, `masilia_ibexa_newsletter.system.<scope>.*`. The old `masilia_ibexa_blocks.newsletter.*`, `rate_limit.subscribe` and `forms.from_address` are still read, with a deprecation notice that says where to move them.
+- Routes `masilia_ibexa_newsletter_*`; the names that they had in `masilia/ibexa-blocks` are deprecated aliases with the same URLs.
+- The migrations create `app_subscriber` only when it does not exist and make `(email, list_id)` unique: a project that has the table from `masilia/ibexa-blocks` keeps it and its rows.

@@ -1,0 +1,56 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Masilia\Bundle\IbexaNewsletter\DependencyInjection;
+
+use Ibexa\Bundle\Core\DependencyInjection\Configuration\SiteAccessAware;
+use Symfony\Component\Config\Definition\Builder\ArrayNodeDefinition;
+use Symfony\Component\Config\Definition\Builder\TreeBuilder;
+
+/**
+ * @internal
+ */
+final class Configuration extends SiteAccessAware\Configuration
+{
+    public function getConfigTreeBuilder(): TreeBuilder
+    {
+        $tree = new TreeBuilder('masilia_ibexa_newsletter');
+        $root = $tree->getRootNode();
+
+        // What changes from one site to the next (under `system`: a siteaccess or a siteaccess group). No default in these nodes: a
+        // scope that does not say a setting leaves it to the scope below (siteaccess, group, default).
+        $this->generateScopeBaseNode($root)
+            ->booleanNode('enabled')
+                ->info('Subscribing to the newsletter on this site (POST /api/subscribe, /subscription/confirm/{token}, /subscription/unsubscribe/{token})')
+            ->end()
+            ->scalarNode('from_address')->info('The mails are sent from it (the address of the site in the registry of the sites comes first)')->end()
+            ->scalarNode('subject')->info('The subject of the confirmation mail; {site_name} is the name of the site in the registry')->end()
+            ->scalarNode('list_name')->info('What the visitor subscribed to, in the page that confirms it')->end()
+            ->scalarNode('confirmation_template')->info('Relative to the templates of the theme: has confirmUrl and subscriber')->end()
+            ->scalarNode('list_id')->info('The list of subscribers of the site: sites that give the same one share them, the others have their own (default: "default")')->end()
+            ->scalarNode('status_template')->info('The page of the links of the mails: has status (success|info|error), title and message')->end()
+            ->append($this->rateLimit())
+        ->end();
+
+        return $tree;
+    }
+
+    private function rateLimit(): ArrayNodeDefinition
+    {
+        $node = (new TreeBuilder('rate_limit'))->getRootNode();
+        $node
+            ->info('How often a visitor may use the public endpoints of the newsletter (needs symfony/rate-limiter). Nothing is limited by default.')
+            ->children()
+                ->arrayNode('subscribe')
+                    ->info('POST /api/subscribe')
+                    ->children()
+                        ->integerNode('limit')->info('The number of requests allowed in the interval')->end()
+                        ->scalarNode('interval')->info('The interval: "1 minute", "15 minutes", "1 hour"')->end()
+                    ->end()
+                ->end()
+            ->end();
+
+        return $node;
+    }
+}

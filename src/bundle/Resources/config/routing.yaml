@@ -1,0 +1,33 @@
+# The routes of the newsletter. Import them from the routes of the application:
+#
+#     masilia_ibexa_newsletter:
+#         resource: '@MasiliaIbexaNewsletterBundle/Resources/config/routing.yaml'
+masilia_ibexa_newsletter:
+    resource: '../../Controller/SubscriptionController.php'
+    type: attribute
+
+# The names that these routes had in masilia/ibexa-blocks: the same URLs, until a project has moved to the new names.
+api_subscribe:
+    alias: masilia_ibexa_newsletter_subscribe
+    deprecated:
+        package: masilia/ibexa-newsletter
+        version: '1.0'
+        message: 'The route "%alias_id%" is deprecated, use "masilia_ibexa_newsletter_subscribe".'
+subscription_confirm:
+    alias: masilia_ibexa_newsletter_confirm
+    deprecated:
+        package: masilia/ibexa-newsletter
+        version: '1.0'
+        message: 'The route "%alias_id%" is deprecated, use "masilia_ibexa_newsletter_confirm".'
+subscription_unsubscribe:
+    alias: masilia_ibexa_newsletter_unsubscribe
+    deprecated:
+        package: masilia/ibexa-newsletter
+        version: '1.0'
+        message: 'The route "%alias_id%" is deprecated, use "masilia_ibexa_newsletter_unsubscribe".'
+subscription_unsubscribe_confirmed:
+    alias: masilia_ibexa_newsletter_unsubscribe_confirmed
+    deprecated:
+        package: masilia/ibexa-newsletter
+        version: '1.0'
+        message: 'The route "%alias_id%" is deprecated, use "masilia_ibexa_newsletter_unsubscribe_confirmed".'
