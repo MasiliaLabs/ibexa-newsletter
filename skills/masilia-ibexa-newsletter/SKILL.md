@@ -1,0 +1,38 @@
+---
+name: masilia-ibexa-newsletter
+description: Install, configure, operate and debug the newsletter of an Ibexa 5 site with masilia/ibexa-newsletter (subscribe form with double opt-in and proof of consent, subscribers and lists, CSV import/export, GDPR access/erasure/purge, campaigns made of Ibexa contents sent through Symfony Messenger, scheduling, openings/clicks tracking, bounce and complaint webhooks, Admin > Newsletter page, assistant capabilities newsletter.*). Use whenever the user talks about the newsletter, subscribers, mailing lists, a campaign or mass mailing, unsubscribe links, bounces, `masilia:newsletter:*` commands, the policy module masilia_newsletter, or masilia/ibexa-newsletter, even without the package name; also when moving the newsletter out of masilia/ibexa-blocks.
+---
+
+# masilia/ibexa-newsletter
+
+Subscribers confirm by e-mail (double opt-in), each with a proof of consent (date, anonymised IP, the text they were told, its version). A **list** is the `list_id` that sites give (sites with the same one share their subscribers). A **campaign** is a mail made of a subject, an introduction (plain text), Ibexa contents in order, a list and the siteaccess whose sender and design are used; it goes out through Symfony Messenger, never twice to one person.
+
+## Install
+`composer require masilia/ibexa-newsletter`; enable `MasiliaIbexaNewsletterBundle`; import `…/routing.yaml` (public) and `…/routing_admin.yaml` (admin page + API); `doctrine:migrations:migrate`; `cache:clear`; `bazinga:js-translation:dump public/assets --merge-domains`; `ibexa:encore:compile`; give roles the policies of the module `masilia_newsletter`: `view_subscribers`, `manage_subscribers`, `export_subscribers`, `send` (personal data and writing to people: give with care). Needs `masilia/ibexa-admin-kit` `^0.2` for the page. Inside DDEV prefix with `ddev exec`. A full `doctrine:migrations:migrate` also runs other packages' pending migrations: use `doctrine:migrations:execute --up '<class>'` to run only these.
+
+## Configure (`masilia_ibexa_newsletter`)
+- `system.<scope>`: `enabled`, `from_address` (the address of the site in the registry of `masilia/ibexa-sites` comes first), `subject`, `list_name`, `list_id`, `consent_text`, `consent_version`, `base_url` (**needed by campaigns**: a worker has no request; include the language prefix), `summary_fields`, `image_fields`, `image_variation`, `tracking` (off), `rate_limit.subscribe`, templates.
+- `sending`: `batch_size`, `messages_per_minute`, `max_attempts`, `confirm_above` (a list bigger than this needs the campaign name typed to send). `deliverability`: `webhook_secret` (empty = webhook off), `soft_bounce_limit`, `soft_bounce_days`.
+- Old `masilia_ibexa_blocks.*newsletter*` settings are still read with a deprecation notice.
+
+## Everyday work
+- Admin > **Newsletter**: tabs Subscribers (search, filter, edit, move, ask to confirm again, erase, download one person's data, CSV import with a preview and an attestation of consent, CSV export), Campaigns (needs `send`), Lists (counts, growth by day).
+- Campaigns: draft → **preview** → **test** (1 to 5 addresses) → schedule or **send** (the dialog shows the number of people; a stale number is refused). Report: sent, failed, bounced, complaints, left, and opens/clicks when measured; failed mails can be tried again. Commands: `masilia:newsletter:send <id> [--inline] [--yes]`, `…:send-due` (cron), `…:cancel <id>`.
+- Without a Messenger transport routed for `Campaign\Message\SendCampaign` and `SendBatch` the campaign is sent inside the process that starts it (the log says so); route them to a transport and run `messenger:consume`.
+- GDPR: `masilia:newsletter:export-subscriber <email>`, `…:erase-subscriber <email> [--force]`, `…:purge-pending --days=30 [--list] [--dry-run]` (cron).
+- Assistant (needs `masilia/ibexa-ai`): `newsletter.lists.list`, `.subscribers.count`, `.subscribers.list` (personal data, admins only), `.campaign.draft|preview|test_send|send|report`. `send` is the destructive tier and the card says how many people; the assistant must preview first and send only on an explicit go-ahead.
+
+## Rules
+- The template of a campaign is under `emails/…` and ends in `.html.twig`; a theme overrides `emails/newsletter/campaign.html.twig` (and `campaign.txt.twig` for the text). Contents are given ready (`items`: title, summary, image, url, content): views of the site are not rendered (a worker has no request).
+- Tracking needs both the site setting `tracking: true` (say it only if the consent text tells the people) and the campaign's box; previews and tests are never counted. The unsubscribe link is never rewritten.
+- A refused address (hard bounce, complaint, or too many soft bounces) is never written to again, in any list.
+- Code reads subscribers through `Masilia\Contracts\IbexaNewsletter\Subscribers`, never the table.
+
+## Troubleshooting
+- A campaign links to the wrong host or without `/fr`: set `base_url` for that siteaccess.
+- "has no address to write from": set `from_address` for the campaign's siteaccess.
+- The page is empty or old: rebuild (`ibexa:encore:compile`) and hard-reload the admin; the translation dump must include the domain `masilia_ibexa_newsletter`.
+- No bounces arrive: `deliverability.webhook_secret` is empty (the webhook answers 404) or the provider's address/token is wrong (401).
+- Tracking links stopped working after a deploy: `kernel.secret` changed.
+- Mails look wrong in a client: the default template is plain on purpose; override it in the theme.
+Never type the user's passwords or API keys on their behalf.
