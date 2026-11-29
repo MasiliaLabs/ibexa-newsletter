@@ -5,7 +5,10 @@ declare(strict_types=1);
 namespace Masilia\IbexaNewsletter\Settings;
 
 use Ibexa\Contracts\Core\SiteAccess\ConfigResolverInterface;
+use Ibexa\Core\MVC\Symfony\SiteAccess\SiteAccessServiceInterface;
+use Masilia\IbexaNewsletter\Persistence\ListSiteStore;
 use Symfony\Contracts\Service\ResetInterface;
+use Throwable;
 
 /**
  * The settings of the newsletter for the site being served. Each is a parameter of the namespace "masilia_ibexa_newsletter" (the
@@ -25,8 +28,11 @@ final class NewsletterSettingsProvider implements ResetInterface
     /** @var array<string, array{0: bool, 1: mixed}> What the resolver said, for the request being served (see reset()) */
     private array $found = [];
 
-    public function __construct(private readonly ConfigResolverInterface $config)
-    {
+    public function __construct(
+        private readonly ConfigResolverInterface $config,
+        private readonly ?ListSiteStore $links = null,
+        private readonly ?SiteAccessServiceInterface $siteAccesses = null,
+    ) {
     }
 
     /** Forgotten between two requests: a worker serves several sites, and the siteaccess of a request does not change. */
@@ -68,6 +74,22 @@ final class NewsletterSettingsProvider implements ResetInterface
         return $value;
     }
 
+    /**
+     * The list of the site being served: the one chosen for its siteaccess in the admin, else the `list_id` setting, else the default.
+     * A read of the links that fails (the table is not made yet, before the migration) leaves the setting to answer.
+     */
+    private function listId(string $default): string
+    {
+        $current = $this->siteAccesses?->getCurrent()?->name;
+        try {
+            $linked = $current !== null ? $this->links?->listOf($current) : null;
+        } catch (Throwable) {
+            $linked = null;
+        }
+
+        return $linked ?? (string) $this->setting('list_id', $default);
+    }
+
     /** Whether the newsletter is on for the current site. */
     public function enabled(): bool
     {
@@ -87,7 +109,7 @@ final class NewsletterSettingsProvider implements ResetInterface
             listName: self::text($name, $listName, $d->listName, 'the '.$name.' newsletter'),
             confirmationTemplate: (string) $this->setting('confirmation_template', $d->confirmationTemplate),
             statusTemplate: (string) $this->setting('status_template', $d->statusTemplate),
-            listId: (string) $this->setting('list_id', $d->listId),
+            listId: $this->listId($d->listId),
             consentText: (string) $this->setting('consent_text', $d->consentText),
             consentVersion: (string) $this->setting('consent_version', $d->consentVersion),
             summaryFields: (string) $this->setting('summary_fields', $d->summaryFields),
