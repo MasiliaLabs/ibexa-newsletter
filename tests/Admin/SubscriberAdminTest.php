@@ -7,10 +7,13 @@ namespace Masilia\IbexaNewsletter\Tests\Admin;
 use Masilia\IbexaNewsletter\Admin\AdminError;
 use Masilia\IbexaNewsletter\Admin\SubscriberAdmin;
 use Masilia\IbexaNewsletter\Persistence\DoctrineConsentStore;
+use Masilia\IbexaNewsletter\Persistence\DoctrineErasureStore;
 use Masilia\IbexaNewsletter\Persistence\DoctrineListStore;
 use Masilia\IbexaNewsletter\Persistence\DoctrineSubscriberDirectory;
 use Masilia\IbexaNewsletter\Persistence\DoctrineSubscriberStore;
 use Masilia\IbexaNewsletter\Persistence\Entity\Subscriber;
+use Masilia\IbexaNewsletter\Privacy\SubscriberDataExport;
+use Masilia\IbexaNewsletter\Privacy\SubscriberEraser;
 use Masilia\IbexaNewsletter\Subscription\SubscriberStatus;
 use Masilia\IbexaNewsletter\Subscription\SubscriptionMailer;
 use Masilia\IbexaNewsletter\Subscription\Subscriptions;
@@ -32,6 +35,8 @@ final class SubscriberAdminTest extends TestCase
 
     private DoctrineConsentStore $consents;
 
+    private DoctrineErasureStore $erasures;
+
     private CountingMailer $mailer;
 
     protected function setUp(): void
@@ -40,6 +45,8 @@ final class SubscriberAdminTest extends TestCase
         $this->store = new DoctrineSubscriberStore($em);
         $this->consents = new DoctrineConsentStore($em);
         $lists = new DoctrineListStore($em);
+        $directory = new DoctrineSubscriberDirectory($em);
+        $this->erasures = new DoctrineErasureStore($em);
         $lists->ensure('fr', 'FR');
         $lists->ensure('en', 'EN');
         $this->mailer = new CountingMailer();
@@ -62,7 +69,7 @@ final class SubscriberAdminTest extends TestCase
         $settings = TestSettings::fromParameters(['masilia_ibexa_newsletter:from_address' => 'news@example.org']);
         $twig = new Environment(new ArrayLoader(['@ibexadesign/emails/subscription_confirmation.html.twig' => '{{ confirmUrl }}']));
         $subscriptions = new Subscriptions($this->store, new SubscriptionMailer($mailer, $twig, $settings), $urls, $settings, new NullLogger(), $this->consents, $lists);
-        $this->admin = new SubscriberAdmin(new DoctrineSubscriberDirectory($em), $this->store, $lists, $this->consents, $subscriptions);
+        $this->admin = new SubscriberAdmin($directory, $this->store, $lists, $subscriptions, new SubscriberEraser($directory, $this->consents, $this->erasures), new SubscriberDataExport($this->consents));
     }
 
     private function subscriber(string $email, string $list = 'fr', bool $confirmed = false): Subscriber
@@ -126,6 +133,23 @@ final class SubscriberAdminTest extends TestCase
         self::assertSame([], $this->consents->forSubscriber($id));
         self::assertCount(1, $this->consents->forSubscriber((int) $keeper->getId()));
         self::assertSame(SubscriberStatus::Pending, $this->admin->get((int) $keeper->getId())->getStatus());
+
+        $traces = $this->erasures->latest(10);
+        self::assertCount(1, $traces);
+        self::assertSame(['fr', 'admin'], [$traces[0]->getListId(), $traces[0]->getSource()]);
+    }
+
+    public function testTheDataKeptAboutAPersonIsGivenWithoutTheSecretOfTheMails(): void
+    {
+        $subscriber = $this->subscriber('a@example.org');
+        $subscriber->generateConfirmationToken();
+        $this->consents->record($subscriber, 'I agree', '2', '203.0.113.0', 'form');
+
+        $data = $this->admin->data((int) $subscriber->getId());
+
+        self::assertSame('a@example.org', $data['subscriber']['email']);
+        self::assertSame('I agree', $data['consents'][0]['text']);
+        self::assertStringNotContainsString((string) $subscriber->getConfirmationToken(), (string) json_encode($data));
     }
 
     private function assertRefused(callable $call, int $status): void

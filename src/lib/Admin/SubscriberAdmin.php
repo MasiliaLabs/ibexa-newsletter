@@ -4,18 +4,19 @@ declare(strict_types=1);
 
 namespace Masilia\IbexaNewsletter\Admin;
 
-use Masilia\IbexaNewsletter\Persistence\ConsentStore;
 use Masilia\IbexaNewsletter\Persistence\Entity\Subscriber;
 use Masilia\IbexaNewsletter\Persistence\ListStore;
 use Masilia\IbexaNewsletter\Persistence\SubscriberDirectory;
 use Masilia\IbexaNewsletter\Persistence\SubscriberStore;
+use Masilia\IbexaNewsletter\Privacy\SubscriberDataExport;
+use Masilia\IbexaNewsletter\Privacy\SubscriberEraser;
 use Masilia\IbexaNewsletter\Subscription\SubscriberFilter;
 use Masilia\IbexaNewsletter\Subscription\SubscriberPage;
 use Masilia\IbexaNewsletter\Subscription\SubscriberStatus;
 use Masilia\IbexaNewsletter\Subscription\Subscriptions;
 
 /**
- * The subscribers, as the admin changes them: seen, renamed, moved to another list, asked to confirm again, deleted.
+ * The subscribers, as the admin changes them: seen, renamed, moved to another list, asked to confirm again, erased, and given their data.
  *
  * @internal
  */
@@ -25,8 +26,9 @@ final readonly class SubscriberAdmin
         private SubscriberDirectory $directory,
         private SubscriberStore $store,
         private ListStore $lists,
-        private ConsentStore $consents,
         private Subscriptions $subscriptions,
+        private SubscriberEraser $eraser,
+        private SubscriberDataExport $dataExport,
     ) {
     }
 
@@ -83,11 +85,19 @@ final readonly class SubscriberAdmin
         return $subscriber;
     }
 
-    /** The subscriber and the proofs of their consent go: this is the deletion, the erasure that keeps a trace is made apart (GDPR). */
+    /** The subscriber and the proofs of their consent go, and a trace that holds nothing about them says that it was done (GDPR). */
     public function delete(int $id): void
     {
-        $subscriber = $this->get($id);
-        $this->consents->eraseFor($id);
-        $this->directory->remove($subscriber);
+        $this->eraser->erase($this->get($id), SubscriberEraser::SOURCE_ADMIN);
+    }
+
+    /**
+     * Everything that is kept about the subscriber, to give to them (GDPR, right of access).
+     *
+     * @return array{generated_at: string, subscriber: array<string, mixed>, consents: list<array<string, mixed>>}
+     */
+    public function data(int $id): array
+    {
+        return $this->dataExport->for($this->get($id));
     }
 }

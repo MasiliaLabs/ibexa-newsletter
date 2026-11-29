@@ -145,6 +145,21 @@ final class AdminApiController extends Controller
         });
     }
 
+    /** The right of access: everything that is kept about a person, as a file to give to them. */
+    #[Route('/subscribers/{id}/data', name: self::ROUTE_PREFIX.'data', requirements: ['id' => '\d+'], methods: ['GET'])]
+    public function data(int $id): Response
+    {
+        return $this->guarded(function () use ($id): Response {
+            $this->denyAccessUnlessGranted(new Attribute('masilia_newsletter', 'export_subscribers'));
+            $response = new JsonResponse($this->subscribers->data($id), Response::HTTP_OK, [], false);
+            $response->setEncodingOptions(JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
+            $response->headers->set('Content-Disposition', 'attachment; filename="subscriber-'.$id.'.json"');
+            $response->headers->set('Cache-Control', 'no-store');
+
+            return $response;
+        });
+    }
+
     #[Route('/subscribers/{id}', name: self::ROUTE_PREFIX.'update', requirements: ['id' => '\d+'], methods: ['PATCH'])]
     public function update(Request $request, int $id): JsonResponse
     {

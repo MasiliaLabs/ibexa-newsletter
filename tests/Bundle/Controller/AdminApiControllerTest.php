@@ -11,10 +11,13 @@ use Masilia\IbexaNewsletter\Admin\CsvImporter;
 use Masilia\IbexaNewsletter\Admin\ListAdmin;
 use Masilia\IbexaNewsletter\Admin\SubscriberAdmin;
 use Masilia\IbexaNewsletter\Persistence\DoctrineConsentStore;
+use Masilia\IbexaNewsletter\Persistence\DoctrineErasureStore;
 use Masilia\IbexaNewsletter\Persistence\DoctrineListStore;
 use Masilia\IbexaNewsletter\Persistence\DoctrineSubscriberDirectory;
 use Masilia\IbexaNewsletter\Persistence\DoctrineSubscriberStore;
 use Masilia\IbexaNewsletter\Persistence\Entity\Subscriber;
+use Masilia\IbexaNewsletter\Privacy\SubscriberDataExport;
+use Masilia\IbexaNewsletter\Privacy\SubscriberEraser;
 use Masilia\IbexaNewsletter\Subscription\SubscriptionMailer;
 use Masilia\IbexaNewsletter\Subscription\Subscriptions;
 use Masilia\IbexaNewsletter\Tests\Support\CountingMailer;
@@ -71,7 +74,7 @@ final class AdminApiControllerTest extends TestCase
         $subscriptions = new Subscriptions($this->store, new SubscriptionMailer($this->mailer, $twig, $settings), $urls, $settings, new NullLogger(), $consents, $this->lists);
 
         $controller = new AdminApiController(
-            new SubscriberAdmin($directory, $this->store, $this->lists, $consents, $subscriptions),
+            new SubscriberAdmin($directory, $this->store, $this->lists, $subscriptions, new SubscriberEraser($directory, $consents, new DoctrineErasureStore($em)), new SubscriberDataExport($consents)),
             new ListAdmin($this->lists, $directory),
             $directory,
             new CsvImporter($this->store, $consents, $this->lists),
@@ -238,5 +241,28 @@ final class AdminApiControllerTest extends TestCase
         $controller = $this->controller(['manage_subscribers']);
 
         self::assertSame(422, $controller->createList(new Request([], [], [], [], [], [], 'not json'))->getStatusCode());
+    }
+
+    public function testTheDataOfAPersonIsAFileThatNeedsTheExportPolicy(): void
+    {
+        $denied = $this->controller(['view_subscribers', 'manage_subscribers']);
+        $subscriber = (new Subscriber())->setEmail('ada@example.org');
+        $this->store->add($subscriber);
+        $id = (int) $subscriber->getId();
+
+        try {
+            $denied->data($id);
+            self::fail('Refused.');
+        } catch (\Symfony\Component\Security\Core\Exception\AccessDeniedException) {
+        }
+
+        $controller = $this->controller(['view_subscribers', 'export_subscribers']);
+        $subscriber = (new Subscriber())->setEmail('ada@example.org');
+        $this->store->add($subscriber);
+        $response = $controller->data((int) $subscriber->getId());
+
+        self::assertStringContainsString('attachment; filename="subscriber-', (string) $response->headers->get('Content-Disposition'));
+        self::assertSame('ada@example.org', self::data($response)['subscriber']['email']);
+        self::assertSame(404, $controller->data(9999)->getStatusCode());
     }
 }

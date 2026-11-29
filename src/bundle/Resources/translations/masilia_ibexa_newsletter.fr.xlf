@@ -182,14 +182,19 @@
         <target>Modifier « %email% »</target>
         <note>key: action.edit</note>
       </trans-unit>
+      <trans-unit id="action.access" resname="action.access">
+        <source>Download the data kept about “%email%”</source>
+        <target>Télécharger les données conservées sur « %email% »</target>
+        <note>key: action.access</note>
+      </trans-unit>
       <trans-unit id="action.resend" resname="action.resend">
         <source>Ask “%email%” to confirm again</source>
         <target>Redemander sa confirmation à « %email% »</target>
         <note>key: action.resend</note>
       </trans-unit>
       <trans-unit id="action.delete" resname="action.delete">
-        <source>Delete “%email%”</source>
-        <target>Supprimer « %email% »</target>
+        <source>Erase “%email%”</source>
+        <target>Effacer « %email% »</target>
         <note>key: action.delete</note>
       </trans-unit>
       <trans-unit id="action.import" resname="action.import">
@@ -253,18 +258,18 @@
         <note>key: edit.list.hint</note>
       </trans-unit>
       <trans-unit id="delete.title" resname="delete.title">
-        <source>Delete this subscriber?</source>
-        <target>Supprimer cet abonné ?</target>
+        <source>Erase this subscriber?</source>
+        <target>Effacer cet abonné ?</target>
         <note>key: delete.title</note>
       </trans-unit>
       <trans-unit id="delete.text" resname="delete.text">
-        <source>“%email%” and the proof of their consent are deleted. This cannot be undone.</source>
-        <target>« %email% » et la preuve de son consentement sont supprimés. Cette action est définitive.</target>
+        <source>“%email%” and the proof of their consent are erased. Only a trace that holds nothing about the person is kept (the list, the date). This cannot be undone.</source>
+        <target>« %email% » et la preuve de son consentement sont effacés. Seule reste une trace qui ne contient rien sur la personne (la liste, la date). Cette action est définitive.</target>
         <note>key: delete.text</note>
       </trans-unit>
       <trans-unit id="delete.confirm" resname="delete.confirm">
-        <source>Delete</source>
-        <target>Supprimer</target>
+        <source>Erase</source>
+        <target>Effacer</target>
         <note>key: delete.confirm</note>
       </trans-unit>
       <trans-unit id="flash.saved" resname="flash.saved">
@@ -273,8 +278,8 @@
         <note>key: flash.saved</note>
       </trans-unit>
       <trans-unit id="flash.deleted" resname="flash.deleted">
-        <source>“%email%” was deleted.</source>
-        <target>« %email% » a été supprimé.</target>
+        <source>“%email%” was erased.</source>
+        <target>« %email% » a été effacé.</target>
         <note>key: flash.deleted</note>
       </trans-unit>
       <trans-unit id="flash.resent" resname="flash.resent">

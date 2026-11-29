@@ -21,6 +21,9 @@ interface SubscriberDirectory
 
     public function find(int $id): ?Subscriber;
 
+    /** @return list<Subscriber> The person with this address, in every list that has them */
+    public function byEmail(string $email): array;
+
     /**
      * @return array<string, array{total: int, pending: int, confirmed: int, unsubscribed: int, rejected: int}> By list
      */
