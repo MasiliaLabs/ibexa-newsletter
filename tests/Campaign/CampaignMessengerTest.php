@@ -94,7 +94,7 @@ final class CampaignMessengerTest extends TestCase
             {
                 return [];
             }
-        }, $provider, $subscriptions, $urls);
+        }, $provider, $subscriptions, $urls, new \Masilia\IbexaNewsletter\Campaign\RouterSiteBase($urls));
         $logger = new class($this->warnings) extends AbstractLogger {
             /** @param list<string> $warnings */
             public function __construct(private array &$warnings)

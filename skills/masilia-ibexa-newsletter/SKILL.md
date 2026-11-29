@@ -11,7 +11,7 @@ Subscribers confirm by e-mail (double opt-in), each with a proof of consent (dat
 `composer require masilia/ibexa-newsletter`; enable `MasiliaIbexaNewsletterBundle`; import `…/routing.yaml` (public) and `…/routing_admin.yaml` (admin page + API); `doctrine:migrations:migrate`; `cache:clear`; `bazinga:js-translation:dump public/assets --merge-domains`; `ibexa:encore:compile`; give roles the policies of the module `masilia_newsletter`: `view_subscribers`, `manage_subscribers`, `export_subscribers`, `send` (personal data and writing to people: give with care). Needs `masilia/ibexa-admin-kit` `^0.2` for the page. Inside DDEV prefix with `ddev exec`. A full `doctrine:migrations:migrate` also runs other packages' pending migrations: use `doctrine:migrations:execute --up '<class>'` to run only these.
 
 ## Configure (`masilia_ibexa_newsletter`)
-- `system.<scope>`: `enabled`, `from_address` (the address of the site in the registry of `masilia/ibexa-sites` comes first), `subject`, `list_name`, `list_id`, `consent_text`, `consent_version`, `base_url` (**needed by campaigns**: a worker has no request; include the language prefix), `summary_fields`, `image_fields`, `image_variation`, `tracking` (off), `rate_limit.subscribe`, templates.
+- `system.<scope>`: `enabled`, `from_address` (the address of the site in the registry of `masilia/ibexa-sites` comes first), `subject`, `list_name`, `list_id`, `consent_text`, `consent_version`, `summary_fields`, `image_fields`, `image_variation`, `tracking` (off), `rate_limit.subscribe`, templates.
 - `sending`: `batch_size`, `messages_per_minute`, `max_attempts`, `confirm_above` (a list bigger than this needs the campaign name typed to send). `deliverability`: `webhook_secret` (empty = webhook off), `soft_bounce_limit`, `soft_bounce_days`.
 - Old `masilia_ibexa_blocks.*newsletter*` settings are still read with a deprecation notice.
 
@@ -29,7 +29,7 @@ Subscribers confirm by e-mail (double opt-in), each with a proof of consent (dat
 - Code reads subscribers through `Masilia\Contracts\IbexaNewsletter\Subscribers`, never the table.
 
 ## Troubleshooting
-- A campaign links to the wrong host or without `/fr`: set `base_url` for that siteaccess.
+- A campaign links to the wrong host or without `/fr`: the links come from the siteaccess of the campaign (Ibexa resolves its host and prefix); check that siteaccess is the right one and that it is matched by a host (Map\Host or the registry of sites).
 - "has no address to write from": set `from_address` for the campaign's siteaccess.
 - The page is empty or old: rebuild (`ibexa:encore:compile`) and hard-reload the admin; the translation dump must include the domain `masilia_ibexa_newsletter`.
 - No bounces arrive: `deliverability.webhook_secret` is empty (the webhook answers 404) or the provider's address/token is wrong (401).

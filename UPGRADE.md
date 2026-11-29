@@ -28,6 +28,8 @@ composer require masilia/ibexa-newsletter masilia/ibexa-blocks:^0.10 masilia/ibe
 
 ## Things to know
 
+- There is no `base_url` setting: the links of a campaign mail are on the site of the campaign, resolved from its siteaccess.
+
 - A subscriber who is **refused** (an address that bounced for good or complained) is never written to again, and a visitor who tries it is not told. Nothing is lost by this; the status is read, not stored.
 - Erasing a person (the delete button, `masilia:newsletter:erase-subscriber`) removes them, their proofs of consent, their lines in the campaigns and their events, and leaves one trace with no personal data (the list, the date, the way). It cannot be undone.
 - Changing `kernel.secret` stops the tracking links of mails already sent.

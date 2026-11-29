@@ -4,6 +4,9 @@ All notable changes to `masilia/ibexa-newsletter` are documented here. The forma
 
 ## [Unreleased]
 
+### Changed
+- No `base_url` setting any more: the links of a campaign (the unsubscribe link, the tracking, the contents' images and fallback links) are on the site of the campaign's siteaccess, with the host and prefix that Ibexa resolves for it (the router's `siteaccess` parameter), from the admin and from a worker alike.
+
 ### Fixed
 - The link of a content in a campaign is now on the site that shows it (its host and prefix, resolved by Ibexa's own siteaccess resolver for the location), the campaign's own site when that one shows it. It was built on the campaign's site, which 404s for a content of another site.
 

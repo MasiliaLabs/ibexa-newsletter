@@ -8,6 +8,7 @@ use LogicException;
 use Masilia\IbexaNewsletter\Campaign\CampaignRenderer;
 use Masilia\IbexaNewsletter\Campaign\ContentItem;
 use Masilia\IbexaNewsletter\Campaign\ContentItems;
+use Masilia\IbexaNewsletter\Campaign\RouterSiteBase;
 use Masilia\IbexaNewsletter\Campaign\ScopeRunner;
 use Masilia\IbexaNewsletter\Persistence\Entity\Campaign;
 use Masilia\IbexaNewsletter\Persistence\Entity\Subscriber;
@@ -15,6 +16,7 @@ use Masilia\IbexaNewsletter\Subscription\SubscriptionMailer;
 use Masilia\IbexaNewsletter\Subscription\Subscriptions;
 use Masilia\IbexaNewsletter\Tests\Support\CountingMailer;
 use Masilia\IbexaNewsletter\Tests\Support\InMemoryStores;
+use Masilia\IbexaNewsletter\Tests\Support\SiteAwareUrls;
 use Masilia\IbexaNewsletter\Tests\Support\TestSettings;
 use Masilia\IbexaNewsletter\Tracking\TrackingLinks;
 use Masilia\IbexaNewsletter\Tracking\TrackingSigner;
@@ -22,8 +24,6 @@ use PHPUnit\Framework\TestCase;
 use Psr\Log\NullLogger;
 use ReflectionProperty;
 use stdClass;
-use Symfony\Component\Routing\Generator\UrlGeneratorInterface;
-use Symfony\Component\Routing\RequestContext;
 use Twig\Environment;
 use Twig\Loader\ArrayLoader;
 
@@ -41,23 +41,7 @@ final class CampaignRendererTest extends TestCase
         $stores ??= new InMemoryStores();
         $settings += ['masilia_ibexa_newsletter:from_address' => 'news@example.org', 'masilia_ibexa_newsletter:list_name' => 'the Acme newsletter'];
         $provider = TestSettings::fromParameters($settings);
-        $urls = new class implements UrlGeneratorInterface {
-            public function generate(string $name, array $parameters = [], int $referenceType = self::ABSOLUTE_PATH): string
-            {
-                $path = '/subscription/unsubscribe/'.$parameters['token'].(isset($parameters['c']) ? '?c='.$parameters['c'] : '');
-
-                return $referenceType === self::ABSOLUTE_URL ? 'https://request.test'.$path : $path;
-            }
-
-            public function setContext(RequestContext $context): void
-            {
-            }
-
-            public function getContext(): RequestContext
-            {
-                return new RequestContext();
-            }
-        };
+        $urls = new SiteAwareUrls();
         $scope = new class($this->scopes) implements ScopeRunner {
             /** @param list<string> $entered */
             public function __construct(private array &$entered)
@@ -80,7 +64,7 @@ final class CampaignRendererTest extends TestCase
         $twig = new Environment(new ArrayLoader($templates));
         $subscriptions = new Subscriptions($stores, new SubscriptionMailer(new CountingMailer(), $twig, $provider), $urls, $provider, new NullLogger());
 
-        return new CampaignRenderer($scope, $twig, $items, $provider, $subscriptions, $urls, new TrackingLinks(new TrackingSigner('k')));
+        return new CampaignRenderer($scope, $twig, $items, $provider, $subscriptions, $urls, new RouterSiteBase($urls), new TrackingLinks(new TrackingSigner('k')));
     }
 
     private function campaign(): Campaign
@@ -106,27 +90,28 @@ final class CampaignRendererTest extends TestCase
         $stores = new InMemoryStores();
         $ada = (new Subscriber())->setEmail('ada@example.org')->setListId('fr')->setConfirmed(true);
         $stores->add($ada);
-        $renderer = $this->renderer(self::PACKAGE, ['masilia_ibexa_newsletter:base_url' => 'https://acme.test/fr/'], $stores);
+        $renderer = $this->renderer(self::PACKAGE, [], $stores);
 
         $preview = $renderer->render($this->campaign());
         $mine = $renderer->render($this->campaign(), $ada);
 
         self::assertSame(CampaignRenderer::PREVIEW_UNSUBSCRIBE, $preview->unsubscribeUrl);
         self::assertNotNull($ada->getConfirmationToken(), 'the person has a token now');
-        self::assertSame('https://acme.test/fr/subscription/unsubscribe/'.$ada->getConfirmationToken().'?c=0', $mine->unsubscribeUrl);
+        self::assertSame('https://acme.test/fr/subscription/unsubscribe/'.$ada->getConfirmationToken().'?c=0', $mine->unsubscribeUrl, 'on the site of the campaign, with its language prefix');
         self::assertStringContainsString($mine->unsubscribeUrl, $mine->html);
         self::assertStringContainsString('Leave the Acme newsletter', $mine->html);
     }
 
-    public function testWithoutABaseAddressTheRouterContextGivesTheAbsoluteAddress(): void
+    public function testTheLinkIsOnTheSiteOfTheCampaignWhateverTheSiteTheAdminIsOn(): void
     {
         $stores = new InMemoryStores();
         $ada = (new Subscriber())->setEmail('ada@example.org')->setListId('fr')->setConfirmed(true);
         $stores->add($ada);
+        $africa = $this->campaign()->edit('May', 'News', null, 'fr', 'africa', Campaign::DEFAULT_TEMPLATE, null, []);
 
-        $mine = $this->renderer(self::PACKAGE, [], $stores)->render($this->campaign(), $ada);
+        $mine = $this->renderer(self::PACKAGE, [], $stores)->render($africa, $ada);
 
-        self::assertStringStartsWith('https://request.test/subscription/unsubscribe/', $mine->unsubscribeUrl);
+        self::assertStringStartsWith('https://africa.test/subscription/unsubscribe/', $mine->unsubscribeUrl);
     }
 
     public function testTheTextVersionIsMadeOfTheHtmlUnlessThemeBringsItsOwn(): void
@@ -170,17 +155,17 @@ final class CampaignRendererTest extends TestCase
         $stores->add($ada);
         $tracked = $this->campaign()->edit('May', 'News', null, 'fr', 'site_fr', Campaign::DEFAULT_TEMPLATE, null, [7], true);
         $untracked = $this->campaign();
-        $on = ['masilia_ibexa_newsletter:tracking' => true, 'masilia_ibexa_newsletter:base_url' => 'https://acme.test'];
+        $on = ['masilia_ibexa_newsletter:tracking' => true];
 
         $measured = $this->renderer(self::PACKAGE, $on, $stores)->render($tracked, $ada);
-        self::assertStringContainsString('https://acme.test/newsletter/click/', $measured->html);
-        self::assertStringContainsString('https://acme.test/newsletter/open/', $measured->html);
+        self::assertStringContainsString('https://acme.test/fr/newsletter/click/', $measured->html);
+        self::assertStringContainsString('https://acme.test/fr/newsletter/open/', $measured->html);
         self::assertStringNotContainsString('/newsletter/click/', $measured->text, 'the text version keeps the real addresses');
-        self::assertStringContainsString('https://acme.test/subscription/unsubscribe/', $measured->html, 'the link that leaves is not rewritten');
+        self::assertStringContainsString('https://acme.test/fr/subscription/unsubscribe/', $measured->html, 'the link that leaves is not rewritten');
         self::assertStringNotContainsString('/newsletter/click/'.explode('/subscription/unsubscribe/', $measured->unsubscribeUrl)[1], $measured->html);
 
         self::assertStringNotContainsString('/newsletter/', $this->renderer(self::PACKAGE, $on, $stores)->render($untracked, $ada)->html, 'the campaign did not ask');
-        self::assertStringNotContainsString('/newsletter/click/', $this->renderer(self::PACKAGE, ['masilia_ibexa_newsletter:base_url' => 'https://acme.test'], $stores)->render($tracked, $ada)->html, 'the site did not allow it');
+        self::assertStringNotContainsString('/newsletter/click/', $this->renderer(self::PACKAGE, [], $stores)->render($tracked, $ada)->html, 'the site did not allow it');
         self::assertStringNotContainsString('/newsletter/click/', $this->renderer(self::PACKAGE, $on, $stores)->render($tracked)->html, 'a preview is not counted');
     }
 
@@ -192,7 +177,7 @@ final class CampaignRendererTest extends TestCase
         $campaign = $this->campaign();
         (new ReflectionProperty(Campaign::class, 'id'))->setValue($campaign, 42);
 
-        $mail = $this->renderer(self::PACKAGE, ['masilia_ibexa_newsletter:base_url' => 'https://acme.test'], $stores)->render($campaign, $ada);
+        $mail = $this->renderer(self::PACKAGE, [], $stores)->render($campaign, $ada);
 
         self::assertStringEndsWith('?c=42', $mail->unsubscribeUrl);
     }
