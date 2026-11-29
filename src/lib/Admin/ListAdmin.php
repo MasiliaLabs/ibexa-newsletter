@@ -1,0 +1,117 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Masilia\IbexaNewsletter\Admin;
+
+use Masilia\IbexaNewsletter\Persistence\Entity\NewsletterList;
+use Masilia\IbexaNewsletter\Persistence\ListStore;
+use Masilia\IbexaNewsletter\Persistence\SubscriberDirectory;
+
+/**
+ * The lists, as the admin changes them. The identifier of a list is the `list_id` that the sites give: it is made once, and never
+ * changed (the subscribers and the proofs name it); a list that has subscribers is not deleted.
+ *
+ * @internal
+ */
+final readonly class ListAdmin
+{
+    private const string IDENTIFIER = '/^[a-z0-9][a-z0-9_-]{0,63}$/';
+
+    public function __construct(
+        private ListStore $lists,
+        private SubscriberDirectory $directory,
+    ) {
+    }
+
+    /**
+     * @return list<array{identifier: string, name: string, description: ?string, counts: array{total: int, pending: int, confirmed: int, unsubscribed: int, rejected: int}}>
+     */
+    public function all(): array
+    {
+        $counts = $this->directory->counts();
+        $rows = [];
+        $seen = [];
+        foreach ($this->lists->all() as $list) {
+            $seen[$list->getIdentifier()] = true;
+            $rows[] = self::row($list->getIdentifier(), $list->getName(), $list->getDescription(), $counts[$list->getIdentifier()] ?? null);
+        }
+        // A list that subscribers name and that has no row (made by something else than the form): shown, so that nobody is hidden.
+        foreach ($counts as $identifier => $count) {
+            if (!isset($seen[$identifier])) {
+                $rows[] = self::row($identifier, $identifier, null, $count);
+            }
+        }
+
+        return $rows;
+    }
+
+    public function create(string $identifier, string $name, ?string $description): NewsletterList
+    {
+        $identifier = trim($identifier);
+        $name = trim($name);
+        $problems = [];
+        if (preg_match(self::IDENTIFIER, $identifier) !== 1) {
+            $problems[] = ['path' => 'identifier', 'message' => 'Letters in lower case, digits, "-" and "_" (64 at most), starting with a letter or a digit.'];
+        }
+        if ($name === '' || mb_strlen($name) > 255) {
+            $problems[] = ['path' => 'name', 'message' => 'A name of 1 to 255 characters.'];
+        }
+        if ($problems !== []) {
+            throw AdminError::invalid('The list is not valid.', $problems);
+        }
+        if ($this->lists->byIdentifier($identifier) !== null) {
+            throw AdminError::conflict(sprintf('There is a list "%s" already.', $identifier));
+        }
+
+        $list = new NewsletterList($identifier, $name, $this->description($description));
+        $this->lists->add($list);
+
+        return $list;
+    }
+
+    public function update(string $identifier, string $name, ?string $description): NewsletterList
+    {
+        $list = $this->lists->byIdentifier($identifier) ?? throw AdminError::notFound(sprintf('There is no list "%s".', $identifier));
+        $name = trim($name);
+        if ($name === '' || mb_strlen($name) > 255) {
+            throw AdminError::invalid('The list is not valid.', [['path' => 'name', 'message' => 'A name of 1 to 255 characters.']]);
+        }
+        $list->setName($name)->setDescription($this->description($description));
+        $this->lists->save();
+
+        return $list;
+    }
+
+    public function delete(string $identifier): void
+    {
+        $list = $this->lists->byIdentifier($identifier) ?? throw AdminError::notFound(sprintf('There is no list "%s".', $identifier));
+        $total = $this->directory->counts()[$identifier]['total'] ?? 0;
+        if ($total > 0) {
+            throw AdminError::conflict(sprintf('The list "%s" has %d subscriber(s): move or erase them first.', $identifier, $total));
+        }
+        $this->lists->remove($list);
+    }
+
+    private function description(?string $description): ?string
+    {
+        $description = $description === null ? null : trim($description);
+
+        return $description === '' ? null : $description;
+    }
+
+    /**
+     * @param array{total: int, pending: int, confirmed: int, unsubscribed: int, rejected: int}|null $counts
+     *
+     * @return array{identifier: string, name: string, description: ?string, counts: array{total: int, pending: int, confirmed: int, unsubscribed: int, rejected: int}}
+     */
+    private static function row(string $identifier, string $name, ?string $description, ?array $counts): array
+    {
+        return [
+            'identifier' => $identifier,
+            'name' => $name,
+            'description' => $description,
+            'counts' => $counts ?? ['total' => 0, 'pending' => 0, 'confirmed' => 0, 'unsubscribed' => 0, 'rejected' => 0],
+        ];
+    }
+}

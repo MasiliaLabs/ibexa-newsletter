@@ -11,13 +11,22 @@ services:
         exclude: '../../../lib/Subscription/SubscriptionResult.php'
     Masilia\IbexaNewsletter\Persistence\DoctrineSubscriberStore: ~
     Masilia\IbexaNewsletter\Persistence\SubscriberStore: '@Masilia\IbexaNewsletter\Persistence\DoctrineSubscriberStore'
+    Masilia\IbexaNewsletter\Persistence\DoctrineSubscriberDirectory: ~
+    Masilia\IbexaNewsletter\Persistence\SubscriberDirectory: '@Masilia\IbexaNewsletter\Persistence\DoctrineSubscriberDirectory'
     Masilia\IbexaNewsletter\Persistence\DoctrineListStore: ~
     Masilia\IbexaNewsletter\Persistence\ListStore: '@Masilia\IbexaNewsletter\Persistence\DoctrineListStore'
     Masilia\IbexaNewsletter\Persistence\DoctrineConsentStore: ~
     Masilia\IbexaNewsletter\Persistence\ConsentStore: '@Masilia\IbexaNewsletter\Persistence\DoctrineConsentStore'
+
+    Masilia\IbexaNewsletter\Admin\:
+        resource: '../../../lib/Admin/'
+        exclude: ['../../../lib/Admin/AdminError.php', '../../../lib/Admin/ImportReport.php']
 
     # For the assistant (masilia/ibexa-ai-craft) and any package that reads the subscribers.
     Masilia\Contracts\IbexaNewsletter\Subscribers: '@Masilia\IbexaNewsletter\Subscription\StoredSubscribers'
 
     Masilia\Bundle\IbexaNewsletter\Controller\SubscriptionController:
         tags: ['controller.service_arguments']
+    Masilia\Bundle\IbexaNewsletter\Controller\AdminApiController:
+        tags: ['controller.service_arguments']
+    Masilia\Bundle\IbexaNewsletter\EventListener\CsrfTokenSubscriber: ~

@@ -140,6 +140,14 @@ final readonly class Subscriptions
         return $this->urls->generate('masilia_ibexa_newsletter_unsubscribe', ['token' => $subscriber->getConfirmationToken()], UrlGeneratorInterface::ABSOLUTE_URL);
     }
 
+    /** The confirmation mail, again, to a subscriber that has not confirmed: a new link (the old one stops working). */
+    public function resendConfirmation(Subscriber $subscriber): void
+    {
+        $subscriber->generateConfirmationToken();
+        $this->store->save();
+        $this->sendConfirmation($subscriber);
+    }
+
     /** The person agreed, now: what they were told and from where is kept, as the proof. */
     private function recordConsent(Subscriber $subscriber, ?SubscriptionContext $context): void
     {

@@ -35,4 +35,12 @@ final class RoutingTest extends TestCase
             self::assertStringContainsString("name: '".$new."'", $source);
         }
     }
+
+    public function testTheRoutesOfTheAdminAreForTheSiteaccessesOfTheAdminOnly(): void
+    {
+        $routes = Yaml::parseFile(__DIR__.'/../../src/bundle/Resources/config/routing_admin.yaml');
+
+        self::assertSame('../../Controller/AdminApiController.php', $routes['masilia_ibexa_newsletter_admin']['resource']);
+        self::assertSame('%admin_group_name%', $routes['masilia_ibexa_newsletter_admin']['defaults']['siteaccess_group_whitelist']);
+    }
 }

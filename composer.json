@@ -34,6 +34,7 @@
         "doctrine/doctrine-bundle": "^2.13",
         "doctrine/doctrine-migrations-bundle": "^3.4",
         "doctrine/orm": "^2.20 || ^3.0",
+        "ibexa/admin-ui": "^5.0",
         "ibexa/core": "^5.0",
         "php": ">=8.3",
         "psr/cache": "^3.0",
@@ -48,6 +49,7 @@
         "symfony/messenger": "^7.4",
         "symfony/mime": "^7.4",
         "symfony/routing": "^7.4",
+        "symfony/security-csrf": "^7.4",
         "symfony/service-contracts": "^3.0",
         "symfony/yaml": "^7.4",
         "twig/twig": "^3.8"

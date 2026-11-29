@@ -55,6 +55,28 @@ masilia_ibexa_newsletter:
 - A **list** is what people subscribe to (`masilia_newsletter_list`): its identifier is the `list_id` of the sites, so the sites that give the same one share it. A list is made the first time somebody subscribes to it.
 - Each subscription keeps a **proof of consent** (`masilia_newsletter_consent`): the date, the address of the visitor made too coarse to point at a person (the last byte of an IPv4 address, everything after the first 48 bits of an IPv6 one), the text they were told and its version, and the way they came (`form`, `import`, `admin`). Erasing a subscriber erases their proofs.
 
+## The admin API and the policies
+
+The pages of the admin (the next step) talk to a JSON API under `/api/masilia/newsletter` of the admin siteaccesses. Import its routes from the application:
+
+```yaml
+# config/routes/masilia_ibexa_newsletter_admin.yaml
+masilia_ibexa_newsletter_admin:
+    resource: '@MasiliaIbexaNewsletterBundle/Resources/config/routing_admin.yaml'
+```
+
+| Route | Does | Policy |
+|---|---|---|
+| `GET /lists`, `GET /subscribers?list=&status=&q=&page=&limit=` | the lists with their counts; a page of subscribers | `view_subscribers` |
+| `POST /lists`, `PATCH`/`DELETE /lists/{identifier}` | make, rename, delete (not while it has subscribers) | `manage_subscribers` |
+| `PATCH /subscribers/{id}`, `POST /subscribers/{id}/confirmation`, `DELETE /subscribers/{id}` | rename or move to a list; ask a pending subscriber to confirm again; delete with the proofs of consent | `manage_subscribers` |
+| `POST /subscribers/import` | a CSV (`email`, `name`): a **preview** by default (what is new, existing, duplicated, invalid, with line numbers), written with `"preview": false` | `manage_subscribers` |
+| `GET /subscribers/export` | the subscribers (under the same filters) as a CSV, streamed; cells that a spreadsheet would run as a formula are written as text | `export_subscribers` |
+
+A write carries the CSRF token of the admin in the `X-CSRF-Token` header. The module `masilia_newsletter` has four functions: `view_subscribers`, `manage_subscribers`, `export_subscribers` and `send` (for the campaigns). They are personal data: give them with care, and "all functions" to administrators only.
+
+An imported person is `pending` (no mail is sent; a confirmation is asked from the admin) unless the administrator attests that every person of the file consented (`"attested": true`): they are then `confirmed`, and the proof of consent says so.
+
 ## Coming from `masilia/ibexa-blocks`
 
 The newsletter of `masilia/ibexa-blocks` (up to 0.9) is this package, with the same table (`app_subscriber`, adopted by the migrations: nothing is moved or made twice), the same URLs, and the same behaviour.

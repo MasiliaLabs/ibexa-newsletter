@@ -1,0 +1,33 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Masilia\IbexaNewsletter\Persistence;
+
+use Masilia\IbexaNewsletter\Persistence\Entity\Subscriber;
+use Masilia\IbexaNewsletter\Subscription\SubscriberFilter;
+use Masilia\IbexaNewsletter\Subscription\SubscriberPage;
+
+/**
+ * What the admin reads of the subscribers: a page of them under a filter, how many there are by list and status, and all of them for
+ * an export.
+ *
+ * @internal
+ */
+interface SubscriberDirectory
+{
+    /** @param int $page From 1 */
+    public function search(SubscriberFilter $filter, int $page, int $limit): SubscriberPage;
+
+    public function find(int $id): ?Subscriber;
+
+    /**
+     * @return array<string, array{total: int, pending: int, confirmed: int, unsubscribed: int, rejected: int}> By list
+     */
+    public function counts(): array;
+
+    /** @return iterable<Subscriber> The oldest first, read by batches: the whole table is never in memory */
+    public function each(SubscriberFilter $filter): iterable;
+
+    public function remove(Subscriber $subscriber): void;
+}

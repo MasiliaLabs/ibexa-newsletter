@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="utf-8"?>
+<xliff xmlns="urn:oasis:names:tc:xliff:document:1.2" version="1.2">
+  <file source-language="en" target-language="fr" datatype="plaintext" original="file.ext">
+    <body>
+      <trans-unit id="role.policy.masilia_newsletter" resname="role.policy.masilia_newsletter">
+        <source>Newsletter</source>
+        <target>Newsletter</target>
+        <note>key: role.policy.masilia_newsletter</note>
+      </trans-unit>
+      <trans-unit id="role.policy.masilia_newsletter.all_functions" resname="role.policy.masilia_newsletter.all_functions">
+        <source>Newsletter / All functions</source>
+        <target>Newsletter / Toutes les fonctions</target>
+        <note>key: role.policy.masilia_newsletter.all_functions</note>
+      </trans-unit>
+      <trans-unit id="role.policy.masilia_newsletter.view_subscribers" resname="role.policy.masilia_newsletter.view_subscribers">
+        <source>Newsletter / View subscribers</source>
+        <target>Newsletter / Voir les abonnés</target>
+        <note>key: role.policy.masilia_newsletter.view_subscribers</note>
+      </trans-unit>
+      <trans-unit id="role.policy.masilia_newsletter.manage_subscribers" resname="role.policy.masilia_newsletter.manage_subscribers">
+        <source>Newsletter / Manage subscribers</source>
+        <target>Newsletter / Gérer les abonnés</target>
+        <note>key: role.policy.masilia_newsletter.manage_subscribers</note>
+      </trans-unit>
+      <trans-unit id="role.policy.masilia_newsletter.export_subscribers" resname="role.policy.masilia_newsletter.export_subscribers">
+        <source>Newsletter / Export subscribers</source>
+        <target>Newsletter / Exporter les abonnés</target>
+        <note>key: role.policy.masilia_newsletter.export_subscribers</note>
+      </trans-unit>
+      <trans-unit id="role.policy.masilia_newsletter.send" resname="role.policy.masilia_newsletter.send">
+        <source>Newsletter / Send campaigns</source>
+        <target>Newsletter / Envoyer les campagnes</target>
+        <note>key: role.policy.masilia_newsletter.send</note>
+      </trans-unit>
+    </body>
+  </file>
+</xliff>
