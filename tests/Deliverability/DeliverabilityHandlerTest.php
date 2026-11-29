@@ -138,4 +138,10 @@ final class DeliverabilityHandlerTest extends TestCase
         self::assertSame(401, $this->controller('secret')($call('{}', 'token=wrong'), 'postmark')->getStatusCode());
         self::assertSame(202, $this->controller('secret')($call('{"RecordType":"Delivery","Email":"a@x.test"}', 'token=secret'), 'postmark')->getStatusCode());
     }
+
+    public function testAnEnvironmentVariableThatIsNotSetTurnsTheWebhookOffInsteadOfBreakingTheContainer(): void
+    {
+        self::assertSame('', (new DeliverabilitySettings(null))->webhookSecret);
+        self::assertSame(404, $this->controller('')(Request::create('/x', 'POST', [], [], [], [], '{}'), 'generic')->getStatusCode());
+    }
 }

@@ -110,7 +110,7 @@ Under `/api/masilia/newsletter/campaigns`, all of it needs the policy **`send`**
 ```yaml
 masilia_ibexa_newsletter:
     deliverability:
-        webhook_secret: '%env(NEWSLETTER_WEBHOOK_SECRET)%'   # empty: the webhook is off (404)
+        webhook_secret: '%env(default::NEWSLETTER_WEBHOOK_SECRET)%'   # unset or empty: the webhook is off (404)
         soft_bounce_limit: 3      # an address that bounces "for now" this many times…
         soft_bounce_days: 30      # …in this many days is refused
 ```
