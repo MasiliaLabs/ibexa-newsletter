@@ -17,6 +17,8 @@ final readonly class IbexaSiteAccessChoices implements SiteAccessChoices
         private SiteAccessServiceInterface $siteAccesses,
         #[Autowire(param: 'admin_group_name')]
         private string $adminGroup,
+        #[Autowire(param: 'ibexa.site_access.default')]
+        private string $fallback = '',
     ) {
     }
 
@@ -24,7 +26,8 @@ final readonly class IbexaSiteAccessChoices implements SiteAccessChoices
     {
         $names = [];
         foreach ($this->siteAccesses->getAll() as $siteAccess) {
-            if (!in_array($this->adminGroup, array_map(static fn (SiteAccessGroup $group): string => $group->getName(), $siteAccess->groups), true)) {
+            // The default siteaccess is the fallback of the installation (its root is the whole tree), not a site.
+            if ($siteAccess->name !== $this->fallback && !in_array($this->adminGroup, array_map(static fn (SiteAccessGroup $group): string => $group->getName(), $siteAccess->groups), true)) {
                 $names[] = $siteAccess->name;
             }
         }

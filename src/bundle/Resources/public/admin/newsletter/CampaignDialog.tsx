@@ -12,13 +12,13 @@ import { Button } from '@masilia-admin-kit/ids';
 import { ContentsField } from './ContentsField';
 import { t } from './messages';
 import { campaignBody, campaignFormProblems } from './query';
-import type { CampaignDto, CampaignForm, ListDto } from './types';
+import type { CampaignDto, CampaignForm, CampaignSite, ListDto } from './types';
 
 interface CampaignDialogProps {
     /** The campaign being changed; none: a new one */
     campaign: CampaignDto | null;
     lists: readonly ListDto[];
-    siteaccesses: readonly string[];
+    sites: readonly CampaignSite[];
     defaultTemplate: string;
     udw: Record<string, unknown>;
     saving: boolean;
@@ -30,13 +30,13 @@ interface CampaignDialogProps {
 }
 
 /** The form of a campaign: what it says, to whom, as which site. */
-export function CampaignDialog({ campaign, lists, siteaccesses, defaultTemplate, udw, saving, error, problems, onSave, onClose }: CampaignDialogProps): React.ReactElement {
+export function CampaignDialog({ campaign, lists, sites, defaultTemplate, udw, saving, error, problems, onSave, onClose }: CampaignDialogProps): React.ReactElement {
     const [form, setForm] = useState<CampaignForm>({
         name: campaign?.name ?? '',
         subject: campaign?.subject ?? '',
         preheader: campaign?.preheader ?? '',
-        list: campaign?.list ?? (lists[0]?.identifier ?? ''),
-        siteaccess: campaign?.siteaccess ?? (siteaccesses[0] ?? ''),
+        list: campaign?.list ?? (sites[0]?.list ?? ''),
+        siteaccess: campaign?.siteaccess ?? (sites[0]?.name ?? ''),
         template: campaign?.template ?? defaultTemplate,
         track: campaign?.track ?? false,
         intro: campaign?.intro ?? '',
@@ -74,8 +74,16 @@ export function CampaignDialog({ campaign, lists, siteaccesses, defaultTemplate,
                 <TextField label={t('campaign.name')} hint={t('campaign.name.hint')} value={form.name} onChange={(value) => set('name', value)} error={own('name')} required autoFocus />
                 <TextField label={t('campaign.subject')} value={form.subject} onChange={(value) => set('subject', value)} error={own('subject')} required />
                 <TextField label={t('campaign.preheader')} hint={t('campaign.preheader.hint')} value={form.preheader} onChange={(value) => set('preheader', value)} error={messageFor(problems, 'preheader')} />
-                <DropdownField label={t('campaign.list')} hint={t('campaign.list.hint')} value={form.list} onChange={(value) => set('list', value)} options={lists.map((list) => ({ value: list.identifier, label: list.name }))} error={own('list')} required />
-                <DropdownField label={t('campaign.siteaccess')} hint={t('campaign.siteaccess.hint')} value={form.siteaccess} onChange={(value) => set('siteaccess', value)} options={siteaccesses.map((name) => ({ value: name, label: name }))} error={own('siteaccess')} required />
+                <DropdownField
+                    label={t('campaign.siteaccess')}
+                    hint={t('campaign.siteaccess.hint')}
+                    value={form.siteaccess}
+                    onChange={(value) => setForm((current) => ({ ...current, siteaccess: value, list: sites.find((site) => site.name === value)?.list ?? current.list }))}
+                    options={sites.map((site) => ({ value: site.name, label: site.name }))}
+                    error={own('siteaccess')}
+                    required
+                />
+                <TextField label={t('campaign.list')} hint={t('campaign.list.hint')} value={lists.find((list) => list.identifier === form.list)?.name ?? form.list} onChange={() => undefined} readOnly error={messageFor(problems, 'list')} />
                 <TextAreaField label={t('campaign.intro')} hint={t('campaign.intro.hint')} value={form.intro} onChange={(value) => set('intro', value)} error={own('intro')} rows={5} />
                 <ContentsField contents={form.contents} udw={udw} onChange={(contents) => set('contents', contents)} />
                 <CheckboxField label={t('campaign.track')} hint={t('campaign.track.hint')} checked={form.track} onChange={(checked) => set('track', checked)} />

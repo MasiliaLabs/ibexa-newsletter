@@ -30,7 +30,7 @@ services:
 
     Masilia\IbexaNewsletter\Campaign\:
         resource: '../../../lib/Campaign/'
-        exclude: ['../../../lib/Campaign/Message/', '../../../lib/Campaign/BatchOutcome.php', '../../../lib/Campaign/SendingSettings.php', '../../../lib/Campaign/CampaignMail.php', '../../../lib/Campaign/CampaignStatus.php', '../../../lib/Campaign/DeliveryStatus.php', '../../../lib/Campaign/InvalidCampaignChange.php', '../../../lib/Campaign/UnknownSiteAccess.php', '../../../lib/Campaign/ContentItem.php', '../../../lib/Campaign/SiteAccessChoices.php', '../../../lib/Campaign/SiteBase.php', '../../../lib/Campaign/ItemText.php', '../../../lib/Campaign/HtmlToText.php', '../../../lib/Campaign/RenderedCampaign.php']
+        exclude: ['../../../lib/Campaign/Message/', '../../../lib/Campaign/BatchOutcome.php', '../../../lib/Campaign/SendingSettings.php', '../../../lib/Campaign/CampaignMail.php', '../../../lib/Campaign/CampaignStatus.php', '../../../lib/Campaign/DeliveryStatus.php', '../../../lib/Campaign/InvalidCampaignChange.php', '../../../lib/Campaign/UnknownSiteAccess.php', '../../../lib/Campaign/ContentItem.php', '../../../lib/Campaign/SiteAccessChoices.php', '../../../lib/Campaign/SiteBase.php', '../../../lib/Campaign/SiteLists.php', '../../../lib/Campaign/ItemText.php', '../../../lib/Campaign/HtmlToText.php', '../../../lib/Campaign/RenderedCampaign.php']
     Masilia\IbexaNewsletter\Campaign\SendingSettings:
         arguments:
             $batchSize: '%masilia_ibexa_newsletter.sending.batch_size%'
@@ -38,6 +38,7 @@ services:
             $maxAttempts: '%masilia_ibexa_newsletter.sending.max_attempts%'
             $confirmAbove: '%masilia_ibexa_newsletter.sending.confirm_above%'
     Masilia\IbexaNewsletter\Campaign\ScopeRunner: '@Masilia\IbexaNewsletter\Campaign\EventScopeRunner'
+    Masilia\IbexaNewsletter\Campaign\SiteLists: '@Masilia\IbexaNewsletter\Campaign\ScopedSiteLists'
     Masilia\IbexaNewsletter\Campaign\SiteBase: '@Masilia\IbexaNewsletter\Campaign\RouterSiteBase'
     Masilia\IbexaNewsletter\Campaign\SiteAccessChoices: '@Masilia\IbexaNewsletter\Campaign\IbexaSiteAccessChoices'
     Masilia\IbexaNewsletter\Campaign\ContentItems: '@Masilia\IbexaNewsletter\Campaign\IbexaContentItems'

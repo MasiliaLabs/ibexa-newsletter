@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Masilia\IbexaNewsletter\Admin;
 
+use Masilia\IbexaNewsletter\Campaign\SiteLists;
 use Masilia\IbexaNewsletter\Persistence\Entity\NewsletterList;
 use Masilia\IbexaNewsletter\Persistence\ListStore;
 use Masilia\IbexaNewsletter\Persistence\SubscriberDirectory;
@@ -21,11 +22,12 @@ final readonly class ListAdmin
     public function __construct(
         private ListStore $lists,
         private SubscriberDirectory $directory,
+        private SiteLists $sites,
     ) {
     }
 
     /**
-     * @return list<array{identifier: string, name: string, description: ?string, counts: array{total: int, pending: int, confirmed: int, unsubscribed: int, rejected: int}}>
+     * @return list<array{identifier: string, name: string, description: ?string, siteaccesses: list<string>, counts: array{total: int, pending: int, confirmed: int, unsubscribed: int, rejected: int}}>
      */
     public function all(): array
     {
@@ -34,12 +36,12 @@ final readonly class ListAdmin
         $seen = [];
         foreach ($this->lists->all() as $list) {
             $seen[$list->getIdentifier()] = true;
-            $rows[] = self::row($list->getIdentifier(), $list->getName(), $list->getDescription(), $counts[$list->getIdentifier()] ?? null);
+            $rows[] = self::row($list->getIdentifier(), $list->getName(), $list->getDescription(), $counts[$list->getIdentifier()] ?? null, $this->sites->sitesOf($list->getIdentifier()));
         }
         // A list that subscribers name and that has no row (made by something else than the form): shown, so that nobody is hidden.
         foreach ($counts as $identifier => $count) {
             if (!isset($seen[$identifier])) {
-                $rows[] = self::row($identifier, $identifier, null, $count);
+                $rows[] = self::row($identifier, $identifier, null, $count, $this->sites->sitesOf($identifier));
             }
         }
 
@@ -102,15 +104,17 @@ final readonly class ListAdmin
 
     /**
      * @param array{total: int, pending: int, confirmed: int, unsubscribed: int, rejected: int}|null $counts
+     * @param list<string>                                                                           $sites  The siteaccesses whose list it is
      *
-     * @return array{identifier: string, name: string, description: ?string, counts: array{total: int, pending: int, confirmed: int, unsubscribed: int, rejected: int}}
+     * @return array{identifier: string, name: string, description: ?string, siteaccesses: list<string>, counts: array{total: int, pending: int, confirmed: int, unsubscribed: int, rejected: int}}
      */
-    private static function row(string $identifier, string $name, ?string $description, ?array $counts): array
+    private static function row(string $identifier, string $name, ?string $description, ?array $counts, array $sites): array
     {
         return [
             'identifier' => $identifier,
             'name' => $name,
             'description' => $description,
+            'siteaccesses' => $sites,
             'counts' => $counts ?? ['total' => 0, 'pending' => 0, 'confirmed' => 0, 'unsubscribed' => 0, 'rejected' => 0],
         ];
     }

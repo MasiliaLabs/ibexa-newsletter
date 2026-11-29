@@ -12,6 +12,7 @@ use Masilia\IbexaNewsletter\Campaign\CampaignStatus;
 use Masilia\IbexaNewsletter\Campaign\InvalidCampaignChange;
 use Masilia\IbexaNewsletter\Campaign\SendingSettings;
 use Masilia\IbexaNewsletter\Campaign\SiteAccessChoices;
+use Masilia\IbexaNewsletter\Campaign\SiteLists;
 use Masilia\IbexaNewsletter\Persistence\CampaignStore;
 use Masilia\IbexaNewsletter\Persistence\DeliveryStore;
 use Masilia\IbexaNewsletter\Persistence\Entity\Campaign;
@@ -37,6 +38,7 @@ final readonly class CampaignAdmin
         private ListStore $lists,
         private SubscriberDirectory $directory,
         private SiteAccessChoices $siteAccesses,
+        private SiteLists $siteLists,
         private CampaignRenderer $renderer,
         private CampaignSender $sender,
         private SendingSettings $settings,
@@ -56,10 +58,14 @@ final readonly class CampaignAdmin
         return $this->campaigns->find($id) ?? throw AdminError::notFound(sprintf('There is no campaign %d.', $id));
     }
 
-    /** @return list<string> */
-    public function siteAccessNames(): array
+    /**
+     * The sites a campaign can speak for, each with its list (a campaign goes to the list of its site).
+     *
+     * @return list<array{name: string, list: string}>
+     */
+    public function sites(): array
     {
-        return $this->siteAccesses->names();
+        return array_map(fn (string $name): array => ['name' => $name, 'list' => (string) $this->siteLists->listOf($name)], $this->siteAccesses->names());
     }
 
     /**
@@ -289,7 +295,7 @@ final readonly class CampaignAdmin
         $name = $text('name');
         $subject = $text('subject');
         $preheader = $text('preheader');
-        $list = $text('list');
+        $asked = $text('list');
         $siteaccess = $text('siteaccess');
         $template = $text('template') === '' ? Campaign::DEFAULT_TEMPLATE : $text('template');
         $intro = $text('intro');
@@ -304,14 +310,18 @@ final readonly class CampaignAdmin
         $require($name !== '' && mb_strlen($name) <= 255, 'name', 'A name of 1 to 255 characters.');
         $require($subject !== '' && mb_strlen($subject) <= 255, 'subject', 'A subject of 1 to 255 characters.');
         $require(mb_strlen($preheader) <= 255, 'preheader', '255 characters at most.');
-        $require($this->lists->byIdentifier($list) !== null, 'list', 'Choose one of the lists.');
         $require(in_array($siteaccess, $this->siteAccesses->names(), true), 'siteaccess', 'Choose one of the sites.');
+        // The list is the site's: it is not chosen, and a list that is not the site's is refused.
+        $list = $this->siteLists->listOf($siteaccess) ?? '';
+        $require($asked === '' || $list === '' || $asked === $list, 'list', sprintf('The list of this site is "%s": a campaign goes to the list of its site.', $list));
         $require(preg_match(self::TEMPLATE, $template) === 1 && !str_contains($template, '..'), 'template', 'A template under emails/, ending in .html.twig.');
         $require(mb_strlen($intro) <= 5000, 'intro', '5000 characters at most.');
         $require(count($contents) <= self::MAX_CONTENTS, 'contents', sprintf('%d contents at most.', self::MAX_CONTENTS));
         if ($problems !== []) {
             throw AdminError::invalid('The campaign is not valid.', $problems);
         }
+        // The list of a site that nobody subscribed to yet has no row: it is made, named like its identifier, so that it can be shown and sent to.
+        $this->lists->ensure($list, $list);
 
         return ['name' => $name, 'subject' => $subject, 'preheader' => $preheader === '' ? null : $preheader, 'list' => $list, 'siteaccess' => $siteaccess, 'template' => $template, 'intro' => $intro === '' ? null : $intro, 'contents' => $contents, 'track' => ($data['track'] ?? false) === true];
     }

@@ -32,6 +32,8 @@ export interface ListDto {
     identifier: string;
     name: string;
     description: string | null;
+    /** The sites (siteaccesses) whose list it is */
+    siteaccesses: string[];
     counts: Counts;
 }
 
@@ -106,8 +108,14 @@ export interface CampaignDto {
     confirmName: boolean;
 }
 
+/** A site a campaign can speak for, with the list it goes to */
+export interface CampaignSite {
+    name: string;
+    list: string;
+}
+
 export interface CampaignsData {
-    siteaccesses: string[];
+    sites: CampaignSite[];
     defaultTemplate: string;
     items: CampaignDto[];
 }

@@ -84,7 +84,7 @@ final class CampaignApiControllerTest extends TestCase
         $id = (int) self::data($created)['id'];
 
         $list = self::data($controller->list());
-        self::assertSame(['site', 'site_fr'], $list['siteaccesses']);
+        self::assertSame([['name' => 'site', 'list' => 'fr'], ['name' => 'site_fr', 'list' => 'fr']], $list['sites']);
         self::assertSame('emails/newsletter/campaign.html.twig', $list['defaultTemplate']);
         self::assertCount(1, $list['items']);
 

@@ -153,7 +153,7 @@ export function CampaignsTab({ api, lists, base, udw }: CampaignsTabProps): Reac
                 <CampaignDialog
                     campaign={dialog.campaign}
                     lists={lists.items}
-                    siteaccesses={data.siteaccesses}
+                    sites={data.sites}
                     defaultTemplate={data.defaultTemplate}
                     udw={udw}
                     saving={busy}

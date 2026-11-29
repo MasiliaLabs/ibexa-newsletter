@@ -25,6 +25,7 @@ use Masilia\IbexaNewsletter\Stats\Dashboard;
 use Masilia\IbexaNewsletter\Subscription\SubscriptionMailer;
 use Masilia\IbexaNewsletter\Subscription\Subscriptions;
 use Masilia\IbexaNewsletter\Tests\Support\CountingMailer;
+use Masilia\IbexaNewsletter\Tests\Support\FakeSiteLists;
 use Masilia\IbexaNewsletter\Tests\Support\TestDatabase;
 use Masilia\IbexaNewsletter\Tests\Support\TestSettings;
 use PHPUnit\Framework\TestCase;
@@ -79,7 +80,7 @@ final class AdminApiControllerTest extends TestCase
 
         $controller = new AdminApiController(
             new SubscriberAdmin($directory, $this->store, $this->lists, $subscriptions, new SubscriberEraser($directory, $consents, new DoctrineErasureStore($em)), new SubscriberDataExport($consents)),
-            new ListAdmin($this->lists, $directory),
+            new ListAdmin($this->lists, $directory, new FakeSiteLists()),
             $directory,
             new CsvImporter($this->store, $consents, $this->lists),
             new CsvExporter(),

@@ -45,7 +45,7 @@ final class CampaignApiController extends Controller
     public function list(): JsonResponse
     {
         return new JsonResponse([
-            'siteaccesses' => $this->campaigns->siteAccessNames(),
+            'sites' => $this->campaigns->sites(),
             'defaultTemplate' => Campaign::DEFAULT_TEMPLATE,
             'items' => array_map($this->campaigns->view(...), $this->campaigns->all()),
         ]);

@@ -157,6 +157,11 @@
         <target>Description</target>
         <note>key: column.description</note>
       </trans-unit>
+      <trans-unit id="column.sites" resname="column.sites">
+        <source>Sites</source>
+        <target>Sites</target>
+        <note>key: column.sites</note>
+      </trans-unit>
       <trans-unit id="column.subscribers" resname="column.subscribers">
         <source>Subscribers</source>
         <target>Subscribers</target>
@@ -658,8 +663,8 @@
         <note>key: campaign.list</note>
       </trans-unit>
       <trans-unit id="campaign.list.hint" resname="campaign.list.hint">
-        <source>Only the people of this list who confirmed get it.</source>
-        <target>Only the people of this list who confirmed get it.</target>
+        <source>The list of this site: only its people who confirmed get the campaign. It follows the site.</source>
+        <target>The list of this site: only its people who confirmed get the campaign. It follows the site.</target>
         <note>key: campaign.list.hint</note>
       </trans-unit>
       <trans-unit id="campaign.list.list" resname="campaign.list.list">
@@ -673,8 +678,8 @@
         <note>key: campaign.siteaccess</note>
       </trans-unit>
       <trans-unit id="campaign.siteaccess.hint" resname="campaign.siteaccess.hint">
-        <source>Its sender, design and language are used to make the mail.</source>
-        <target>Its sender, design and language are used to make the mail.</target>
+        <source>The campaign speaks for this site: its sender, design and language make the mail, and it goes to its list.</source>
+        <target>The campaign speaks for this site: its sender, design and language make the mail, and it goes to its list.</target>
         <note>key: campaign.siteaccess.hint</note>
       </trans-unit>
       <trans-unit id="campaign.siteaccess.siteaccess" resname="campaign.siteaccess.siteaccess">
