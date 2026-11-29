@@ -42,6 +42,26 @@ final readonly class DoctrineDeliveryStore implements DeliveryStore
         return (int) $this->em->getConnection()->executeStatement($sql, ['campaign' => $campaignId, 'pending' => DeliveryStatus::Pending->value, 'list' => $listId, 'true' => 1]);
     }
 
+    public function claim(Delivery $delivery): bool
+    {
+        $claimed = (int) $this->em->createQueryBuilder()->update(Delivery::class, 'd')
+            ->set('d.status', ':sending')->where('d.id = :id')->andWhere('d.status = :pending')
+            ->setParameter('sending', DeliveryStatus::Sending->value)->setParameter('pending', DeliveryStatus::Pending->value)->setParameter('id', $delivery->getId())
+            ->getQuery()->execute();
+
+        return $claimed === 1;
+    }
+
+    public function retry(int $campaignId, int $maxAttempts): int
+    {
+        return (int) $this->em->createQueryBuilder()->update(Delivery::class, 'd')
+            ->set('d.status', ':pending')
+            ->where('d.campaignId = :campaign')->andWhere('((d.status = :failed AND d.attempts < :max) OR d.status = :sending)')
+            ->setParameter('pending', DeliveryStatus::Pending->value)->setParameter('failed', DeliveryStatus::Failed->value)->setParameter('sending', DeliveryStatus::Sending->value)
+            ->setParameter('campaign', $campaignId)->setParameter('max', $maxAttempts)
+            ->getQuery()->execute();
+    }
+
     public function pending(int $campaignId, int $limit, int $afterId = 0): array
     {
         $found = $this->em->createQueryBuilder()->select('d')->from(Delivery::class, 'd')

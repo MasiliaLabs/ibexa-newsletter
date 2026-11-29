@@ -24,6 +24,19 @@ interface DeliveryStore
     /** @return list<Delivery> Lines that wait, by number, at most $limit of them, after the number $afterId */
     public function pending(int $campaignId, int $limit, int $afterId = 0): array;
 
+    /**
+     * One worker takes the line to write the mail: only the first to ask gets it, so a mail is never written twice, even when the same
+     * batch is handled twice. A line that stays "sending" (the worker died) is taken up again by retry(), by someone who looks.
+     */
+    public function claim(Delivery $delivery): bool;
+
+    /**
+     * The lines that failed with fewer than $maxAttempts tries, and the ones left "sending", wait again.
+     *
+     * @return int How many
+     */
+    public function retry(int $campaignId, int $maxAttempts): int;
+
     /** @return list<Delivery> The lines that failed (to try again, or to show) */
     public function failed(int $campaignId, int $limit = 100): array;
 

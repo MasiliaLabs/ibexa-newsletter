@@ -17,6 +17,8 @@ final class HtmlToText
     {
         // What is not text at all.
         $text = (string) preg_replace('#<(head|style|script|title)\b[^>]*>.*?</\1>#is', '', $html);
+        // What a mail client hides (the line of the preheader) is not for the text version either.
+        $text = (string) preg_replace('#<(div|span|p)\b[^>]*style\s*=\s*(["\'])[^"\']*display\s*:\s*none[^"\']*\2[^>]*>.*?</\1>#is', '', $text);
         // A link keeps where it goes, unless the text of the link is the address.
         $text = (string) preg_replace_callback('#<a\b[^>]*\bhref\s*=\s*(["\'])(.*?)\1[^>]*>(.*?)</a>#is', static function (array $m): string {
             $label = trim(html_entity_decode(strip_tags($m[3]), ENT_QUOTES | ENT_HTML5, 'UTF-8'));

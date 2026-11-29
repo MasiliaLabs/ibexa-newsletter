@@ -29,4 +29,10 @@ final class HtmlToTextTest extends TestCase
 
         self::assertSame('Café & co !', $text);
     }
+
+    public function testWhatTheMailClientHidesIsNotInTheTextEither(): void
+    {
+        self::assertSame('Hello', HtmlToText::convert('<div style="display:none;max-height:0">A preheader</div><p>Hello</p>'));
+        self::assertSame('Shown', HtmlToText::convert("<span style='color:red; display: none'>Hidden</span>Shown"));
+    }
 }

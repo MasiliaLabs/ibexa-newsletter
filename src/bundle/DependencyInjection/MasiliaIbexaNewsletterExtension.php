@@ -56,6 +56,9 @@ final class MasiliaIbexaNewsletterExtension extends Extension implements Prepend
         if (interface_exists(Capability::class)) {
             $loader->load('capabilities.yaml');
         }
+        foreach ((array) ($config['sending'] ?? []) as $name => $value) {
+            $container->setParameter('masilia_ibexa_newsletter.sending.'.$name, $value);
+        }
         $container->register(RequestRateLimits::class, RequestRateLimits::class)->setArguments([new Reference(NewsletterSettingsProvider::class), new Reference('cache.app', ContainerBuilder::NULL_ON_INVALID_REFERENCE)]);
 
         // The settings that change from one site to the next: read with the ConfigResolver, in the "masilia_ibexa_newsletter"

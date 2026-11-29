@@ -39,7 +39,26 @@ final class Configuration extends SiteAccessAware\Configuration
             ->append($this->rateLimit())
         ->end();
 
+        // How a campaign goes out: the same for every site (it is about the workers, not about a site).
+        $root->append($this->sending());
+
         return $tree;
+    }
+
+    private function sending(): ArrayNodeDefinition
+    {
+        $node = (new TreeBuilder('sending'))->getRootNode();
+        $node
+            ->addDefaultsIfNotSet()
+            ->info('How a campaign goes out (route the messages Masilia\\IbexaNewsletter\\Campaign\\Message\\SendBatch and SendCampaign to a Messenger transport to send in the background)')
+            ->children()
+                ->integerNode('batch_size')->min(1)->max(1000)->defaultValue(50)->info('How many people one message of the queue writes to')->end()
+                ->integerNode('messages_per_minute')->min(0)->defaultValue(120)->info('The pace of the sending: the next batch waits for it. 0 is no limit.')->end()
+                ->integerNode('max_attempts')->min(1)->max(10)->defaultValue(3)->info('How many times a mail that failed is tried in all (a retry of the report counts)')->end()
+                ->integerNode('confirm_above')->min(0)->defaultValue(1000)->info('A campaign for more people than this asks for its name to be typed before it goes out (0: always)')->end()
+            ->end();
+
+        return $node;
     }
 
     private function rateLimit(): ArrayNodeDefinition

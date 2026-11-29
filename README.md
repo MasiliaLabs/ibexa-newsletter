@@ -96,6 +96,28 @@ What the user may do depends on the policies; buttons they may not use are not d
 - **Storage limitation**: `php bin/console masilia:newsletter:purge-pending --days=30 [--list=fr] [--dry-run]` erases, like any erasure, the subscriptions that were never confirmed. Put it in a cron (daily is enough).
 - **The address of the visitor** is never kept whole: the last byte of an IPv4 address, everything after the first 48 bits of an IPv6 one, is zeroed before it is stored in a proof of consent.
 
+## Campaigns: how a mail goes out
+
+A campaign has a name, a subject, an introduction (plain text, in paragraphs), Ibexa contents, a list, the siteaccess it speaks for, and a template. It is `draft`, `scheduled`, `sending`, `sent` or `cancelled`; only a draft or a scheduled one can be changed.
+
+- **Rendering.** The mail is made in the scope of the campaign's siteaccess: its sender (`from_address`), its design, its languages. The template is `emails/newsletter/campaign.html.twig` under the design of the site, else the plain one of the package (a theme overrides it; `campaign.txt.twig` next to it is the text version, else the text is made of the HTML). It gets `campaign`, `subject`, `preheader`, `intro_paragraphs`, `items` (each: `title`, `summary`, `image`, `url`, and the Ibexa `content`), `subscriber`, `list_name` and `unsubscribe_url`. A content that is not published, is hidden or is gone is left out. Contents are not rendered through the views of the site (they need a request, and a worker has none): the template draws the items. Settings of the siteaccess: `base_url` (where links start from, with the language prefix: `https://example.org/fr`), `summary_fields`, `image_fields`, `image_variation`.
+- **Sending.** `queue()` marks the campaign as going out and queues `SendCampaign`; that lists the people (the confirmed ones of the list, one line each, never two for a person), then `SendBatch` messages write to them `sending.batch_size` at a time, at `sending.messages_per_minute` (the next batch waits). Each mail is claimed before it is written, so a batch handled twice, or by two workers, writes it once. A person who left in the meantime is skipped. A mail that failed keeps its reason and is tried again by `retry` (up to `sending.max_attempts`). The mails carry `List-Unsubscribe` and the one-click `List-Unsubscribe-Post`.
+- **Workers.** Route the messages to a transport, or they are handled at once in the process that queued them (and the log says so):
+
+  ```yaml
+  framework:
+      messenger:
+          routing:
+              'Masilia\IbexaNewsletter\Campaign\Message\SendCampaign': async
+              'Masilia\IbexaNewsletter\Campaign\Message\SendBatch': async
+  ```
+- **Commands.** `masilia:newsletter:send <id> [--inline] [--yes]` (`--inline` writes the mails in this process at the set pace, and takes up a campaign that stopped halfway), `masilia:newsletter:send-due` (the scheduled campaigns whose date has come: put it in a cron, every minute or five), `masilia:newsletter:cancel <id>`.
+
+```yaml
+masilia_ibexa_newsletter:
+    sending: { batch_size: 50, messages_per_minute: 120, max_attempts: 3, confirm_above: 1000 }
+```
+
 ## Coming from `masilia/ibexa-blocks`
 
 The newsletter of `masilia/ibexa-blocks` (up to 0.9) is this package, with the same table (`app_subscriber`, adopted by the migrations: nothing is moved or made twice), the same URLs, and the same behaviour.
