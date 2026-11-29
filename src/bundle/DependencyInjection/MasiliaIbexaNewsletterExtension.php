@@ -6,6 +6,7 @@ namespace Masilia\Bundle\IbexaNewsletter\DependencyInjection;
 
 use Ibexa\Bundle\Core\DependencyInjection\Configuration\SiteAccessAware\ConfigurationProcessor;
 use Masilia\Contracts\IbexaAi\Os\Capability;
+use Masilia\IbexaNewsletter\Deliverability\WebhookAdapter;
 use Masilia\IbexaNewsletter\RateLimit\RequestRateLimits;
 use Masilia\IbexaNewsletter\Settings\NewsletterSettingsProvider;
 use Symfony\Component\Config\FileLocator;
@@ -68,6 +69,11 @@ final class MasiliaIbexaNewsletterExtension extends Extension implements Prepend
         }
         foreach ((array) ($config['sending'] ?? []) as $name => $value) {
             $container->setParameter('masilia_ibexa_newsletter.sending.'.$name, $value);
+        }
+        // An adapter that a project (or another package) adds is found by the webhook without being listed.
+        $container->registerForAutoconfiguration(WebhookAdapter::class)->addTag('masilia.newsletter.webhook');
+        foreach ((array) ($config['deliverability'] ?? []) as $name => $value) {
+            $container->setParameter('masilia_ibexa_newsletter.deliverability.'.$name, $value);
         }
         $container->register(RequestRateLimits::class, RequestRateLimits::class)->setArguments([new Reference(NewsletterSettingsProvider::class), new Reference('cache.app', ContainerBuilder::NULL_ON_INVALID_REFERENCE)]);
 

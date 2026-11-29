@@ -697,6 +697,16 @@
         <target>5000 caractères au plus.</target>
         <note>key: campaign.intro.intro</note>
       </trans-unit>
+      <trans-unit id="campaign.track" resname="campaign.track">
+        <source>Count openings and clicks</source>
+        <target>Compter les ouvertures et les clics</target>
+        <note>key: campaign.track</note>
+      </trans-unit>
+      <trans-unit id="campaign.track.hint" resname="campaign.track.hint">
+        <source>Only if the site allows it (the setting “tracking”: the people must have been told). A mail client that loads images by itself counts as an opening.</source>
+        <target>Seulement si le site l’autorise (le réglage « tracking » : les personnes doivent en avoir été informées). Une messagerie qui charge les images d’elle-même compte comme une ouverture.</target>
+        <note>key: campaign.track.hint</note>
+      </trans-unit>
       <trans-unit id="campaign.template" resname="campaign.template">
         <source>Template</source>
         <target>Gabarit</target>

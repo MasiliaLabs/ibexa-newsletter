@@ -96,10 +96,11 @@ final readonly class SubscriptionController
     }
 
     #[Route('/subscription/unsubscribe/{token}', name: 'masilia_ibexa_newsletter_unsubscribe_confirmed', methods: ['POST'])]
-    public function unsubscribe(string $token): Response
+    public function unsubscribe(string $token, ?Request $request = null): Response
     {
         $this->assertEnabled();
-        $result = $this->subscriptions->unsubscribe($token);
+        $campaign = $request?->query->getInt('c') ?? 0;
+        $result = $this->subscriptions->unsubscribe($token, $campaign > 0 ? $campaign : null);
 
         return $this->page($result, $result->success ? 'Unsubscribed' : 'Invalid Link', 'info');
     }

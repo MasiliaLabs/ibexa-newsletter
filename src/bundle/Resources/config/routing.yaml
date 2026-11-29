@@ -31,3 +31,11 @@ subscription_unsubscribe_confirmed:
         package: masilia/ibexa-newsletter
         version: '1.0'
         message: 'The route "%alias_id%" is deprecated, use "masilia_ibexa_newsletter_unsubscribe_confirmed".'
+
+# What the mails of a measured campaign call (an opening, a click) and what the mail provider calls (bounces, complaints).
+masilia_ibexa_newsletter_tracking:
+    resource: '../../Controller/TrackingController.php'
+    type: attribute
+masilia_ibexa_newsletter_webhook:
+    resource: '../../Controller/WebhookController.php'
+    type: attribute

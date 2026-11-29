@@ -101,6 +101,29 @@ What the user may do depends on the policies; buttons they may not use are not d
 
 Under `/api/masilia/newsletter/campaigns`, all of it needs the policy **`send`** (viewing the subscribers is not enough): `GET` (the campaigns, the siteaccesses to choose from), `POST` (make), `GET|PATCH|DELETE /{id}` (a campaign with its report; edit while it has not started; delete one that has not gone out), `GET /{id}/preview` (the mail without a personal link), `POST /{id}/test` (1 to 5 addresses, marked as a test), `POST|DELETE /{id}/schedule`, `POST /{id}/send`, `POST /{id}/cancel`, `POST /{id}/retry`. Sending says how many people the person saw (`"recipients": 123`): if the list has changed since, it is refused and asked again; for a list bigger than `sending.confirm_above` the name of the campaign must be typed too (`"confirm"`). A campaign that cannot be made (a missing template, a site without a sender) is refused at that point, not found out by the worker for each person.
 
+## Measuring and deliverability
+
+**Openings and clicks are off.** Two switches must both be on: the site (`masilia_ibexa_newsletter.system.<scope>.tracking: true` — say it only when your consent text tells the people) and the campaign (the box "Count openings and clicks"). Then the links of a real mail (not a preview or a test) go through `/newsletter/click/<signed token>`, which notes the click and redirects, and a 1-pixel image `/newsletter/open/<token>.gif` notes the opening. The link that unsubscribes is never rewritten, the text version keeps the real addresses, and a link not signed by this application is a 404 (the redirect cannot be used to send people elsewhere). The tokens are signed with `kernel.secret`: changing it stops the links of mails already sent. A mail client that loads images by itself counts as an opening: the number is an upper bound. Leaving by the link of a campaign mail is counted for that campaign.
+
+**Bounces and complaints.** Set a secret and tell your provider to call the webhook:
+
+```yaml
+masilia_ibexa_newsletter:
+    deliverability:
+        webhook_secret: '%env(NEWSLETTER_WEBHOOK_SECRET)%'   # empty: the webhook is off (404)
+        soft_bounce_limit: 3      # an address that bounces "for now" this many times…
+        soft_bounce_days: 30      # …in this many days is refused
+```
+
+| Provider | Address | How the call is proven |
+|---|---|---|
+| any (your own function, SES behind a Lambda…) | `POST /newsletter/webhook/generic`, body `{"type": "hard_bounce" \| "soft_bounce" \| "complaint", "email": "…"}` or a list | `X-Newsletter-Signature: sha256=<HMAC-SHA256 of the body with the secret>` |
+| Postmark (Bounce, Spam complaint) | `/newsletter/webhook/postmark?token=<secret>` | the token |
+| Brevo | `/newsletter/webhook/brevo?token=<secret>` | the token |
+| Mailgun | `/newsletter/webhook/mailgun` | Mailgun's signature, with its *webhook signing key* as the secret; calls older than 15 minutes are refused |
+
+An address that bounced for good, or complained, is **refused** from then on in every list that has it: it gets nothing more (what waited for it is skipped), and a visitor who tries to subscribe with it is not told. Events are kept for the dashboard with the campaign whose mail they were about.
+
 ## Campaigns: how a mail goes out
 
 A campaign has a name, a subject, an introduction (plain text, in paragraphs), Ibexa contents, a list, the siteaccess it speaks for, and a template. It is `draft`, `scheduled`, `sending`, `sent` or `cancelled`; only a draft or a scheduled one can be changed.

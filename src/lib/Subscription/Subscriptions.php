@@ -6,6 +6,7 @@ namespace Masilia\IbexaNewsletter\Subscription;
 
 use Masilia\IbexaNewsletter\Persistence\ConsentStore;
 use Masilia\IbexaNewsletter\Persistence\Entity\Subscriber;
+use Masilia\IbexaNewsletter\Persistence\EventStore;
 use Masilia\IbexaNewsletter\Persistence\ListStore;
 use Masilia\IbexaNewsletter\Persistence\SubscriberStore;
 use Masilia\IbexaNewsletter\Privacy\IpAnonymizer;
@@ -30,6 +31,7 @@ final readonly class Subscriptions
         private LoggerInterface $logger,
         private ?ConsentStore $consents = null,
         private ?ListStore $lists = null,
+        private ?EventStore $events = null,
     ) {
     }
 
@@ -115,7 +117,8 @@ final readonly class Subscriptions
         return $token !== '' && $this->store->byToken($token, $this->settings()->listId) !== null;
     }
 
-    public function unsubscribe(string $token): SubscriptionResult
+    /** @param int|null $campaignId The campaign whose mail the link was in (so that the dashboard can say who left from which) */
+    public function unsubscribe(string $token, ?int $campaignId = null): SubscriptionResult
     {
         $subscriber = $token === '' ? null : $this->store->byToken($token, $this->settings()->listId);
         if ($subscriber === null) {
@@ -124,6 +127,9 @@ final readonly class Subscriptions
 
         $subscriber->unsubscribe();
         $this->store->save();
+        if ($campaignId !== null && $subscriber->getId() !== null) {
+            $this->events?->record(\Masilia\IbexaNewsletter\Tracking\EventType::Unsubscribe, $campaignId, $subscriber->getId());
+        }
         $this->logger->info('Subscriber unsubscribed');
 
         return new SubscriptionResult(true, "You have been successfully unsubscribed. We're sorry to see you go.");

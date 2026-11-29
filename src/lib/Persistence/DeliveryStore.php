@@ -51,6 +51,12 @@ interface DeliveryStore
     /** The lines of a person, in every campaign: they go with the person. @return int How many */
     public function eraseForSubscriber(int $subscriberId): int;
 
+    /** The latest campaign whose mail went out to the person (what a bounce is about), or null. */
+    public function latestCampaignFor(int $subscriberId): ?int;
+
+    /** The lines of a person that wait are skipped (the address was refused). @return int How many */
+    public function skipPendingFor(int $subscriberId, string $reason): int;
+
     /** The lines of a campaign that is deleted. */
     public function eraseForCampaign(int $campaignId): int;
 

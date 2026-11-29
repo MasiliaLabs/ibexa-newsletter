@@ -9,6 +9,7 @@ use Masilia\IbexaNewsletter\Persistence\Entity\Campaign;
 use Masilia\IbexaNewsletter\Persistence\Entity\Subscriber;
 use Masilia\IbexaNewsletter\Settings\NewsletterSettingsProvider;
 use Masilia\IbexaNewsletter\Subscription\Subscriptions;
+use Masilia\IbexaNewsletter\Tracking\TrackingLinks;
 use Symfony\Component\Routing\Generator\UrlGeneratorInterface;
 use Twig\Environment;
 
@@ -32,6 +33,7 @@ final readonly class CampaignRenderer
         private NewsletterSettingsProvider $settings,
         private Subscriptions $subscriptions,
         private UrlGeneratorInterface $urls,
+        private ?TrackingLinks $tracking = null,
     ) {
     }
 
@@ -48,7 +50,7 @@ final readonly class CampaignRenderer
             throw new LogicException(sprintf('The siteaccess "%s" has no address to write from: set masilia_ibexa_newsletter.system.%1$s.from_address.', $campaign->getSiteaccess()));
         }
 
-        $unsubscribeUrl = $subscriber instanceof Subscriber ? $this->unsubscribeUrl($subscriber, $settings->baseUrl) : self::PREVIEW_UNSUBSCRIBE;
+        $unsubscribeUrl = $subscriber instanceof Subscriber ? $this->unsubscribeUrl($subscriber, $settings->baseUrl, (int) $campaign->getId()) : self::PREVIEW_UNSUBSCRIBE;
         $html = $this->twig->render($this->template($campaign->getTemplate()), [
             'campaign' => $campaign,
             'subject' => $campaign->getSubject(),
@@ -60,18 +62,33 @@ final readonly class CampaignRenderer
             'unsubscribe_url' => $unsubscribeUrl,
         ]);
 
-        return new RenderedCampaign($campaign->getSubject(), $html, $this->text($campaign->getTemplate(), $html, $unsubscribeUrl), $settings->fromAddress, $unsubscribeUrl);
+        $text = $this->text($campaign->getTemplate(), $html, $unsubscribeUrl);
+        // Counted only when the site allows it, the campaign asks for it, and the mail is a real one (a preview or a test is not counted).
+        if ($subscriber instanceof Subscriber && $subscriber->getId() !== null && $campaign->isTracking() && $settings->tracking && $this->tracking instanceof TrackingLinks) {
+            $html = $this->tracking->decorate($html, (int) $campaign->getId(), $subscriber->getId(), $settings->baseUrl ?? $this->origin(), [explode('?', $unsubscribeUrl)[0]]);
+        }
+
+        return new RenderedCampaign($campaign->getSubject(), $html, $text, $settings->fromAddress, $unsubscribeUrl);
     }
 
-    private function unsubscribeUrl(Subscriber $subscriber, ?string $baseUrl): string
+    /** The address of the site as the router knows it: the scheme and the host (used when the site has no `base_url`). */
+    private function origin(): string
+    {
+        $context = $this->urls->getContext();
+
+        return $context->getScheme().'://'.$context->getHost();
+    }
+
+    private function unsubscribeUrl(Subscriber $subscriber, ?string $baseUrl, int $campaignId): string
     {
         $token = $this->subscriptions->unsubscribeToken($subscriber);
+        $parameters = ['token' => $token, 'c' => $campaignId];
         if ($baseUrl === null) {
-            return $this->urls->generate('masilia_ibexa_newsletter_unsubscribe', ['token' => $token], UrlGeneratorInterface::ABSOLUTE_URL);
+            return $this->urls->generate('masilia_ibexa_newsletter_unsubscribe', $parameters, UrlGeneratorInterface::ABSOLUTE_URL);
         }
 
         // The path of the route, on the address of the site (with its language prefix): a worker has no request to take them from.
-        return $baseUrl.$this->urls->generate('masilia_ibexa_newsletter_unsubscribe', ['token' => $token], UrlGeneratorInterface::ABSOLUTE_PATH);
+        return $baseUrl.$this->urls->generate('masilia_ibexa_newsletter_unsubscribe', $parameters, UrlGeneratorInterface::ABSOLUTE_PATH);
     }
 
     /** The template of the design of the site, else the one of the package. */

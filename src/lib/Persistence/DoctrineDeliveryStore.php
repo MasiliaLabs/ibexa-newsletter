@@ -111,6 +111,26 @@ final readonly class DoctrineDeliveryStore implements DeliveryStore
         return $this->delete('d.campaignId = :id', $campaignId);
     }
 
+    public function latestCampaignFor(int $subscriberId): ?int
+    {
+        $id = $this->em->createQueryBuilder()->select('MAX(d.campaignId)')->from(Delivery::class, 'd')
+            ->where('d.subscriberId = :id')->andWhere('d.status = :sent')
+            ->setParameter('id', $subscriberId)->setParameter('sent', DeliveryStatus::Sent->value)
+            ->getQuery()->getSingleScalarResult();
+
+        return $id === null ? null : (int) $id;
+    }
+
+    public function skipPendingFor(int $subscriberId, string $reason): int
+    {
+        return (int) $this->em->createQueryBuilder()->update(Delivery::class, 'd')
+            ->set('d.status', ':skipped')->set('d.error', ':reason')
+            ->where('d.subscriberId = :id')->andWhere('d.status = :pending')
+            ->setParameter('skipped', DeliveryStatus::Skipped->value)->setParameter('reason', $reason)
+            ->setParameter('id', $subscriberId)->setParameter('pending', DeliveryStatus::Pending->value)
+            ->getQuery()->execute();
+    }
+
     public function skipPending(int $campaignId, string $reason): int
     {
         return (int) $this->em->createQueryBuilder()->update(Delivery::class, 'd')

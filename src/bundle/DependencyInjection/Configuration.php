@@ -34,6 +34,7 @@ final class Configuration extends SiteAccessAware\Configuration
             ->scalarNode('base_url')->info('Where the links of a campaign start from, with the language prefix of the site if it has one ("https://example.org/fr"): a worker has no request to take it from')->end()
             ->scalarNode('summary_fields')->info('Fields, comma separated: the first filled one is the summary of a content in a campaign')->end()
             ->scalarNode('image_fields')->info('Fields, comma separated: the first filled one is the image of a content in a campaign')->end()
+            ->booleanNode('tracking')->info('Openings and clicks may be counted for the campaigns that ask for it. Off by default: turn it on only when the people are told (the consent text says so)')->end()
             ->scalarNode('image_variation')->info('The image variation used in a campaign (default "medium")')->end()
             ->scalarNode('status_template')->info('The page of the links of the mails: has status (success|info|error), title and message')->end()
             ->append($this->rateLimit())
@@ -41,8 +42,24 @@ final class Configuration extends SiteAccessAware\Configuration
 
         // How a campaign goes out: the same for every site (it is about the workers, not about a site).
         $root->append($this->sending());
+        $root->append($this->deliverability());
 
         return $tree;
+    }
+
+    private function deliverability(): ArrayNodeDefinition
+    {
+        $node = (new TreeBuilder('deliverability'))->getRootNode();
+        $node
+            ->addDefaultsIfNotSet()
+            ->info('What the mail provider tells the newsletter (bounces, complaints) at /newsletter/webhook/<provider>')
+            ->children()
+                ->scalarNode('webhook_secret')->defaultValue('')->info('The secret of the webhook (a long random string, in an environment variable). Empty: the webhook is off.')->end()
+                ->integerNode('soft_bounce_limit')->min(1)->defaultValue(3)->info('An address that bounces for now this many times in the days below is refused')->end()
+                ->integerNode('soft_bounce_days')->min(1)->defaultValue(30)->end()
+            ->end();
+
+        return $node;
     }
 
     private function sending(): ArrayNodeDefinition

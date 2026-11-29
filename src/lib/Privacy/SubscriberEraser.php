@@ -8,6 +8,7 @@ use Masilia\IbexaNewsletter\Persistence\ConsentStore;
 use Masilia\IbexaNewsletter\Persistence\DeliveryStore;
 use Masilia\IbexaNewsletter\Persistence\Entity\Subscriber;
 use Masilia\IbexaNewsletter\Persistence\ErasureStore;
+use Masilia\IbexaNewsletter\Persistence\EventStore;
 use Masilia\IbexaNewsletter\Persistence\SubscriberDirectory;
 
 /**
@@ -28,6 +29,7 @@ final readonly class SubscriberEraser
         private ConsentStore $consents,
         private ErasureStore $erasures,
         private ?DeliveryStore $deliveries = null,
+        private ?EventStore $events = null,
     ) {
     }
 
@@ -38,6 +40,7 @@ final readonly class SubscriberEraser
         if ($id !== null) {
             $this->consents->eraseFor($id);
             $this->deliveries?->eraseForSubscriber($id);
+            $this->events?->eraseForSubscriber($id);
         }
         $this->erasures->record($list, $source);
         $this->directory->remove($subscriber);

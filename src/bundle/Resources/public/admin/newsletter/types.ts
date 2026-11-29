@@ -89,6 +89,8 @@ export interface CampaignDto {
     list: string;
     siteaccess: string;
     template: string;
+    /** Openings and clicks are counted (if the site allows it) */
+    track: boolean;
     intro: string | null;
     contents: CampaignContent[];
     status: CampaignStatus;
@@ -136,6 +138,7 @@ export interface CampaignForm {
     list: string;
     siteaccess: string;
     template: string;
+    track: boolean;
     intro: string;
     contents: CampaignContent[];
 }
