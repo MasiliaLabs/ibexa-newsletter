@@ -212,6 +212,18 @@ class Campaign
         return $this->touch();
     }
 
+    /** A campaign that went out takes up again, for the mails that failed. */
+    public function reopen(): self
+    {
+        if ($this->getStatus() !== CampaignStatus::Sent) {
+            throw InvalidCampaignChange::from($this->getStatus(), 'reopened');
+        }
+        $this->status = CampaignStatus::Sending->value;
+        $this->finishedAt = null;
+
+        return $this->touch();
+    }
+
     /** Stops it: what was sent was sent, and nothing more goes out. A campaign that is over cannot be cancelled. */
     public function cancel(?DateTimeImmutable $at = null): self
     {

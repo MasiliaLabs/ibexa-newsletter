@@ -56,7 +56,7 @@ final class DeliveryStoreTest extends TestCase
         $this->people();
 
         self::assertSame(2, $this->deliveries->prepare(1, 'fr'));
-        self::assertSame(['pending' => 2, 'sent' => 0, 'failed' => 0, 'skipped' => 0], $this->deliveries->counts(1));
+        self::assertSame(['pending' => 2, 'sending' => 0, 'sent' => 0, 'failed' => 0, 'skipped' => 0], $this->deliveries->counts(1));
     }
 
     public function testPreparingAgainMakesNoSecondLineForTheSamePerson(): void
@@ -93,7 +93,7 @@ final class DeliveryStoreTest extends TestCase
         $b->markFailed(str_repeat('x', 2000));
         $this->deliveries->save();
 
-        self::assertSame(['pending' => 0, 'sent' => 1, 'failed' => 1, 'skipped' => 0], $this->deliveries->counts(1));
+        self::assertSame(['pending' => 0, 'sending' => 0, 'sent' => 1, 'failed' => 1, 'skipped' => 0], $this->deliveries->counts(1));
         self::assertSame(1000, mb_strlen((string) $this->deliveries->failed(1)[0]->getError()));
         self::assertSame(1, $this->deliveries->failed(1)[0]->getAttempts());
     }
@@ -106,7 +106,7 @@ final class DeliveryStoreTest extends TestCase
         $this->deliveries->save();
 
         self::assertSame(1, $this->deliveries->skipPending(1, 'cancelled'));
-        self::assertSame(['pending' => 0, 'sent' => 1, 'failed' => 0, 'skipped' => 1], $this->deliveries->counts(1));
+        self::assertSame(['pending' => 0, 'sending' => 0, 'sent' => 1, 'failed' => 0, 'skipped' => 1], $this->deliveries->counts(1));
     }
 
     public function testThePersonsLinesGoWithThemAndOthersStay(): void
@@ -137,5 +137,47 @@ final class DeliveryStoreTest extends TestCase
         self::assertCount(3, $this->campaigns->all(CampaignStatus::Scheduled));
         self::assertSame(['due1', 'due2'], array_map(static fn (Campaign $c): string => $c->getName(), $this->campaigns->due(new DateTimeImmutable('2025-01-01'))));
         self::assertSame('due1', $this->campaigns->find((int) $due1->getId())?->getName());
+    }
+
+    public function testOnlyTheFirstToAskGetsALineSoAMailIsNeverWrittenTwice(): void
+    {
+        $this->people();
+        $this->deliveries->prepare(1, 'fr');
+        [$line] = $this->deliveries->pending(1, 1);
+
+        self::assertTrue($this->deliveries->claim($line));
+        self::assertFalse($this->deliveries->claim($line), 'the same batch handled twice');
+        self::assertSame(1, $this->deliveries->counts(1)['sending']);
+        self::assertCount(1, $this->deliveries->pending(1, 5), 'a claimed line is no longer waiting');
+    }
+
+    public function testARetryTakesUpTheFailedWithTriesLeftAndTheOnesLeftSendingButNotTheSent(): void
+    {
+        $this->people();
+        $this->deliveries->prepare(1, 'fr');
+        [$a, $b] = $this->deliveries->pending(1, 5);
+        $this->deliveries->claim($a);
+        $b->markFailed('boom');
+        $this->deliveries->save();
+        $this->deliveries->prepare(2, 'fr');
+        $sent = $this->deliveries->pending(2, 1)[0];
+        $sent->markSent();
+        $this->deliveries->save();
+
+        self::assertSame(2, $this->deliveries->retry(1, 3));
+        self::assertSame(['pending' => 2, 'sending' => 0, 'sent' => 0, 'failed' => 0, 'skipped' => 0], $this->deliveries->counts(1));
+        self::assertSame(1, $this->deliveries->counts(2)['sent'], 'what was sent is not written again');
+    }
+
+    public function testALineThatHasUsedItsTriesStaysFailed(): void
+    {
+        $this->people();
+        $this->deliveries->prepare(1, 'fr');
+        $line = $this->deliveries->pending(1, 1)[0];
+        $line->markFailed('1')->markFailed('2')->markFailed('3');
+        $this->deliveries->save();
+
+        self::assertSame(0, $this->deliveries->retry(1, 3));
+        self::assertSame(1, $this->deliveries->counts(1)['failed']);
     }
 }
