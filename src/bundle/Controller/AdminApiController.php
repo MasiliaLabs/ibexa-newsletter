@@ -56,6 +56,7 @@ final class AdminApiController extends Controller
         return new JsonResponse([
             'canManage' => $this->isGranted(new Attribute('masilia_newsletter', 'manage_subscribers')),
             'canExport' => $this->isGranted(new Attribute('masilia_newsletter', 'export_subscribers')),
+            'canSend' => $this->isGranted(new Attribute('masilia_newsletter', 'send')),
             'items' => $this->lists->all(),
         ]);
     }
