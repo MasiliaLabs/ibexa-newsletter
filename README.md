@@ -77,6 +77,18 @@ A write carries the CSRF token of the admin in the `X-CSRF-Token` header. The mo
 
 An imported person is `pending` (no mail is sent; a confirmation is asked from the admin) unless the administrator attests that every person of the file consented (`"attested": true`): they are then `confirmed`, and the proof of consent says so.
 
+## The admin page
+
+**Admin > Newsletter** (for who has `view_subscribers`) has two tabs, built with the components of `masilia/ibexa-admin-kit`:
+
+- **Subscribers**: a filter bar (search an address or a name, a list, a status), the table with its pages, and per person: edit (name, list), ask again to confirm (pending only), delete (with a confirmation). **Import a CSV** reads the file first and says what it holds (new, already there, repeated, lines that cannot be used with their line number); nothing is written until you confirm, and you can attest that everyone consented. **Export a CSV** downloads what the filters show.
+- **Lists**: the lists with their counts (a click on the number shows their people), make, rename, delete an empty one.
+
+What the user may do depends on the policies; buttons they may not use are not drawn. To set it up in the host (after the routes of the API above):
+
+1. In `config/packages/bazinga_js_translation.yaml`, add `masilia_ibexa_newsletter` to `active_domains`; then `php bin/console bazinga:js-translation:dump public/assets --merge-domains`.
+2. `php bin/console cache:clear`, then `php bin/console ibexa:encore:compile` (the entries are in `Resources/encore/ibexa.config.js`). The page route `masilia.ibexa_newsletter.list` is in the same `routing_admin.yaml`.
+
 ## Coming from `masilia/ibexa-blocks`
 
 The newsletter of `masilia/ibexa-blocks` (up to 0.9) is this package, with the same table (`app_subscriber`, adopted by the migrations: nothing is moved or made twice), the same URLs, and the same behaviour.

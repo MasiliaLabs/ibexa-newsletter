@@ -1,9 +1,15 @@
-# The API of the pages of the newsletter in the admin. Import it from the routes of the application:
+# The page of the newsletter in the admin, and the API it talks to. Import them from the routes of the application:
 #
 #     masilia_ibexa_newsletter_admin:
 #         resource: '@MasiliaIbexaNewsletterBundle/Resources/config/routing_admin.yaml'
 #
 # No /admin prefix here (the siteaccess gives it), and only the siteaccesses of the admin group match.
+masilia_ibexa_newsletter_admin_page:
+    resource: '../../Controller/NewsletterController.php'
+    type: attribute
+    defaults:
+        siteaccess_group_whitelist: '%admin_group_name%'
+
 masilia_ibexa_newsletter_admin:
     resource: '../../Controller/AdminApiController.php'
     type: attribute
