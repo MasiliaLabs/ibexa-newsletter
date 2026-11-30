@@ -1,4 +1,4 @@
-{# The newsletter page is a React application: it loads its data from the JSON API. It sits in the container of the admin lists (their width, margins and card). #}
+{# The newsletter page is a React application: it loads its data from the JSON API. #}
 {% extends '@ibexadesign/masilia_kit/page.html.twig' %}
 
 {% trans_default_domain 'masilia_ibexa_newsletter' %}
@@ -6,7 +6,6 @@
 {% set kit_title = 'ui.title'|trans %}
 {% set kit_entry = 'masilia-newsletter-react' %}
 {% set kit_body_class = 'masilia-newsletter-view' %}
-{% set kit_container = true %}
 {% set kit_root = {
     id: 'masilia-newsletter-root',
     data: {

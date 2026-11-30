@@ -59,7 +59,7 @@ final class CampaignSenderTest extends TestCase
         $this->campaigns = new DoctrineCampaignStore($this->em);
         $this->deliveries = new DoctrineDeliveryStore($this->em);
         $this->subscribers = new DoctrineSubscriberStore($this->em);
-        $this->sender = $this->sender(['@MasiliaIbexaNewsletter/emails/newsletter/campaign.html.twig' => '<p>{{ subject }}</p><a href="{{ unsubscribe_url }}">Leave</a>']);
+        $this->sender = $this->sender(['@ibexadesign/emails/newsletter/campaign.html.twig' => '<p>{{ subject }}</p><a href="{{ unsubscribe_url }}">Leave</a>']);
     }
 
     /** @param array<string, string> $templates */

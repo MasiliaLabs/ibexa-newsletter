@@ -627,6 +627,41 @@
         <target>Réessayer les envois de « %name% » en échec</target>
         <note>key: action.campaign.retry</note>
       </trans-unit>
+      <trans-unit id="action.campaign.more" resname="action.campaign.more">
+        <source>More actions for “%name%”</source>
+        <target>Autres actions pour « %name% »</target>
+        <note>key: action.campaign.more</note>
+      </trans-unit>
+      <trans-unit id="menu.campaign.test" resname="menu.campaign.test">
+        <source>Send a test</source>
+        <target>Envoyer un test</target>
+        <note>key: menu.campaign.test</note>
+      </trans-unit>
+      <trans-unit id="menu.campaign.schedule" resname="menu.campaign.schedule">
+        <source>Schedule</source>
+        <target>Programmer</target>
+        <note>key: menu.campaign.schedule</note>
+      </trans-unit>
+      <trans-unit id="menu.campaign.unschedule" resname="menu.campaign.unschedule">
+        <source>Take back the date</source>
+        <target>Retirer la date</target>
+        <note>key: menu.campaign.unschedule</note>
+      </trans-unit>
+      <trans-unit id="menu.campaign.report" resname="menu.campaign.report">
+        <source>Report</source>
+        <target>Rapport</target>
+        <note>key: menu.campaign.report</note>
+      </trans-unit>
+      <trans-unit id="menu.campaign.cancel" resname="menu.campaign.cancel">
+        <source>Cancel the sending</source>
+        <target>Annuler l’envoi</target>
+        <note>key: menu.campaign.cancel</note>
+      </trans-unit>
+      <trans-unit id="menu.campaign.delete" resname="menu.campaign.delete">
+        <source>Delete</source>
+        <target>Supprimer</target>
+        <note>key: menu.campaign.delete</note>
+      </trans-unit>
       <trans-unit id="action.campaign.report" resname="action.campaign.report">
         <source>Report of “%name%”</source>
         <target>Rapport de « %name% »</target>
