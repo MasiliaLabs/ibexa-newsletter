@@ -78,8 +78,9 @@ masilia_ibexa_newsletter:
             list_id: default                     # sites that give the same one share their subscribers
             consent_text: 'I agree to receive the newsletter of Acme'   # what the visitor is told: kept as the proof of their consent
             consent_version: '1'                 # change it when the text changes
-            confirmation_template: emails/subscription_confirmation.html.twig   # relative to the templates of the theme
-            status_template: emails/subscription_status.html.twig
+            mail_tokens:                         # the look of the mails and pages of this site, one value at a time (see Front office templates)
+                primary: '#0a7b5c'
+                logo_url: 'https://example.org/logo.png'
             rate_limit:
                 subscribe: { limit: 5, interval: '1 minute' }     # needs symfony/rate-limiter
             tracking: false                     # allow counting openings and clicks (see Measuring)
@@ -88,6 +89,46 @@ masilia_ibexa_newsletter:
 ```
 
 `php bin/console debug:config masilia_ibexa_newsletter` shows what is set.
+
+## Front office templates
+
+Everything a visitor sees comes from templates the package ships in its `standard` theme (`src/bundle/Resources/views/themes/standard/`), the fallback of every design of Ibexa's design engine. A project changes one in two ways, from the lightest.
+
+| Template (under `templates/themes/<design>/`) | What it is | Variables |
+| --- | --- | --- |
+| `emails/newsletter/campaign.html.twig` (+ `campaign.txt.twig`, the text version) | the mail of a campaign | `campaign`, `subject`, `preheader`, `intro_paragraphs`, `items`, `subscriber`, `list_name`, `unsubscribe_url`, `tokens` |
+| `emails/subscription_confirmation.html.twig` | the mail that asks to confirm an address | `subscriber`, `confirmUrl`, `tokens` |
+| `emails/subscription_status.html.twig` | the page after a click on a link of a mail | `status` (`success`, `info`, `error`), `title`, `message`, `tokens` |
+| `emails/unsubscribe_confirm.html.twig` | the page that asks to confirm a departure | `title`, `message`, `button`, `tokens` |
+| `modals/subscribe-popup.twig` | the subscribe window (a native `<dialog>`) | none: it asks `masilia_newsletter()` |
+
+**1. Change the look of a site: the tokens.** A mail client ignores CSS variables, so the templates write the look of the site in their inline styles. The look is the `mail_tokens` of the settings, per site, one value at a time (a site that changes `primary` keeps the other tokens of its group or of `default`):
+
+| Token | What it is | Default |
+| --- | --- | --- |
+| `primary` | the brand colour: header, buttons | `#1f4e79` |
+| `primary_contrast` | what is written on the brand colour | `#ffffff` |
+| `text`, `muted` | the body text, the small print | `#1f2937`, `#6b7280` |
+| `background`, `surface` | behind the mail, the card that holds it | `#f3f4f6`, `#ffffff` |
+| `link` | the links | the `primary` |
+| `font_family` | font names and commas, a generic family at the end | system fonts |
+| `radius` | the rounding, 0 to 32 (px) | `8px` |
+| `logo_url` | an `https` address; none: the name of the site is the header | none |
+
+```yaml
+masilia_ibexa_newsletter:
+    system:
+        site_group:                 # the default look of the sites of this group
+            mail_tokens: { primary: '#191761', font_family: 'Inter, Arial, sans-serif' }
+        africa_integrates_group:    # one site changes only what differs (the group `<identifier>_group` of a site of masilia/ibexa-sites, or a siteaccess)
+            mail_tokens: { primary: '#0a7b5c', logo_url: 'https://africa.example.org/logo.png' }
+```
+
+A value that is not a `#rgb` / `#rrggbb` colour, a plain font list, a radius or an `https` address is ignored (the default stays): nothing a project writes can inject CSS or HTML. The campaign is made in the scope of its site, so its mail wears that site's tokens; the admin preview shows them. The window wears them as CSS variables (`--masilia-newsletter-*`), which a theme may also set in its own CSS.
+
+**2. Replace a template altogether.** Write the same path under `templates/themes/<design>/`: the design engine finds it before the package's (a design overrides it for itself and the designs below it). Nothing in the configuration names a template, and a campaign has none of its own.
+
+**The subscribe window.** It is a native `<dialog>` with a plain script and a plain stylesheet (`bundles/masiliaibexanewsletter/front/`, installed by `assets:install`): no build, no dependency, whatever the theme. Any element with `data-masilia-newsletter-open` opens it (`<button data-masilia-newsletter-open>Subscribe</button>`). The layout of the design includes it from its `modals` block, which `masilia/ibexa-blocks` leaves empty (`{% block modals %}{% include "@ibexadesign/modals/subscribe-popup.twig" ignore missing %}{% endblock %}`); it shows nothing on a site that has not turned the newsletter on. `masilia_newsletter()` gives a template `enabled`, `siteName`, `listName`, `consentText`, `subscribeUrl` and `tokens`.
 
 ## Subscribers, lists and consent
 
@@ -201,9 +242,9 @@ The skill tells it to draft, preview, test, and send only on an explicit go-ahea
 
 ## Campaigns: how a mail goes out
 
-A campaign has a name, a subject, an introduction (plain text, in paragraphs), Ibexa contents, a list, the siteaccess it speaks for, and a template. It is `draft`, `scheduled`, `sending`, `sent` or `cancelled`; only a draft or a scheduled one can be changed.
+A campaign has a name, a subject, an introduction (plain text, in paragraphs), Ibexa contents, a list and the siteaccess it speaks for. It is `draft`, `scheduled`, `sending`, `sent` or `cancelled`; only a draft or a scheduled one can be changed.
 
-- **Rendering.** The mail is made in the scope of the campaign's siteaccess: its sender (`from_address`), its design, its languages. The template is `emails/newsletter/campaign.html.twig`, found through the design engine: the package ships its own in the `standard` theme (`Resources/views/themes/standard/`, the fallback of every design), so a design overrides it by writing the same path in its own `templates/themes/<design>/` (`campaign.txt.twig` next to it is the text version, else the text is made of the HTML). The confirmation page of an unsubscribe is `emails/unsubscribe_confirm.html.twig`, the same way. It gets `campaign`, `subject`, `preheader`, `intro_paragraphs`, `items` (each: `title`, `summary`, `image`, `url`, and the Ibexa `content`), `subscriber`, `list_name` and `unsubscribe_url`. A content that is not published, is hidden or is gone is left out. Contents are not rendered through the views of the site (they need a request, and a worker has none): the template draws the items. The links of the mail (the one that leaves the list, the tracking, and the contents) are on the site that serves them, with its host and language prefix as Ibexa resolves them for the siteaccess: nothing to configure, and the same from the admin and from a worker. The scheme (`https`) is the one of the router's context: set `framework.router.default_uri` (e.g. `DEFAULT_URI=https://example.org`) in production, since a worker has no request to tell it. Settings of the siteaccess: `summary_fields`, `image_fields`, `image_variation`.
+- **Rendering.** The mail is made in the scope of the campaign's siteaccess: its sender (`from_address`), its design, its languages. The template is always `emails/newsletter/campaign.html.twig`, found through the design engine (see Front office templates: the colours of the site are its `mail_tokens`, and a design replaces the template by writing the same path; `campaign.txt.twig` next to it is the text version, else the text is made of the HTML). It gets `campaign`, `subject`, `preheader`, `intro_paragraphs`, `items` (each: `title`, `summary`, `image`, `url`, and the Ibexa `content`), `subscriber`, `list_name`, `unsubscribe_url` and `tokens`. A content that is not published, is hidden or is gone is left out. Contents are not rendered through the views of the site (they need a request, and a worker has none): the template draws the items. The links of the mail (the one that leaves the list, the tracking, and the contents) are on the site that serves them, with its host and language prefix as Ibexa resolves them for the siteaccess: nothing to configure, and the same from the admin and from a worker. The scheme (`https`) is the one of the router's context: set `framework.router.default_uri` (e.g. `DEFAULT_URI=https://example.org`) in production, since a worker has no request to tell it. Settings of the siteaccess: `summary_fields`, `image_fields`, `image_variation`.
 - **Sending.** `queue()` marks the campaign as going out and queues `SendCampaign`; that lists the people (the confirmed ones of the list, one line each, never two for a person), then `SendBatch` messages write to them `sending.batch_size` at a time, at `sending.messages_per_minute` (the next batch waits). Each mail is claimed before it is written, so a batch handled twice, or by two workers, writes it once. A person who left in the meantime is skipped. A mail that failed keeps its reason and is tried again by `retry` (up to `sending.max_attempts`). The mails carry `List-Unsubscribe` and the one-click `List-Unsubscribe-Post`.
 - **Workers.** Route the messages to a transport, or they are handled at once in the process that queued them (and the log says so):
 
@@ -228,7 +269,7 @@ The newsletter of `masilia/ibexa-blocks` (up to 0.9) is this package, with the s
 - **Settings:** `masilia_ibexa_blocks.newsletter.*`, `masilia_ibexa_blocks.rate_limit.subscribe` and `masilia_ibexa_blocks.forms.from_address` are not read any more (and `masilia/ibexa-blocks` 0.11 refuses the first two): move them to `masilia_ibexa_newsletter`.
 - **Routes:** `api_subscribe`, `subscription_confirm`, `subscription_unsubscribe` and `subscription_unsubscribe_confirmed` are now `masilia_ibexa_newsletter_subscribe`, `…_confirm`, `…_unsubscribe` and `…_unsubscribe_confirmed`. The URLs are the same.
 - **Contract:** `Masilia\Contracts\IbexaBlocks\Subscribers` is `Masilia\Contracts\IbexaNewsletter\Subscribers`.
-- **Templates** of the theme (the confirmation mail, the status page, the page that asks to unsubscribe) work as they did.
+- **Templates:** the confirmation mail, the status page and the page that asks to unsubscribe are found at fixed paths (see Front office templates); the package now ships a default for each, and the subscribe window.
 
 ## Support and contributing
 

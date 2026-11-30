@@ -156,8 +156,6 @@ export const DEFAULTS: Readonly<Record<string, string>> = {
     'campaign.intro.intro': '5000 characters at most.',
     'campaign.track': 'Count openings and clicks',
     'campaign.track.hint': 'Only if the site allows it (the setting “tracking”: the people must have been told). A mail client that loads images by itself counts as an opening.',
-    'campaign.template': 'Template',
-    'campaign.template.hint': 'Under emails/, ending in .html.twig. Leave it as it is unless your theme brings its own.',
     'campaign.contents': 'Contents',
     'campaign.contents.hint': 'Shown in this order, each with its title, a few words, its image and a link.',
     'campaign.contents.empty': 'No content yet.',

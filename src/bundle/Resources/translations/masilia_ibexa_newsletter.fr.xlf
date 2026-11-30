@@ -772,16 +772,6 @@
         <target>Seulement si le site l’autorise (le réglage « tracking » : les personnes doivent en avoir été informées). Une messagerie qui charge les images d’elle-même compte comme une ouverture.</target>
         <note>key: campaign.track.hint</note>
       </trans-unit>
-      <trans-unit id="campaign.template" resname="campaign.template">
-        <source>Template</source>
-        <target>Gabarit</target>
-        <note>key: campaign.template</note>
-      </trans-unit>
-      <trans-unit id="campaign.template.hint" resname="campaign.template.hint">
-        <source>Under emails/, ending in .html.twig. Leave it as it is unless your theme brings its own.</source>
-        <target>Sous emails/, se terminant par .html.twig. Laissez-le tel quel sauf si votre thème apporte le sien.</target>
-        <note>key: campaign.template.hint</note>
-      </trans-unit>
       <trans-unit id="campaign.contents" resname="campaign.contents">
         <source>Contents</source>
         <target>Contenus</target>

@@ -45,7 +45,7 @@ final class DashboardTest extends TestCase
 
     public function testACampaignsNumbersAndRatesAreOfTheMailsSent(): void
     {
-        $campaign = (new Campaign('May', 'S', 'fr', 'site'))->edit('May', 'S', null, 'fr', 'site', Campaign::DEFAULT_TEMPLATE, null, [], true);
+        $campaign = (new Campaign('May', 'S', 'fr', 'site'))->edit('May', 'S', null, 'fr', 'site', null, [], true);
         $this->campaigns->add($campaign);
         $id = (int) $campaign->getId();
         for ($i = 1; $i <= 10; ++$i) {

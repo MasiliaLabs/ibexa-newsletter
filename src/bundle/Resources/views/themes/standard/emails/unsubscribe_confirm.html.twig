@@ -1,22 +1,28 @@
 {#
  The page that asks to confirm an unsubscribe, shown by the link of a mail. The link only shows this page: a mail scanner or a link
  preview that opens it must not unsubscribe anyone, so the change is made by the button, which posts to the same address.
- A theme writes its own as emails/unsubscribe_confirm.html.twig (it gets: title, message, button).
+ The colours, the font and the logo are the `mail_tokens` of the newsletter settings; to change the page altogether, write
+ emails/unsubscribe_confirm.html.twig in the theme of the design.
+
+ Variables: title, message, button, tokens.
 #}
+{%- set t = tokens -%}
+{%- set site = masilia_newsletter().siteName -%}
 <!doctype html>
-<html lang="{{ app.request.locale|replace({'_': '-'}) }}">
+<html lang="{{ app.request.locale|default('en')|replace({'_': '-'}) }}">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="robots" content="noindex, nofollow">
     <title>{{ title }}</title>
 </head>
-<body style="font-family: system-ui, sans-serif; display: flex; min-height: 100vh; align-items: center; justify-content: center; margin: 0; padding: 20px;">
-    <main style="max-width: 28rem; text-align: center;">
-        <h1>{{ title }}</h1>
-        <p>{{ message }}</p>
+<body style="margin:0;padding:20px;min-height:100vh;box-sizing:border-box;display:flex;align-items:center;justify-content:center;background:{{ t.background }};font-family:{{ t.fontFamily }};color:{{ t.text }};">
+    <main style="width:100%;max-width:30rem;background:{{ t.surface }};border-radius:{{ t.radius }};border-top:6px solid {{ t.primary }};padding:40px 32px;text-align:center;box-sizing:border-box;">
+        {% if t.logoUrl %}<img src="{{ t.logoUrl }}" alt="{{ site }}" height="36" style="display:block;margin:0 auto 24px auto;height:36px;width:auto;border:0;">{% else %}<p style="margin:0 0 24px 0;font-size:14px;font-weight:600;color:{{ t.muted }};">{{ site }}</p>{% endif %}
+        <h1 style="margin:0 0 12px 0;font-size:24px;line-height:1.3;">{{ title }}</h1>
+        <p style="margin:0 0 28px 0;font-size:16px;line-height:1.6;">{{ message }}</p>
         <form method="post" action="">
-            <button type="submit" style="padding: .6rem 1.4rem; font-size: 1rem; cursor: pointer;">{{ button }}</button>
+            <button type="submit" style="padding:12px 28px;background:{{ t.primary }};color:{{ t.primaryContrast }};border:0;border-radius:{{ t.radius }};font-family:inherit;font-size:15px;font-weight:600;cursor:pointer;">{{ button }}</button>
         </form>
     </main>
 </body>

@@ -73,7 +73,6 @@ export function campaignBody(form: CampaignForm): Record<string, unknown> {
         preheader: form.preheader.trim(),
         list: form.list,
         siteaccess: form.siteaccess,
-        template: form.template.trim(),
         track: form.track,
         intro: form.intro.trim(),
         contents: form.contents.map((content) => content.id),

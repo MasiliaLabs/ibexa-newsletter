@@ -13,9 +13,10 @@ use PHPUnit\Framework\TestCase;
 
 final class CampaignAdminTest extends TestCase
 {
-    private function world(int $confirmAbove = 1000): CampaignWorld
+    /** @param bool $mailTemplate false: the design has no mail template at all, so no campaign can be made into a mail */
+    private function world(int $confirmAbove = 1000, bool $mailTemplate = true): CampaignWorld
     {
-        return new CampaignWorld($this->createStub(ContentService::class), $confirmAbove);
+        return new CampaignWorld($this->createStub(ContentService::class), $confirmAbove, mailTemplate: $mailTemplate);
     }
 
     private function refused(callable $call, int $status): AdminError
@@ -47,11 +48,11 @@ final class CampaignAdminTest extends TestCase
     public function testEveryFieldThatIsWrongIsSaidWithItsPath(): void
     {
         $world = $this->world();
-        $bad = ['name' => ' ', 'subject' => str_repeat('x', 256), 'list' => 'nope', 'siteaccess' => 'admin', 'template' => '../../etc/passwd', 'intro' => str_repeat('x', 5001)];
+        $bad = ['name' => ' ', 'subject' => str_repeat('x', 256), 'list' => 'nope', 'siteaccess' => 'admin', 'intro' => str_repeat('x', 5001)];
 
         $error = $this->refused(static fn () => $world->admin->create($bad), 422);
 
-        self::assertSame(['name', 'subject', 'siteaccess', 'template', 'intro'], array_column($error->problems, 'path'), 'the list is the site\'s: with no valid site there is none to refuse');
+        self::assertSame(['name', 'subject', 'siteaccess', 'intro'], array_column($error->problems, 'path'), 'the list is the site\'s: with no valid site there is none to refuse');
     }
 
     public function testACampaignGoesToTheListOfItsSiteAndAnotherListIsRefused(): void
@@ -83,15 +84,15 @@ final class CampaignAdminTest extends TestCase
         self::assertSame([['name' => 'site', 'list' => 'fr'], ['name' => 'site_fr', 'list' => 'fr']], $this->world()->admin->sites());
     }
 
-    public function testTheTemplateStaysUnderEmailsAndEndsInHtmlTwig(): void
+    public function testACampaignHasNoTemplateOfItsOwnAndTheFieldIsIgnored(): void
     {
         $world = $this->world();
-        foreach (['emails/../secret.html.twig', '/etc/x.html.twig', 'emails/x.php', 'other/x.html.twig', 'emails/a b.html.twig'] as $template) {
-            $this->refused(static fn () => $world->admin->create(['template' => $template] + CampaignWorld::valid()), 422);
-        }
-        $ok = $world->admin->create(['template' => 'emails/newsletter/special.html.twig'] + CampaignWorld::valid());
-        self::assertSame('emails/newsletter/special.html.twig', $ok->getTemplate());
-        self::assertSame('emails/newsletter/campaign.html.twig', $world->admin->create(['template' => ''] + CampaignWorld::valid())->getTemplate());
+
+        // A template path in the form (an old client, a forged request) is not read: the mail is the one of the design, by its fixed path.
+        $campaign = $world->admin->create(['template' => '../../etc/passwd'] + CampaignWorld::valid());
+
+        self::assertArrayNotHasKey('template', $world->admin->view($campaign));
+        self::assertStringContainsString('<p>News of May</p>', $world->admin->preview((int) $campaign->getId())['html']);
     }
 
     public function testACampaignIsEditedWhileItHasNotStartedAndNotAfter(): void
@@ -120,8 +121,9 @@ final class CampaignAdminTest extends TestCase
         self::assertSame('news@example.org', $preview['from']);
         self::assertSame(0, $world->mailer->sent);
 
-        $other = (int) $world->admin->create(['template' => 'emails/missing.html.twig'] + CampaignWorld::valid())->getId();
-        $this->refused(static fn () => $world->admin->preview($other), 422);
+        $broken = $this->world(mailTemplate: false);
+        $other = (int) $broken->admin->create(CampaignWorld::valid())->getId();
+        $this->refused(static fn () => $broken->admin->preview($other), 422);
     }
 
     public function testATestGoesToTheAddressesGivenAndABadAddressIsRefusedWithItsPath(): void
@@ -194,8 +196,8 @@ final class CampaignAdminTest extends TestCase
 
     public function testACampaignThatCannotBeMadeIsNotSent(): void
     {
-        $world = $this->world();
-        $id = (int) $world->admin->create(['template' => 'emails/missing.html.twig'] + CampaignWorld::valid())->getId();
+        $world = $this->world(mailTemplate: false);
+        $id = (int) $world->admin->create(CampaignWorld::valid())->getId();
         $world->confirmed('a@example.org');
 
         $this->refused(static fn () => $world->admin->send($id, 1, null), 422);

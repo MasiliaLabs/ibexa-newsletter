@@ -69,7 +69,7 @@ final class CampaignRendererTest extends TestCase
 
     private function campaign(): Campaign
     {
-        return (new Campaign('May', 'News of May', 'fr', 'site_fr'))->edit('May', 'News of May', 'A preheader', 'fr', 'site_fr', Campaign::DEFAULT_TEMPLATE, "First paragraph.\n\nSecond <b>one</b>.", [7, 8]);
+        return (new Campaign('May', 'News of May', 'fr', 'site_fr'))->edit('May', 'News of May', 'A preheader', 'fr', 'site_fr', "First paragraph.\n\nSecond <b>one</b>.", [7, 8]);
     }
 
     private const array PACKAGE = ['@ibexadesign/emails/newsletter/campaign.html.twig' => '<h1>{{ subject }}</h1>{% for p in intro_paragraphs %}<p>{{ p }}</p>{% endfor %}{% for i in items %}<a href="{{ i.url }}">{{ i.title }}</a>{{ i.summary }}{% endfor %}<a href="{{ unsubscribe_url }}">Leave {{ list_name }}</a>'];
@@ -107,7 +107,7 @@ final class CampaignRendererTest extends TestCase
         $stores = new InMemoryStores();
         $ada = (new Subscriber())->setEmail('ada@example.org')->setListId('fr')->setConfirmed(true);
         $stores->add($ada);
-        $africa = $this->campaign()->edit('May', 'News', null, 'fr', 'africa', Campaign::DEFAULT_TEMPLATE, null, []);
+        $africa = $this->campaign()->edit('May', 'News', null, 'fr', 'africa', null, []);
 
         $mine = $this->renderer(self::PACKAGE, [], $stores)->render($africa, $ada);
 
@@ -153,7 +153,7 @@ final class CampaignRendererTest extends TestCase
         $stores = new InMemoryStores();
         $ada = (new Subscriber())->setEmail('ada@example.org')->setListId('fr')->setConfirmed(true);
         $stores->add($ada);
-        $tracked = $this->campaign()->edit('May', 'News', null, 'fr', 'site_fr', Campaign::DEFAULT_TEMPLATE, null, [7], true);
+        $tracked = $this->campaign()->edit('May', 'News', null, 'fr', 'site_fr', null, [7], true);
         $untracked = $this->campaign();
         $on = ['masilia_ibexa_newsletter:tracking' => true];
 

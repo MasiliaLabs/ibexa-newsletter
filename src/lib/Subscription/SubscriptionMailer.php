@@ -20,6 +20,9 @@ use Twig\Environment;
  */
 final readonly class SubscriptionMailer
 {
+    /** The confirmation mail, through the design engine: a design overrides it by writing this path in its theme. It gets `subscriber` and `confirmUrl`. */
+    public const string TEMPLATE = 'emails/subscription_confirmation.html.twig';
+
     public function __construct(
         private MailerInterface $mailer,
         private Environment $twig,
@@ -37,9 +40,10 @@ final readonly class SubscriptionMailer
             ->from(new Address($this->settings()->fromAddress))
             ->to(new Address($subscriber->getEmail()))
             ->subject($this->settings()->subject)
-            ->html($this->twig->render('@ibexadesign/'.ltrim($this->settings()->confirmationTemplate, '/'), [
+            ->html($this->twig->render('@ibexadesign/'.self::TEMPLATE, [
                 'subscriber' => $subscriber,
                 'confirmUrl' => $confirmUrl,
+                'tokens' => $this->settings()->mailTokens,
             ])));
     }
 

@@ -15,7 +15,7 @@ use Twig\Environment;
 
 /**
  * Makes the mail of a campaign for a person, in the scope of the siteaccess that the campaign names: its sender, its design, its
- * languages. The template is the campaign's (under the design of the site, else the one of the package); it gets the campaign, the
+ * languages. The template is always `emails/newsletter/campaign.html.twig`, found through the design engine (a design overrides it by that path); it gets the campaign, the
  * contents made ready, the person and the link that unsubscribes them. A template with the same name ending in `.txt.twig` is the
  * text version; without one the text is made of the HTML.
  *
@@ -23,6 +23,12 @@ use Twig\Environment;
  */
 final readonly class CampaignRenderer
 {
+    /** The mail of a campaign, under the design engine: a design overrides it by writing this path in its theme. */
+    public const string TEMPLATE = 'emails/newsletter/campaign.html.twig';
+
+    /** Its text version, when there is one; without it the text is made of the HTML. */
+    public const string TEXT_TEMPLATE = 'emails/newsletter/campaign.txt.twig';
+
     /** What a preview shows in place of the link of a person. */
     public const string PREVIEW_UNSUBSCRIBE = '#unsubscribe-link-of-each-person';
 
@@ -52,7 +58,7 @@ final readonly class CampaignRenderer
         }
 
         $unsubscribeUrl = $subscriber instanceof Subscriber ? $this->unsubscribeUrl($subscriber, $campaign->getSiteaccess(), (int) $campaign->getId()) : self::PREVIEW_UNSUBSCRIBE;
-        $html = $this->twig->render($this->template($campaign->getTemplate()), [
+        $html = $this->twig->render($this->template(), [
             'campaign' => $campaign,
             'subject' => $campaign->getSubject(),
             'preheader' => $campaign->getPreheader(),
@@ -61,9 +67,10 @@ final readonly class CampaignRenderer
             'subscriber' => $subscriber,
             'list_name' => $settings->listName,
             'unsubscribe_url' => $unsubscribeUrl,
+            'tokens' => $settings->mailTokens,
         ]);
 
-        $text = $this->text($campaign->getTemplate(), $html, $unsubscribeUrl);
+        $text = $this->text($html, $unsubscribeUrl);
         // Counted only when the site allows it, the campaign asks for it, and the mail is a real one (a preview or a test is not counted).
         if ($subscriber instanceof Subscriber && $subscriber->getId() !== null && $campaign->isTracking() && $settings->tracking && $this->tracking instanceof TrackingLinks) {
             $html = $this->tracking->decorate($html, (int) $campaign->getId(), $subscriber->getId(), $this->sites->for($campaign->getSiteaccess()), [explode('?', $unsubscribeUrl)[0]]);
@@ -79,17 +86,15 @@ final readonly class CampaignRenderer
     }
 
     /** The template through the design engine: the design of the site first, then its fallbacks, down to the `standard` theme where the package puts its own. */
-    private function template(string $name): string
+    private function template(): string
     {
-        return $this->twig->load('@ibexadesign/'.ltrim($name, '/'))->getTemplateName();
+        return $this->twig->load('@ibexadesign/'.self::TEMPLATE)->getTemplateName();
     }
 
-    private function text(string $template, string $html, string $unsubscribeUrl): string
+    private function text(string $html, string $unsubscribeUrl): string
     {
-        $name = ltrim($template, '/');
-        $textName = preg_replace('/\.html\.twig$/', '.txt.twig', $name);
-        if ($textName !== null && $textName !== $name && $this->twig->getLoader()->exists('@ibexadesign/'.$textName)) {
-            return trim($this->twig->render('@ibexadesign/'.$textName, ['unsubscribe_url' => $unsubscribeUrl]));
+        if ($this->twig->getLoader()->exists('@ibexadesign/'.self::TEXT_TEMPLATE)) {
+            return trim($this->twig->render('@ibexadesign/'.self::TEXT_TEMPLATE, ['unsubscribe_url' => $unsubscribeUrl]));
         }
 
         return HtmlToText::convert($html);

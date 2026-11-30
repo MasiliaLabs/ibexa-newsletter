@@ -1,0 +1,75 @@
+<?xml version="1.0" encoding="utf-8"?>
+<xliff xmlns="urn:oasis:names:tc:xliff:document:1.2" version="1.2">
+  <file source-language="en" target-language="fr" datatype="plaintext" original="file.ext">
+    <body>
+      <trans-unit id="1" resname="Confirm your subscription">
+        <source>Confirm your subscription</source>
+        <target>Confirmez votre inscription</target>
+      </trans-unit>
+      <trans-unit id="2" resname="Hello%name%,">
+        <source>Hello%name%,</source>
+        <target>Bonjour%name%,</target>
+      </trans-unit>
+      <trans-unit id="3" resname="Thank you for subscribing. Please confirm your email address with the button below.">
+        <source>Thank you for subscribing. Please confirm your email address with the button below.</source>
+        <target>Merci de votre inscription. Confirmez votre adresse e-mail avec le bouton ci-dessous.</target>
+      </trans-unit>
+      <trans-unit id="4" resname="Confirm my subscription">
+        <source>Confirm my subscription</source>
+        <target>Confirmer mon inscription</target>
+      </trans-unit>
+      <trans-unit id="5" resname="If the button does not work, copy this link into your browser:">
+        <source>If the button does not work, copy this link into your browser:</source>
+        <target>Si le bouton ne fonctionne pas, copiez ce lien dans votre navigateur :</target>
+      </trans-unit>
+      <trans-unit id="6" resname="If you did not ask for this, you can ignore this mail: nobody is subscribed until the link is used.">
+        <source>If you did not ask for this, you can ignore this mail: nobody is subscribed until the link is used.</source>
+        <target>Si vous n’êtes pas à l’origine de cette demande, ignorez ce message : personne n’est inscrit tant que le lien n’a pas été utilisé.</target>
+      </trans-unit>
+      <trans-unit id="7" resname="Back to the site">
+        <source>Back to the site</source>
+        <target>Retour au site</target>
+      </trans-unit>
+      <trans-unit id="8" resname="Stay informed">
+        <source>Stay informed</source>
+        <target>Restez informé</target>
+      </trans-unit>
+      <trans-unit id="9" resname="Subscribe to %list% and get it by email.">
+        <source>Subscribe to %list% and get it by email.</source>
+        <target>Abonnez-vous à %list% et recevez-la par e-mail.</target>
+      </trans-unit>
+      <trans-unit id="10" resname="Email address">
+        <source>Email address</source>
+        <target>Adresse e-mail</target>
+      </trans-unit>
+      <trans-unit id="11" resname="Name (optional)">
+        <source>Name (optional)</source>
+        <target>Nom (facultatif)</target>
+      </trans-unit>
+      <trans-unit id="12" resname="I agree to receive this newsletter.">
+        <source>I agree to receive this newsletter.</source>
+        <target>J’accepte de recevoir cette lettre d’information.</target>
+      </trans-unit>
+      <trans-unit id="13" resname="Subscribe">
+        <source>Subscribe</source>
+        <target>S’abonner</target>
+      </trans-unit>
+      <trans-unit id="14" resname="Close">
+        <source>Close</source>
+        <target>Fermer</target>
+      </trans-unit>
+      <trans-unit id="15" resname="Sending…">
+        <source>Sending…</source>
+        <target>Envoi…</target>
+      </trans-unit>
+      <trans-unit id="16" resname="Please enter a valid email address and accept the conditions.">
+        <source>Please enter a valid email address and accept the conditions.</source>
+        <target>Saisissez une adresse e-mail valide et acceptez les conditions.</target>
+      </trans-unit>
+      <trans-unit id="17" resname="Something went wrong. Please try again later.">
+        <source>Something went wrong. Please try again later.</source>
+        <target>Une erreur est survenue. Réessayez plus tard.</target>
+      </trans-unit>
+    </body>
+  </file>
+</xliff>

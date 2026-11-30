@@ -69,7 +69,7 @@ final class CampaignWorld
 
     private readonly DoctrineSubscriberDirectory $directory;
 
-    public function __construct(ContentService $contents, int $confirmAbove = 1000, ?NewsletterAccess $access = null, array $sites = ['site' => 'fr', 'site_fr' => 'fr'], array $fallbacks = [])
+    public function __construct(ContentService $contents, int $confirmAbove = 1000, ?NewsletterAccess $access = null, array $sites = ['site' => 'fr', 'site_fr' => 'fr'], array $fallbacks = [], bool $mailTemplate = true)
     {
         $this->em = TestDatabase::entityManager();
         $this->sites = new FakeSiteLists($sites, $fallbacks);
@@ -97,7 +97,7 @@ final class CampaignWorld
                 return new RequestContext();
             }
         };
-        $twig = new Environment(new ArrayLoader(['@ibexadesign/emails/newsletter/campaign.html.twig' => '<p>{{ subject }}</p><a href="{{ unsubscribe_url }}">Leave</a>']));
+        $twig = new Environment(new ArrayLoader($mailTemplate ? ['@ibexadesign/emails/newsletter/campaign.html.twig' => '<p>{{ subject }}</p><a href="{{ unsubscribe_url }}">Leave</a>'] : []));
         $subscriptions = new Subscriptions($this->subscribers, new SubscriptionMailer($this->mailer, $twig, $provider), $urls, $provider, new NullLogger());
         $renderer = $this->renderer = new CampaignRenderer(new class implements ScopeRunner {
             public function run(string $siteaccess, callable $callback): mixed

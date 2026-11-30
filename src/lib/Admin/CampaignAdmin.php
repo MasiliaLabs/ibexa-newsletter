@@ -30,7 +30,6 @@ use Throwable;
  */
 final readonly class CampaignAdmin
 {
-    private const string TEMPLATE = '#^emails/[A-Za-z0-9_\-/]+\.html\.twig$#';
     private const int MAX_CONTENTS = 50;
 
     public function __construct(
@@ -104,7 +103,6 @@ final readonly class CampaignAdmin
             'preheader' => $campaign->getPreheader(),
             'list' => $campaign->getListId(),
             'siteaccess' => $campaign->getSiteaccess(),
-            'template' => $campaign->getTemplate(),
             'track' => $campaign->isTracking(),
             'intro' => $campaign->getIntro(),
             'contents' => $this->names->for($campaign->getContentIds()),
@@ -125,7 +123,7 @@ final readonly class CampaignAdmin
     {
         $fields = $this->checked($data);
         $campaign = new Campaign($fields['name'], $fields['subject'], $fields['list'], $fields['siteaccess']);
-        $campaign->edit($fields['name'], $fields['subject'], $fields['preheader'], $fields['list'], $fields['siteaccess'], $fields['template'], $fields['intro'], $fields['contents'], $fields['track']);
+        $campaign->edit($fields['name'], $fields['subject'], $fields['preheader'], $fields['list'], $fields['siteaccess'], $fields['intro'], $fields['contents'], $fields['track']);
         $this->campaigns->add($campaign);
 
         return $campaign;
@@ -138,7 +136,7 @@ final readonly class CampaignAdmin
         $fields = $this->checked($data);
 
         return $this->change(function () use ($campaign, $fields): Campaign {
-            $campaign->edit($fields['name'], $fields['subject'], $fields['preheader'], $fields['list'], $fields['siteaccess'], $fields['template'], $fields['intro'], $fields['contents'], $fields['track']);
+            $campaign->edit($fields['name'], $fields['subject'], $fields['preheader'], $fields['list'], $fields['siteaccess'], $fields['intro'], $fields['contents'], $fields['track']);
             $this->campaigns->save();
 
             return $campaign;
@@ -305,7 +303,7 @@ final readonly class CampaignAdmin
     /**
      * @param array<string, mixed> $data
      *
-     * @return array{name: string, subject: string, preheader: ?string, list: string, siteaccess: string, template: string, intro: ?string, contents: list<int>, track: bool}
+     * @return array{name: string, subject: string, preheader: ?string, list: string, siteaccess: string, intro: ?string, contents: list<int>, track: bool}
      */
     private function checked(array $data): array
     {
@@ -315,7 +313,6 @@ final readonly class CampaignAdmin
         $preheader = $text('preheader');
         $asked = $text('list');
         $siteaccess = $text('siteaccess');
-        $template = $text('template') === '' ? Campaign::DEFAULT_TEMPLATE : $text('template');
         $intro = $text('intro');
         $contents = array_values(array_unique(array_filter(array_map(static fn (mixed $id): int => is_int($id) ? $id : (is_string($id) && ctype_digit($id) ? (int) $id : 0), is_array($data['contents'] ?? null) ? $data['contents'] : []), static fn (int $id): bool => $id > 0)));
 
@@ -335,7 +332,6 @@ final readonly class CampaignAdmin
         // The list is the site's: it is not chosen, and a list that is not the site's is refused.
         $list = $this->siteLists->listOf($siteaccess) ?? '';
         $require($asked === '' || $list === '' || $asked === $list, 'list', sprintf('The list of this site is "%s": a campaign goes to the list of its site.', $list));
-        $require(preg_match(self::TEMPLATE, $template) === 1 && !str_contains($template, '..'), 'template', 'A template under emails/, ending in .html.twig.');
         $require(mb_strlen($intro) <= 5000, 'intro', '5000 characters at most.');
         $require(count($contents) <= self::MAX_CONTENTS, 'contents', sprintf('%d contents at most.', self::MAX_CONTENTS));
         if ($problems !== []) {
@@ -344,6 +340,6 @@ final readonly class CampaignAdmin
         // The list of a site that nobody subscribed to yet has no row: it is made, named like its identifier, so that it can be shown and sent to.
         $this->lists->ensure($list, $list);
 
-        return ['name' => $name, 'subject' => $subject, 'preheader' => $preheader === '' ? null : $preheader, 'list' => $list, 'siteaccess' => $siteaccess, 'template' => $template, 'intro' => $intro === '' ? null : $intro, 'contents' => $contents, 'track' => ($data['track'] ?? false) === true];
+        return ['name' => $name, 'subject' => $subject, 'preheader' => $preheader === '' ? null : $preheader, 'list' => $list, 'siteaccess' => $siteaccess, 'intro' => $intro === '' ? null : $intro, 'contents' => $contents, 'track' => ($data['track'] ?? false) === true];
     }
 }

@@ -27,6 +27,12 @@ use Twig\Environment;
  */
 final readonly class SubscriptionController
 {
+    /** The page shown after a click on a link of a mail (`status`: success|info|error, `title`, `message`), through the design engine. */
+    public const string STATUS_TEMPLATE = 'emails/subscription_status.html.twig';
+
+    /** The page that asks to confirm a departure (`title`, `message`, `button`), through the design engine. */
+    public const string UNSUBSCRIBE_TEMPLATE = 'emails/unsubscribe_confirm.html.twig';
+
     public function __construct(
         private Subscriptions $subscriptions,
         private NewsletterSettingsProvider $provider,
@@ -86,10 +92,11 @@ final readonly class SubscriptionController
         }
 
         // Through the design engine: a theme that wants its own page writes emails/unsubscribe_confirm.html.twig, else the `standard` theme's (the package's) is shown.
-        return new Response($this->twig->render('@ibexadesign/emails/unsubscribe_confirm.html.twig', [
+        return new Response($this->twig->render('@ibexadesign/'.self::UNSUBSCRIBE_TEMPLATE, [
             'title' => 'Unsubscribe',
             'message' => sprintf('Do you want to stop receiving %s?', $this->settings()->listName),
             'button' => 'Yes, unsubscribe me',
+            'tokens' => $this->settings()->mailTokens,
         ]));
     }
 
@@ -105,10 +112,11 @@ final readonly class SubscriptionController
 
     private function page(SubscriptionResult $result, string $title, string $successStatus = 'success'): Response
     {
-        return new Response($this->twig->render('@ibexadesign/'.ltrim($this->settings()->statusTemplate, '/'), [
+        return new Response($this->twig->render('@ibexadesign/'.self::STATUS_TEMPLATE, [
             'status' => $result->success ? $successStatus : 'error',
             'title' => $title,
             'message' => $result->message,
+            'tokens' => $this->settings()->mailTokens,
         ]), $result->status);
     }
 

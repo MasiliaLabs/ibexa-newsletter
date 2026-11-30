@@ -4,6 +4,15 @@ All notable changes to `masilia/ibexa-newsletter` are documented here. The forma
 
 ## [Unreleased]
 
+### Added
+- The default templates for the whole front office, in the `standard` theme of the package: the confirmation mail (`emails/subscription_confirmation.html.twig`), the status page (`emails/subscription_status.html.twig`), the unsubscribe page and the campaign mail (now with a header) wear the site's look, and a subscribe window `modals/subscribe-popup.twig`: a native `<dialog>` with a plain script and stylesheet (`bundles/masiliaibexanewsletter/front/`, run `assets:install`), opened by any `[data-masilia-newsletter-open]`. Texts in English and French (domain `masilia_ibexa_newsletter_front`).
+- `mail_tokens`: the colours (`primary`, `primary_contrast`, `text`, `muted`, `background`, `surface`, `link`), `font_family`, `radius` and `logo_url` of a site, set per scope and one value at a time, given to every template as `tokens` (and to the window as CSS variables). Each value is checked: anything unsafe falls back to the default.
+- The Twig function `masilia_newsletter()` (`enabled`, `siteName`, `listName`, `consentText`, `subscribeUrl`, `tokens`).
+
+### Removed
+- **Breaking** (beta): the settings `confirmation_template` and `status_template`: the templates are found at fixed paths through the design engine (`emails/subscription_confirmation.html.twig`, `emails/subscription_status.html.twig`). See [UPGRADE.md](UPGRADE.md).
+- **Breaking** (beta): the `template` of a campaign (the field of the form, of the API, `defaultTemplate` of the list, the column `template`, dropped by the migration `Version20261206000000`). A design replaces the mail by writing `emails/newsletter/campaign.html.twig` in its theme.
+
 ## [1.0.0-beta.1] - 2026-11-30
 
 First beta of 1.0: the package is feature complete (subscribers, lists and consent, the admin page, campaigns and their sending, measuring, bounces, GDPR, the assistant) and its API may still change before 1.0.0 on what testing shows. Install it with `composer require masilia/ibexa-newsletter:^1.0@beta`. A project that comes from `masilia/ibexa-blocks` 0.9 follows [UPGRADE.md](UPGRADE.md).

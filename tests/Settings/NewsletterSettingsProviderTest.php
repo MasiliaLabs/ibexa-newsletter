@@ -88,4 +88,28 @@ final class NewsletterSettingsProviderTest extends TestCase
         self::assertSame('I agree', $settings->consentText);
         self::assertSame('2026-11', $settings->consentVersion);
     }
+
+    public function testTheTemplatesOfTheMailsAndThePagesAreNotSettings(): void
+    {
+        // They are found by their path through the design engine: a design overrides them by writing the same path in its theme.
+        $values = get_object_vars(TestSettings::fromParameters([
+            'masilia_ibexa_newsletter:confirmation_template' => 'emails/mine.html.twig',
+            'masilia_ibexa_newsletter:status_template' => 'emails/mine.html.twig',
+        ])->settings());
+
+        self::assertArrayNotHasKey('confirmationTemplate', $values);
+        self::assertArrayNotHasKey('statusTemplate', $values);
+    }
+
+    public function testTheTokensOfASiteAreReadOneByOneAndTheRestStaysDefault(): void
+    {
+        $tokens = TestSettings::fromParameters([
+            'masilia_ibexa_newsletter:mail_tokens.primary' => '#0a7b5c',
+            'masilia_ibexa_newsletter:mail_tokens.logo_url' => 'https://example.org/logo.png',
+        ])->settings()->mailTokens;
+
+        self::assertSame('#0a7b5c', $tokens->primary);
+        self::assertSame('https://example.org/logo.png', $tokens->logoUrl);
+        self::assertSame(\Masilia\IbexaNewsletter\Settings\MailTokens::TEXT, $tokens->text);
+    }
 }

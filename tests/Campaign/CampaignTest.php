@@ -17,21 +17,20 @@ final class CampaignTest extends TestCase
         return new Campaign('May', 'News of May', 'fr', 'site');
     }
 
-    public function testItStartsAsADraftWithTheDefaultTemplate(): void
+    public function testItStartsAsADraft(): void
     {
         $campaign = $this->campaign();
 
         self::assertSame(CampaignStatus::Draft, $campaign->getStatus());
-        self::assertSame(Campaign::DEFAULT_TEMPLATE, $campaign->getTemplate());
         self::assertSame([], $campaign->getContentIds());
     }
 
     public function testEditingKeepsTheContentsInOrderOnceEach(): void
     {
-        $campaign = $this->campaign()->edit('May', 'Subject', 'Pre', 'en', 'site_en', 'x.twig', 'Hello', [5, 3, 5, 9, 3]);
+        $campaign = $this->campaign()->edit('May', 'Subject', 'Pre', 'en', 'site_en', 'Hello', [5, 3, 5, 9, 3]);
 
         self::assertSame([5, 3, 9], $campaign->getContentIds());
-        self::assertSame(['en', 'site_en', 'x.twig'], [$campaign->getListId(), $campaign->getSiteaccess(), $campaign->getTemplate()]);
+        self::assertSame(['en', 'site_en'], [$campaign->getListId(), $campaign->getSiteaccess()]);
     }
 
     public function testTheLifeOfACampaign(): void
@@ -59,7 +58,7 @@ final class CampaignTest extends TestCase
     /** @return iterable<string, array{callable(Campaign): mixed}> */
     public static function refused(): iterable
     {
-        yield 'edit a campaign that is going out' => [static fn (Campaign $c) => $c->start()->edit('a', 'b', null, 'fr', 's', 't', null, [])];
+        yield 'edit a campaign that is going out' => [static fn (Campaign $c) => $c->start()->edit('a', 'b', null, 'fr', 's', null, [])];
         yield 'schedule a campaign that is going out' => [static fn (Campaign $c) => $c->start()->schedule(new DateTimeImmutable())];
         yield 'start a campaign twice' => [static fn (Campaign $c) => $c->start()->start()];
         yield 'finish a draft' => [static fn (Campaign $c) => $c->finish()];

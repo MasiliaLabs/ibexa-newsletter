@@ -99,8 +99,6 @@ final class NewsletterSettingsProvider implements ResetInterface
             fromAddress: $this->fromAddress(),
             subject: self::text($name, $subject, $d->subject, $d->subject.' — '.$name),
             listName: self::text($name, $listName, $d->listName, 'the '.$name.' newsletter'),
-            confirmationTemplate: (string) $this->setting('confirmation_template', $d->confirmationTemplate),
-            statusTemplate: (string) $this->setting('status_template', $d->statusTemplate),
             listId: $this->listId($d->listId),
             consentText: (string) $this->setting('consent_text', $d->consentText),
             consentVersion: (string) $this->setting('consent_version', $d->consentVersion),
@@ -108,6 +106,7 @@ final class NewsletterSettingsProvider implements ResetInterface
             imageFields: (string) $this->setting('image_fields', $d->imageFields),
             imageVariation: (string) $this->setting('image_variation', $d->imageVariation),
             tracking: (bool) $this->setting('tracking', $d->tracking),
+            mailTokens: $this->mailTokens(),
         );
     }
 
@@ -155,6 +154,20 @@ final class NewsletterSettingsProvider implements ResetInterface
         [$found, $value] = $this->lookup($setting, self::NAMESPACE);
 
         return $found ? $value : null;
+    }
+
+    /** The colours, font and logo of the site: token by token, so that a site that changes one inherits the others from its group or from "default". */
+    private function mailTokens(): MailTokens
+    {
+        $values = [];
+        foreach (MailTokens::NAMES as $name) {
+            $value = $this->setting('mail_tokens.'.$name);
+            if ($value !== null) {
+                $values[$name] = $value;
+            }
+        }
+
+        return MailTokens::fromValues($values);
     }
 
     /** The address of the registry of the sites when the site has one, else the configured one. */
