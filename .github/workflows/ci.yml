@@ -30,4 +30,4 @@ jobs:
               with:
                   node-version: '24'
             # The tests need no package: Node reads the TypeScript sources as they are.
-            - run: node --experimental-strip-types --import ./test-hooks/register.mjs --test newsletter/*.test.ts
+            - run: node --experimental-strip-types --import ./test-hooks/register.mjs --test newsletter/*/*.test.ts

@@ -1,0 +1,27 @@
+@use '@ibexa-admin-ui/src/bundle/Resources/public/scss/custom' as ibexa;
+@use '@ibexa-admin-ui/src/bundle/Resources/public/scss/functions/calculate.rem' as *;
+
+.masilia-newsletter-stats {
+    display: flex;
+    flex-wrap: wrap;
+    gap: calculateRem(24px);
+    margin-bottom: calculateRem(16px);
+}
+
+// A bar chart without a library: one bar a day, as tall as its figures are in percent of the busiest day.
+.masilia-newsletter-chart {
+    display: flex;
+    align-items: flex-end;
+    gap: 2px;
+    height: calculateRem(140px);
+    margin-bottom: calculateRem(12px);
+    padding: calculateRem(8px);
+    border-bottom: 1px solid ibexa.$ibexa-color-dark-300;
+
+    &__bar {
+        flex: 1 1 0;
+        min-width: 1px;
+        background: ibexa.$ibexa-color-primary;
+        border-radius: 2px 2px 0 0;
+    }
+}

@@ -1,0 +1,7 @@
+// The newsletter pages. The components are the kit's (@masilia-admin-kit/kit); here is the layout of the page itself, one partial per part of the page.
+@use '@masilia-admin-kit/kit';
+@use 'page';
+@use 'subscribers';
+@use 'lists';
+@use 'campaigns';
+@use 'stats';

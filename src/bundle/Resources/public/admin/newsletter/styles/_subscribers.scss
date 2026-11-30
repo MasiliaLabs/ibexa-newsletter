@@ -1,0 +1,9 @@
+@use '@ibexa-admin-ui/src/bundle/Resources/public/scss/custom' as ibexa;
+@use '@ibexa-admin-ui/src/bundle/Resources/public/scss/functions/calculate.rem' as *;
+
+.masilia-newsletter-invalid {
+    margin: 0 0 calculateRem(16px);
+    padding-left: calculateRem(20px);
+    max-height: calculateRem(180px);
+    overflow-y: auto;
+}

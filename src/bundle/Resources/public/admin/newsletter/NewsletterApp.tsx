@@ -6,13 +6,14 @@ import { Muted } from '@masilia-admin-kit/Layout';
 import { Notice } from '@masilia-admin-kit/Notice';
 import { Spinner } from '@masilia-admin-kit/Spinner';
 import { Tabs } from '@masilia-admin-kit/Tabs';
-import { apiBase, createApi } from './api';
-import { CampaignsTab } from './CampaignsTab';
-import { ListsTab } from './ListsTab';
-import { t } from './messages';
-import { SubscribersTab } from './SubscribersTab';
-import type { Filters } from './types';
-import { useLists } from './useLists';
+
+import { apiBase, createApi } from './api/client';
+import { CampaignsTab } from './features/campaigns/CampaignsTab';
+import { ListsTab } from './features/lists/ListsTab';
+import { SubscribersTab } from './features/subscribers/SubscribersTab';
+import { useLists } from './hooks/useLists';
+import { t } from './i18n/messages';
+import type { Filters } from './types/subscribers';
 
 interface NewsletterAppProps {
     /** The address of the `lists` route of the API, as the page's siteaccess builds it */
