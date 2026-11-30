@@ -17,7 +17,7 @@ It replaces the newsletter that was inside [`masilia/ibexa-blocks`](https://gith
 ## Installation
 
 ```bash
-composer require masilia/ibexa-newsletter
+composer require masilia/ibexa-newsletter:^1.0@beta   # 1.0 is in beta: `@beta` goes away at 1.0.0
 php bin/console doctrine:migrations:migrate
 ```
 
