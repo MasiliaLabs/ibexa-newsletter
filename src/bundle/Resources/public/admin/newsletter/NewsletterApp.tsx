@@ -6,13 +6,14 @@ import { Muted } from '@masilia-admin-kit/Layout';
 import { Notice } from '@masilia-admin-kit/Notice';
 import { Spinner } from '@masilia-admin-kit/Spinner';
 import { Tabs } from '@masilia-admin-kit/Tabs';
-import { apiBase, createApi } from './api';
-import { CampaignsTab } from './CampaignsTab';
-import { ListsTab } from './ListsTab';
-import { t } from './messages';
-import { SubscribersTab } from './SubscribersTab';
-import type { Filters } from './types';
-import { useLists } from './useLists';
+
+import { apiBase, createApi } from './api/client';
+import { CampaignsTab } from './features/campaigns/CampaignsTab';
+import { ListsTab } from './features/lists/ListsTab';
+import { SubscribersTab } from './features/subscribers/SubscribersTab';
+import { useLists } from './hooks/useLists';
+import { t } from './i18n/messages';
+import type { Filters } from './types/subscribers';
 
 interface NewsletterAppProps {
     /** The address of the `lists` route of the API, as the page's siteaccess builds it */
@@ -21,7 +22,15 @@ interface NewsletterAppProps {
     udw: Record<string, unknown>;
 }
 
-/** The newsletter page of the admin: the subscribers and the lists, in two tabs. */
+/**
+ * The newsletter page of the admin: the subscribers, the campaigns and the lists, in tabs.
+ *
+ * How the sources are laid out: `features/<name>/` has the tab and the dialogs of one part of the page (one component a file, PascalCase; a
+ * feature does not import another: what two share moves up); `hooks/` the `useX` hooks; `api/` the calls to the server; `i18n/` the texts;
+ * `lib/` the pure logic, with no React and no DOM, one file and one test file per domain; `types/` types and lists of values only, per
+ * domain; `styles/` one partial per part of the page. Imports are in this order: React, the kit, then relative paths (`../` before `./`),
+ * `import type` for types. A file imports the file it needs, never a folder (the tests' resolver does not read folders).
+ */
 export function NewsletterApp({ listsUrl, udw }: NewsletterAppProps): React.ReactElement {
     const base = apiBase(listsUrl);
     const api = useMemo(() => createApi((input, init) => window.fetch(input, init), t('ui.failed'), base), [base]);

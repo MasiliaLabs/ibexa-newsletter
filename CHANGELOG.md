@@ -5,6 +5,7 @@ All notable changes to `masilia/ibexa-newsletter` are documented here. The forma
 ## [Unreleased]
 
 ### Changed
+- The React sources of the admin page are organised by feature (`features/{subscribers,campaigns,lists}`) with `api/`, `hooks/`, `i18n/`, `lib/` (pure logic, one file and one test file per domain), `types/` (per domain) and `styles/` (one partial per part of the page). Internal only: nothing changes for a project.
 - Admin, campaigns list: the secondary actions (send a test, schedule, take back the date, report, cancel, delete) are in a three-dots menu with an icon each, in front of the edit, preview and send buttons; send has the `send` icon. Switching tabs no longer loads the data again (the panels stay mounted). The page no longer sits in the admin's list container. Requires `masilia/ibexa-admin-kit` `^0.2.4`.
 - The templates of the package (the campaign mail and the unsubscribe page) are in its `standard` theme (`Resources/views/themes/standard/emails/…`) and are always found through the design engine (`@ibexadesign/…`), as Ibexa's own are: a design overrides them by writing the same path in its theme. The unsubscribe confirmation page is `emails/unsubscribe_confirm.html.twig` (it was `@MasiliaIbexaNewsletter/unsubscribe.html.twig`; a theme that already wrote `emails/unsubscribe_confirm.html.twig` keeps working). Nothing to change unless a project referred to `@MasiliaIbexaNewsletter/…` templates by name.
 

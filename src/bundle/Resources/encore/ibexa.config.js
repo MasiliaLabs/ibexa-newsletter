@@ -5,6 +5,6 @@ module.exports = (Encore) => {
         path.resolve(__dirname, '../public/admin/newsletter/index.tsx'),
     ]);
     Encore.addEntry('ibexa-admin-ui-masilia-newsletter-react-css', [
-        path.resolve(__dirname, '../public/admin/newsletter/newsletter.scss'),
+        path.resolve(__dirname, '../public/admin/newsletter/styles/newsletter.scss'),
     ]);
 };
