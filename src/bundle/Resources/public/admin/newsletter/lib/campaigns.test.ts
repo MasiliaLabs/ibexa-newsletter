@@ -4,7 +4,6 @@ import { test } from 'node:test';
 import { campaignActions, campaignBody, campaignFormProblems, campaignTag, campaignsOfSite, canRetry, isoFromSeconds, moveItem, nameMatches, progress } from './campaigns';
 import { listsOfSite } from './lists';
 import { siteFilterOptions } from './sites';
-import { percent } from './stats';
 
 const counts = { pending: 0, sending: 0, sent: 0, failed: 0, skipped: 0 };
 

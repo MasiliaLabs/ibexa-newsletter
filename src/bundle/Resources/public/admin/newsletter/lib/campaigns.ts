@@ -1,7 +1,6 @@
 import type { CampaignForm, CampaignStatus, DeliveryCounts } from '../types/campaigns';
 import type { SiteGroup } from '../types/lists';
 
-import { percent } from './stats';
 
 /** How a campaign's status is drawn: waiting to be sent, going out or done, or stopped. */
 export function campaignTag(status: CampaignStatus): 'draft' | 'active' | 'disabled' {

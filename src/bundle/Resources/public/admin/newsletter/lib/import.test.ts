@@ -3,8 +3,6 @@ import { test } from 'node:test';
 
 import { MAX_IMPORT_BYTES, fileProblem, importBody, parseAddresses } from './import';
 
-const none = { query: '', site: '', list: '', status: '' as const };
-
 test('an import is a preview unless it is asked to write, and the attestation counts only when it writes', () => {
     assert.deepEqual(importBody('a', 'fr', false, true), { csv: 'a', list: 'fr', preview: true, attested: false });
     assert.deepEqual(importBody('a', 'fr', true, true), { csv: 'a', list: 'fr', preview: false, attested: true });
