@@ -4,6 +4,8 @@ All notable changes to `masilia/ibexa-newsletter` are documented here. The forma
 
 ## [Unreleased]
 
+## [1.0.0-beta.2] - 2026-11-30
+
 ### Added
 - The default templates for the whole front office, in the `standard` theme of the package: the confirmation mail (`emails/subscription_confirmation.html.twig`), the status page (`emails/subscription_status.html.twig`), the unsubscribe page and the campaign mail (now with a header) wear the site's look, and a subscribe window `modals/subscribe-popup.twig`: a native `<dialog>` with a plain script and stylesheet (`bundles/masiliaibexanewsletter/front/`, run `assets:install`), opened by any `[data-masilia-newsletter-open]`. Texts in English and French (domain `masilia_ibexa_newsletter_front`).
 - `mail_tokens`: the colours (`primary`, `primary_contrast`, `text`, `muted`, `background`, `surface`, `link`), `font_family`, `radius` and `logo_url` of a site, set per scope and one value at a time, given to every template as `tokens` (and to the window as CSS variables). Each value is checked: anything unsafe falls back to the default.
@@ -67,6 +69,7 @@ First beta of 1.0: the package is feature complete (subscribers, lists and conse
 - The capability `newsletter.subscribers.list` of the assistant (it was in `masilia/ibexa-ai-craft`): the number of subscribers and the latest, with their list. Personal data: an administrator only, risk tier "access". Loaded only when `masilia/ibexa-ai` is installed, with a skill that tells the assistant what it can do with the newsletter.
 - The migrations create `app_subscriber` only when it does not exist and make `(email, list_id)` unique: a project that has the table from `masilia/ibexa-blocks` keeps it and its rows.
 
-[Unreleased]: https://github.com/MasiliaLabs/ibexa-newsletter/compare/1.0.0-beta.1...HEAD
+[Unreleased]: https://github.com/MasiliaLabs/ibexa-newsletter/compare/1.0.0-beta.2...HEAD
+[1.0.0-beta.2]: https://github.com/MasiliaLabs/ibexa-newsletter/compare/1.0.0-beta.1...1.0.0-beta.2
 [1.0.0-beta.1]: https://github.com/MasiliaLabs/ibexa-newsletter/compare/0.1.0...1.0.0-beta.1
 [0.1.0]: https://github.com/MasiliaLabs/ibexa-newsletter/releases/tag/0.1.0
