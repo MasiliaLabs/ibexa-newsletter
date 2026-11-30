@@ -17,7 +17,14 @@ jobs:
               run: |
                   awk -v v="$GITHUB_REF_NAME" 'index($0, "## [" v "]") == 1 { f = 1; next } /^## \[/ { f = 0 } f' CHANGELOG.md > notes.md
                   test -s notes.md || echo "See CHANGELOG.md" > notes.md
-            - run: gh release create "$GITHUB_REF_NAME" --title "$GITHUB_REF_NAME" --notes-file notes.md --verify-tag
+            # A version with a hyphen (1.0.0-beta.1, 1.0.0-rc.2) is a pre-release: it is never the "latest" release of the repository.
+            - name: Create the release
+              run: |
+                  flags=""
+                  case "$GITHUB_REF_NAME" in
+                      *-*) flags="--prerelease" ;;
+                  esac
+                  gh release create "$GITHUB_REF_NAME" --title "$GITHUB_REF_NAME" --notes-file notes.md --verify-tag $flags
               env:
                   GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
 
