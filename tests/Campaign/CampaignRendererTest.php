@@ -72,7 +72,7 @@ final class CampaignRendererTest extends TestCase
         return (new Campaign('May', 'News of May', 'fr', 'site_fr'))->edit('May', 'News of May', 'A preheader', 'fr', 'site_fr', Campaign::DEFAULT_TEMPLATE, "First paragraph.\n\nSecond <b>one</b>.", [7, 8]);
     }
 
-    private const array PACKAGE = ['@MasiliaIbexaNewsletter/emails/newsletter/campaign.html.twig' => '<h1>{{ subject }}</h1>{% for p in intro_paragraphs %}<p>{{ p }}</p>{% endfor %}{% for i in items %}<a href="{{ i.url }}">{{ i.title }}</a>{{ i.summary }}{% endfor %}<a href="{{ unsubscribe_url }}">Leave {{ list_name }}</a>'];
+    private const array PACKAGE = ['@ibexadesign/emails/newsletter/campaign.html.twig' => '<h1>{{ subject }}</h1>{% for p in intro_paragraphs %}<p>{{ p }}</p>{% endfor %}{% for i in items %}<a href="{{ i.url }}">{{ i.title }}</a>{{ i.summary }}{% endfor %}<a href="{{ unsubscribe_url }}">Leave {{ list_name }}</a>'];
 
     public function testTheMailIsMadeInTheScopeOfTheSiteaccessOfTheCampaignWithItsSenderAndItsContents(): void
     {
@@ -127,9 +127,9 @@ final class CampaignRendererTest extends TestCase
         self::assertSame('<p>html News of May</p>', $own->html);
     }
 
-    public function testTheTemplateOfTheDesignComesBeforeTheOneOfThePackage(): void
+    public function testTheTemplateOfTheDesignIsTheOneThatIsRendered(): void
     {
-        $mail = $this->renderer(self::PACKAGE + ['@ibexadesign/emails/newsletter/campaign.html.twig' => 'THEME {{ subject }}'])->render($this->campaign());
+        $mail = $this->renderer(['@ibexadesign/emails/newsletter/campaign.html.twig' => 'THEME {{ subject }}'])->render($this->campaign());
 
         self::assertSame('THEME News of May', $mail->html);
     }

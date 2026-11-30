@@ -88,7 +88,7 @@ final class SubscriptionControllerTest extends TestCase
         };
         $settings = $provider ?? TestSettings::provider(newsletter: new NewsletterSettings('news@example.org', 'Confirm', 'the Example newsletter'));
         $twig = new Environment(new ArrayLoader($templates + [
-            '@MasiliaIbexaNewsletter/unsubscribe.html.twig' => 'package page: {{ message }} [{{ button }}]',
+            '@ibexadesign/emails/unsubscribe_confirm.html.twig' => 'package page: {{ message }} [{{ button }}]',
             '@ibexadesign/emails/subscription_status.html.twig' => '{{ status }}/{{ title }}: {{ message }}',
         ]));
 

@@ -5,7 +5,9 @@ import { ConfirmDialog } from '@masilia-admin-kit/ConfirmDialog';
 import { FilterCard, FilterSelect } from '@masilia-admin-kit/FilterCard';
 import { IconButton } from '@masilia-admin-kit/IconButton';
 import { Muted } from '@masilia-admin-kit/Layout';
+import { MoreMenu } from '@masilia-admin-kit/MoreMenu';
 import { notify } from '@masilia-admin-kit/notify';
+import { PopupMenuItem } from '@masilia-admin-kit/PopupMenu';
 import { StatusTag } from '@masilia-admin-kit/StatusTag';
 import { DataTable, TableHeader } from '@masilia-admin-kit/Table';
 import type { Column } from '@masilia-admin-kit/Table';
@@ -126,13 +128,15 @@ export function CampaignsTab({ api, lists, base, udw }: CampaignsTabProps): Reac
                     <>
                         {can.edit ? <IconButton icon="edit" label={t('action.campaign.edit', { name: campaign.name })} onClick={() => open({ kind: 'edit', campaign })} /> : null}
                         <IconButton icon="view" label={t('action.campaign.preview', { name: campaign.name })} onClick={() => open({ kind: 'preview', campaign })} />
-                        {can.edit ? <IconButton icon="mail" label={t('action.campaign.test', { name: campaign.name })} onClick={() => open({ kind: 'test', campaign })} /> : null}
-                        {can.schedule ? <IconButton icon="date" label={t('action.campaign.schedule', { name: campaign.name })} onClick={() => open({ kind: 'schedule', campaign })} /> : null}
-                        {can.unschedule ? <IconButton icon="restore" label={t('action.campaign.unschedule', { name: campaign.name })} onClick={() => void run(() => api.unscheduleCampaign(campaign.id), t('flash.campaign_unscheduled', { name: campaign.name }))} /> : null}
-                        {can.send ? <IconButton icon="upload" label={t('action.campaign.send', { name: campaign.name })} onClick={() => open({ kind: 'send', campaign })} /> : null}
-                        {campaign.counts.sent + campaign.counts.failed + campaign.counts.pending > 0 ? <IconButton icon="list" label={t('action.campaign.report', { name: campaign.name })} onClick={() => open({ kind: 'report', campaign })} /> : null}
-                        {can.cancel ? <IconButton icon="discard" label={t('action.campaign.cancel', { name: campaign.name })} onClick={() => open({ kind: 'cancel', campaign })} /> : null}
-                        {can.remove ? <IconButton icon="trash" label={t('action.campaign.delete', { name: campaign.name })} onClick={() => open({ kind: 'delete', campaign })} /> : null}
+                        {can.send ? <IconButton icon="send" label={t('action.campaign.send', { name: campaign.name })} onClick={() => open({ kind: 'send', campaign })} /> : null}
+                        <MoreMenu label={t('action.campaign.more', { name: campaign.name })}>
+                            {can.edit ? <PopupMenuItem icon="mail" onClick={() => open({ kind: 'test', campaign })}>{t('menu.campaign.test')}</PopupMenuItem> : null}
+                            {can.schedule ? <PopupMenuItem icon="date" onClick={() => open({ kind: 'schedule', campaign })}>{t('menu.campaign.schedule')}</PopupMenuItem> : null}
+                            {can.unschedule ? <PopupMenuItem icon="restore" onClick={() => void run(() => api.unscheduleCampaign(campaign.id), t('flash.campaign_unscheduled', { name: campaign.name }))}>{t('menu.campaign.unschedule')}</PopupMenuItem> : null}
+                            {campaign.counts.sent + campaign.counts.failed + campaign.counts.pending > 0 ? <PopupMenuItem icon="list" onClick={() => open({ kind: 'report', campaign })}>{t('menu.campaign.report')}</PopupMenuItem> : null}
+                            {can.cancel ? <PopupMenuItem icon="discard" onClick={() => open({ kind: 'cancel', campaign })}>{t('menu.campaign.cancel')}</PopupMenuItem> : null}
+                            {can.remove ? <PopupMenuItem icon="trash" onClick={() => open({ kind: 'delete', campaign })}>{t('menu.campaign.delete')}</PopupMenuItem> : null}
+                        </MoreMenu>
                     </>
                 );
             },

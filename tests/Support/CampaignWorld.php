@@ -97,7 +97,7 @@ final class CampaignWorld
                 return new RequestContext();
             }
         };
-        $twig = new Environment(new ArrayLoader(['@MasiliaIbexaNewsletter/emails/newsletter/campaign.html.twig' => '<p>{{ subject }}</p><a href="{{ unsubscribe_url }}">Leave</a>']));
+        $twig = new Environment(new ArrayLoader(['@ibexadesign/emails/newsletter/campaign.html.twig' => '<p>{{ subject }}</p><a href="{{ unsubscribe_url }}">Leave</a>']));
         $subscriptions = new Subscriptions($this->subscribers, new SubscriptionMailer($this->mailer, $twig, $provider), $urls, $provider, new NullLogger());
         $renderer = $this->renderer = new CampaignRenderer(new class implements ScopeRunner {
             public function run(string $siteaccess, callable $callback): mixed

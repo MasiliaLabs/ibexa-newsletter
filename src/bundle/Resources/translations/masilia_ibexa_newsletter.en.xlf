@@ -627,6 +627,41 @@
         <target>Try again the mails of “%name%” that failed</target>
         <note>key: action.campaign.retry</note>
       </trans-unit>
+      <trans-unit id="action.campaign.more" resname="action.campaign.more">
+        <source>More actions for “%name%”</source>
+        <target>More actions for “%name%”</target>
+        <note>key: action.campaign.more</note>
+      </trans-unit>
+      <trans-unit id="menu.campaign.test" resname="menu.campaign.test">
+        <source>Send a test</source>
+        <target>Send a test</target>
+        <note>key: menu.campaign.test</note>
+      </trans-unit>
+      <trans-unit id="menu.campaign.schedule" resname="menu.campaign.schedule">
+        <source>Schedule</source>
+        <target>Schedule</target>
+        <note>key: menu.campaign.schedule</note>
+      </trans-unit>
+      <trans-unit id="menu.campaign.unschedule" resname="menu.campaign.unschedule">
+        <source>Take back the date</source>
+        <target>Take back the date</target>
+        <note>key: menu.campaign.unschedule</note>
+      </trans-unit>
+      <trans-unit id="menu.campaign.report" resname="menu.campaign.report">
+        <source>Report</source>
+        <target>Report</target>
+        <note>key: menu.campaign.report</note>
+      </trans-unit>
+      <trans-unit id="menu.campaign.cancel" resname="menu.campaign.cancel">
+        <source>Cancel the sending</source>
+        <target>Cancel the sending</target>
+        <note>key: menu.campaign.cancel</note>
+      </trans-unit>
+      <trans-unit id="menu.campaign.delete" resname="menu.campaign.delete">
+        <source>Delete</source>
+        <target>Delete</target>
+        <note>key: menu.campaign.delete</note>
+      </trans-unit>
       <trans-unit id="action.campaign.report" resname="action.campaign.report">
         <source>Report of “%name%”</source>
         <target>Report of “%name%”</target>

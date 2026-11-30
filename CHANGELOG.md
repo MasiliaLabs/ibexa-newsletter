@@ -4,6 +4,10 @@ All notable changes to `masilia/ibexa-newsletter` are documented here. The forma
 
 ## [Unreleased]
 
+### Changed
+- Admin, campaigns list: the secondary actions (send a test, schedule, take back the date, report, cancel, delete) are in a three-dots menu with an icon each, in front of the edit, preview and send buttons; send has the `send` icon. Switching tabs no longer loads the data again (the panels stay mounted). The page no longer sits in the admin's list container. Requires `masilia/ibexa-admin-kit` `^0.2.4`.
+- The templates of the package (the campaign mail and the unsubscribe page) are in its `standard` theme (`Resources/views/themes/standard/emails/…`) and are always found through the design engine (`@ibexadesign/…`), as Ibexa's own are: a design overrides them by writing the same path in its theme. The unsubscribe confirmation page is `emails/unsubscribe_confirm.html.twig` (it was `@MasiliaIbexaNewsletter/unsubscribe.html.twig`; a theme that already wrote `emails/unsubscribe_confirm.html.twig` keeps working). Nothing to change unless a project referred to `@MasiliaIbexaNewsletter/…` templates by name.
+
 ### Fixed
 - The site name and the sender of a campaign mail were those of the admin the person worked in, not of the campaign's site (the resolver of the registry of sites does not follow a change of scope). The settings are now asked for the siteaccess being served by name.
 - Removing a site from the list its settings name (`list_id`, usually `default`) looked saved and changed nothing, because a site with no link falls back to that list. It is now refused with a message ("give it to another list instead"); moving a site is done by choosing it in the list that should have it.

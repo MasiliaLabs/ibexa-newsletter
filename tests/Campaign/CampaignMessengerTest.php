@@ -82,7 +82,7 @@ final class CampaignMessengerTest extends TestCase
                 return new RequestContext();
             }
         };
-        $twig = new Environment(new ArrayLoader(['@MasiliaIbexaNewsletter/emails/newsletter/campaign.html.twig' => '<p>{{ subject }}</p>']));
+        $twig = new Environment(new ArrayLoader(['@ibexadesign/emails/newsletter/campaign.html.twig' => '<p>{{ subject }}</p>']));
         $subscriptions = new Subscriptions($subscribers, new SubscriptionMailer($this->mailer, $twig, $provider), $urls, $provider, new NullLogger());
         $renderer = new CampaignRenderer(new class implements ScopeRunner {
             public function run(string $siteaccess, callable $callback): mixed

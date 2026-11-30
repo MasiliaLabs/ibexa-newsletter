@@ -78,12 +78,10 @@ final readonly class CampaignRenderer
         return $this->urls->generate('masilia_ibexa_newsletter_unsubscribe', ['token' => $this->subscriptions->unsubscribeToken($subscriber), 'c' => $campaignId, 'siteaccess' => $siteaccess], UrlGeneratorInterface::ABSOLUTE_URL);
     }
 
-    /** The template of the design of the site, else the one of the package. */
+    /** The template through the design engine: the design of the site first, then its fallbacks, down to the `standard` theme where the package puts its own. */
     private function template(string $name): string
     {
-        $name = ltrim($name, '/');
-
-        return $this->twig->resolveTemplate(['@ibexadesign/'.$name, '@MasiliaIbexaNewsletter/'.$name])->getTemplateName();
+        return $this->twig->load('@ibexadesign/'.ltrim($name, '/'))->getTemplateName();
     }
 
     private function text(string $template, string $html, string $unsubscribeUrl): string

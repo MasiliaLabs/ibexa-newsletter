@@ -38,6 +38,7 @@ export function NewsletterApp({ listsUrl, udw }: NewsletterAppProps): React.Reac
         body = (
             <Tabs
                 label={t('tabs.label')}
+                keepMounted
                 active={tab}
                 onChange={setTab}
                 tabs={[
