@@ -10,12 +10,12 @@ use Doctrine\ORM\Mapping as ORM;
 use Masilia\IbexaNewsletter\Subscription\SubscriberStatus;
 
 /**
- * A person who subscribed to the newsletter. Table `app_subscriber`, created by the migration of the bundle.
+ * A person who subscribed to the newsletter. Table `masilia_newsletter_subscriber`, created by the migrations of the bundle (as `app_subscriber`, renamed by the last of them).
  *
  * @internal
  */
 #[ORM\Entity]
-#[ORM\Table(name: 'app_subscriber')]
+#[ORM\Table(name: 'masilia_newsletter_subscriber')]
 #[ORM\UniqueConstraint(name: 'UNIQ_SUBSCRIBER_EMAIL_LIST', columns: ['email', 'list_id'])]
 #[ORM\HasLifecycleCallbacks]
 class Subscriber

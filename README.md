@@ -223,7 +223,7 @@ masilia_ibexa_newsletter:
 
 ## Coming from `masilia/ibexa-blocks`
 
-The newsletter of `masilia/ibexa-blocks` (up to 0.9) is this package, with the same table (`app_subscriber`, adopted by the migrations: nothing is moved or made twice), the same URLs, and the same behaviour.
+The newsletter of `masilia/ibexa-blocks` (up to 0.9) is this package, with the same rows (the table `app_subscriber` is adopted by the migrations and renamed `masilia_newsletter_subscriber`: nothing is copied or made twice), the same URLs, and the same behaviour.
 
 - **Settings:** `masilia_ibexa_blocks.newsletter.*`, `masilia_ibexa_blocks.rate_limit.subscribe` and `masilia_ibexa_blocks.forms.from_address` are still read, with a deprecation notice that names the new place. Move them to `masilia_ibexa_newsletter` when you can.
 - **Routes:** `api_subscribe`, `subscription_confirm`, `subscription_unsubscribe` and `subscription_unsubscribe_confirmed` are aliases (deprecated) of `masilia_ibexa_newsletter_subscribe`, `…_confirm`, `…_unsubscribe` and `…_unsubscribe_confirmed`. The URLs are the same.

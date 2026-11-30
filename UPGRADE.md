@@ -4,7 +4,7 @@ What to change in your project when you move to a version that breaks something.
 
 ## From the newsletter of `masilia/ibexa-blocks` (0.9 and before)
 
-The newsletter now lives here; `masilia/ibexa-blocks` 0.10 no longer has it. Nothing is lost: the table `app_subscriber`, the URLs and the behaviour are the same. Update the three packages together:
+The newsletter now lives here; `masilia/ibexa-blocks` 0.10 no longer has it. Nothing is lost: the subscribers are the same rows (the table `app_subscriber` is renamed `masilia_newsletter_subscriber` by a migration, like the other tables of the package), and the URLs and the behaviour are the same. Run `doctrine:migrations:migrate` (or execute `Masilia\Bundle\IbexaNewsletter\Migrations\Version20261205000000`) before the code runs; anything of yours that reads `app_subscriber` directly (a report, a view, an export) must use the new name. Update the three packages together:
 
 ```bash
 composer require masilia/ibexa-newsletter masilia/ibexa-blocks:^0.10 masilia/ibexa-ai-craft:^4.0
