@@ -115,7 +115,7 @@ final class DashboardTest extends TestCase
             $this->em->persist($s);
             $this->em->flush();
             $meta = $this->em->getClassMetadata(Subscriber::class);
-            $this->em->getConnection()->executeStatement(sprintf('UPDATE app_subscriber SET %s = ?, %s = ?, %s = ? WHERE id = ?', $meta->getColumnName('createdAt'), $meta->getColumnName('unsubscribedAt'), $meta->getColumnName('isActive')), [$created, $left, $left === null ? 1 : 0, $s->getId()]);
+            $this->em->getConnection()->executeStatement(sprintf('UPDATE masilia_newsletter_subscriber SET %s = ?, %s = ?, %s = ? WHERE id = ?', $meta->getColumnName('createdAt'), $meta->getColumnName('unsubscribedAt'), $meta->getColumnName('isActive')), [$created, $left, $left === null ? 1 : 0, $s->getId()]);
         };
         $make('a@x.test', '2026-12-10 09:00:00');
         $make('b@x.test', '2026-12-10 11:00:00');

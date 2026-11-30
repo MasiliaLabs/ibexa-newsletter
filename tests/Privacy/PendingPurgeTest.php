@@ -52,7 +52,7 @@ final class PendingPurgeTest extends TestCase
         $this->consents->record($subscriber, 'text', '1', null, 'form');
         // The column is named by the naming strategy of the project; this database has the default one.
         $column = $this->em->getClassMetadata(Subscriber::class)->getColumnName('createdAt');
-        $this->em->getConnection()->executeStatement(sprintf('UPDATE app_subscriber SET %s = ? WHERE id = ?', $column), [(new DateTimeImmutable("-{$daysAgo} days"))->format('Y-m-d H:i:s'), $subscriber->getId()]);
+        $this->em->getConnection()->executeStatement(sprintf('UPDATE masilia_newsletter_subscriber SET %s = ? WHERE id = ?', $column), [(new DateTimeImmutable("-{$daysAgo} days"))->format('Y-m-d H:i:s'), $subscriber->getId()]);
         $this->em->clear();
     }
 
