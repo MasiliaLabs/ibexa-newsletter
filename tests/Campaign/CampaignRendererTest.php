@@ -181,4 +181,14 @@ final class CampaignRendererTest extends TestCase
 
         self::assertStringEndsWith('?c=42', $mail->unsubscribeUrl);
     }
+
+    public function testTheTokensOfTheSiteOfTheCampaignReachTheTemplate(): void
+    {
+        $mail = $this->renderer(['@ibexadesign/emails/newsletter/campaign.html.twig' => 'COLOUR {{ tokens.primary }} RADIUS {{ tokens.radius }}'], [
+            'masilia_ibexa_newsletter:mail_tokens.primary' => '#0a7b5c',
+            'masilia_ibexa_newsletter:mail_tokens.radius' => 14,
+        ])->render($this->campaign());
+
+        self::assertSame('COLOUR #0a7b5c RADIUS 14px', $mail->html);
+    }
 }

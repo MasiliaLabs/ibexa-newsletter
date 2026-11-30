@@ -112,4 +112,41 @@ final class NewsletterSettingsProviderTest extends TestCase
         self::assertSame('https://example.org/logo.png', $tokens->logoUrl);
         self::assertSame(\Masilia\IbexaNewsletter\Settings\MailTokens::TEXT, $tokens->text);
     }
+
+    public function testATokenChangedForOneSiteaccessIsNotChangedForAnother(): void
+    {
+        // The resolver of Ibexa answers by scope: here, only the siteaccess "green" says its brand colour.
+        $config = new class implements \Ibexa\Contracts\Core\SiteAccess\ConfigResolverInterface {
+            public function getParameter(string $paramName, ?string $namespace = null, ?string $scope = null): mixed
+            {
+                return '#0a7b5c';
+            }
+
+            public function hasParameter(string $paramName, ?string $namespace = null, ?string $scope = null): bool
+            {
+                return $scope === 'green' && $paramName === 'mail_tokens.primary' && $namespace === 'masilia_ibexa_newsletter';
+            }
+
+            public function setDefaultNamespace(string $defaultNamespace): void
+            {
+            }
+
+            public function getDefaultNamespace(): string
+            {
+                return 'masilia_ibexa_newsletter';
+            }
+        };
+        $current = 'green';
+        $sites = $this->createStub(\Ibexa\Core\MVC\Symfony\SiteAccess\SiteAccessServiceInterface::class);
+        $sites->method('getCurrent')->willReturnCallback(function () use (&$current) {
+            return new \Ibexa\Core\MVC\Symfony\SiteAccess($current);
+        });
+        $provider = new \Masilia\IbexaNewsletter\Settings\NewsletterSettingsProvider($config, null, $sites);
+
+        self::assertSame('#0a7b5c', $provider->settings()->mailTokens->primary);
+
+        $current = 'blue';
+        $provider->reset();
+        self::assertSame(\Masilia\IbexaNewsletter\Settings\MailTokens::PRIMARY, $provider->settings()->mailTokens->primary, 'another siteaccess keeps the default');
+    }
 }

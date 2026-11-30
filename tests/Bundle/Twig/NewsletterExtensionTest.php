@@ -62,4 +62,27 @@ final class NewsletterExtensionTest extends TestCase
     {
         self::assertFalse($this->extension([])->newsletter()->enabled);
     }
+
+    public function testAProjectWithoutThePublicRoutesStillRendersItsMails(): void
+    {
+        $urls = new class implements UrlGeneratorInterface {
+            public function generate(string $name, array $parameters = [], int $referenceType = self::ABSOLUTE_PATH): string
+            {
+                throw new \Symfony\Component\Routing\Exception\RouteNotFoundException($name);
+            }
+
+            public function setContext(RequestContext $context): void
+            {
+            }
+
+            public function getContext(): RequestContext
+            {
+                return new RequestContext();
+            }
+        };
+
+        $view = (new NewsletterExtension(TestSettings::fromParameters([]), $urls))->newsletter();
+
+        self::assertSame('', $view->subscribeUrl);
+    }
 }

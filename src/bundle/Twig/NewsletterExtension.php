@@ -6,6 +6,7 @@ namespace Masilia\Bundle\IbexaNewsletter\Twig;
 
 use Masilia\IbexaNewsletter\Settings\FrontView;
 use Masilia\IbexaNewsletter\Settings\NewsletterSettingsProvider;
+use Symfony\Component\Routing\Exception\RouteNotFoundException;
 use Symfony\Component\Routing\Generator\UrlGeneratorInterface;
 use Twig\Extension\AbstractExtension;
 use Twig\TwigFunction;
@@ -32,13 +33,19 @@ final class NewsletterExtension extends AbstractExtension
     public function newsletter(): FrontView
     {
         $settings = $this->settings->settings();
+        try {
+            $subscribeUrl = $this->urls->generate('masilia_ibexa_newsletter_subscribe');
+        } catch (RouteNotFoundException) {
+            // A project that did not import the public routes: the mails and pages do not need the address, and the window is off.
+            $subscribeUrl = '';
+        }
 
         return new FrontView(
             enabled: $this->settings->enabled(),
             siteName: $this->settings->siteName() ?? $settings->listName,
             listName: $settings->listName,
             consentText: $settings->consentText,
-            subscribeUrl: $this->urls->generate('masilia_ibexa_newsletter_subscribe'),
+            subscribeUrl: $subscribeUrl,
             tokens: $settings->mailTokens,
         );
     }
