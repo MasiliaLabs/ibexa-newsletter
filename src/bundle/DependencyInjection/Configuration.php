@@ -27,7 +27,6 @@ final class Configuration extends SiteAccessAware\Configuration
             ->scalarNode('from_address')->info('The mails are sent from it (the address of the site in the registry of the sites comes first)')->end()
             ->scalarNode('subject')->info('The subject of the confirmation mail; {site_name} is the name of the site in the registry')->end()
             ->scalarNode('list_name')->info('What the visitor subscribed to, in the page that confirms it')->end()
-            ->scalarNode('confirmation_template')->info('Relative to the templates of the theme: has confirmUrl and subscriber')->end()
             ->scalarNode('list_id')->info('The list of subscribers of the site: sites that give the same one share them, the others have their own (default: "default")')->end()
             ->scalarNode('consent_text')->info('What a visitor is told when they subscribe, kept as the proof of their consent (the text of the form, say)')->end()
             ->scalarNode('consent_version')->info('The version of that text: change it when the text changes (default "1")')->end()
@@ -35,7 +34,7 @@ final class Configuration extends SiteAccessAware\Configuration
             ->scalarNode('image_fields')->info('Fields, comma separated: the first filled one is the image of a content in a campaign')->end()
             ->booleanNode('tracking')->info('Openings and clicks may be counted for the campaigns that ask for it. Off by default: turn it on only when the people are told (the consent text says so)')->end()
             ->scalarNode('image_variation')->info('The image variation used in a campaign (default "medium")')->end()
-            ->scalarNode('status_template')->info('The page of the links of the mails: has status (success|info|error), title and message')->end()
+            ->append($this->mailTokens())
             ->append($this->rateLimit())
         ->end();
 
@@ -72,6 +71,27 @@ final class Configuration extends SiteAccessAware\Configuration
                 ->integerNode('messages_per_minute')->min(0)->defaultValue(120)->info('The pace of the sending: the next batch waits for it. 0 is no limit.')->end()
                 ->integerNode('max_attempts')->min(1)->max(10)->defaultValue(3)->info('How many times a mail that failed is tried in all (a retry of the report counts)')->end()
                 ->integerNode('confirm_above')->min(0)->defaultValue(1000)->info('A campaign for more people than this asks for its name to be typed before it goes out (0: always)')->end()
+            ->end();
+
+        return $node;
+    }
+
+    private function mailTokens(): ArrayNodeDefinition
+    {
+        $node = (new TreeBuilder('mail_tokens'))->getRootNode();
+        $node
+            ->info('The look of the mails and of the pages of the newsletter for this site: one value at a time (a site that changes `primary` keeps the rest from its group or from "default"). A mail client ignores CSS variables, so the templates write them in their inline styles. To change a template altogether, write it under templates/themes/<design>/ at the same path.')
+            ->children()
+                ->scalarNode('primary')->info('The brand colour (header, buttons), #rgb or #rrggbb')->end()
+                ->scalarNode('primary_contrast')->info('What is written on the brand colour')->end()
+                ->scalarNode('text')->info('The body text')->end()
+                ->scalarNode('muted')->info('The small print')->end()
+                ->scalarNode('background')->info('Behind the mail')->end()
+                ->scalarNode('surface')->info('The card that holds the mail')->end()
+                ->scalarNode('link')->info('The links (the brand colour when not set)')->end()
+                ->scalarNode('font_family')->info('Font names and commas only, with a generic family at the end: "Inter, Arial, sans-serif"')->end()
+                ->scalarNode('radius')->info('The rounding of the card and the buttons, 0 to 32 (px)')->end()
+                ->scalarNode('logo_url')->info('An https address of the logo, shown in the header (none: the name of the site)')->end()
             ->end();
 
         return $node;

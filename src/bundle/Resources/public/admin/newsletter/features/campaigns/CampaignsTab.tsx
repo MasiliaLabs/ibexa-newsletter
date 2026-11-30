@@ -168,7 +168,6 @@ export function CampaignsTab({ api, lists, base, udw }: CampaignsTabProps): Reac
                     campaign={dialog.campaign}
                     lists={lists.items}
                     sites={data.sites}
-                    defaultTemplate={data.defaultTemplate}
                     udw={udw}
                     saving={busy}
                     error={error}

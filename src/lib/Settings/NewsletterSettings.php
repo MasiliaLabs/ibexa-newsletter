@@ -12,25 +12,22 @@ namespace Masilia\IbexaNewsletter\Settings;
 final readonly class NewsletterSettings
 {
     /**
-     * @param string|null $fromAddress          The address the confirmation mail is sent from
-     * @param string      $subject              The subject of the confirmation mail
-     * @param string      $listName             What the visitor subscribed to ("the Acme newsletter"), in the confirmation page
-     * @param string      $confirmationTemplate The confirmation mail, relative to the templates of the theme
-     * @param string      $statusTemplate       The page shown after a click on a link of the mail
-     * @param string      $listId               The list of subscribers: the sites that give the same one share them
-     * @param string      $consentText          What a visitor is told when they subscribe (kept as the proof of their consent)
-     * @param string      $consentVersion       The version of that text: change it when the text changes
-     * @param string      $summaryFields        The fields (comma separated) whose first filled one is the summary of a content in a campaign
-     * @param string      $imageFields          The fields (comma separated) whose first filled one is the image of a content in a campaign
-     * @param bool        $tracking             Openings and clicks may be counted (a campaign must ask for it too): the site says that the people were told
-     * @param string      $imageVariation       The image variation used for it
+     * @param string|null $fromAddress    The address the confirmation mail is sent from
+     * @param string      $subject        The subject of the confirmation mail
+     * @param string      $listName       What the visitor subscribed to ("the Acme newsletter"), in the confirmation page
+     * @param string      $listId         The list of subscribers: the sites that give the same one share them
+     * @param string      $consentText    What a visitor is told when they subscribe (kept as the proof of their consent)
+     * @param string      $consentVersion The version of that text: change it when the text changes
+     * @param string      $summaryFields  The fields (comma separated) whose first filled one is the summary of a content in a campaign
+     * @param string      $imageFields    The fields (comma separated) whose first filled one is the image of a content in a campaign
+     * @param bool        $tracking       Openings and clicks may be counted (a campaign must ask for it too): the site says that the people were told
+     * @param string      $imageVariation The image variation used for it
+     * @param MailTokens  $mailTokens     The colours, font and logo of the site that the mails and the pages wear
      */
     public function __construct(
         public ?string $fromAddress = null,
         public string $subject = 'Confirm your subscription',
         public string $listName = 'our newsletter',
-        public string $confirmationTemplate = 'emails/subscription_confirmation.html.twig',
-        public string $statusTemplate = 'emails/subscription_status.html.twig',
         public string $listId = 'default',
         public string $consentText = '',
         public string $consentVersion = '1',
@@ -38,6 +35,7 @@ final readonly class NewsletterSettings
         public string $imageFields = 'image,thumbnail,picture,cover',
         public string $imageVariation = 'medium',
         public bool $tracking = false,
+        public MailTokens $mailTokens = new MailTokens(),
     ) {
     }
 
@@ -52,8 +50,6 @@ final readonly class NewsletterSettings
             fromAddress: isset($newsletter['from_address']) && $newsletter['from_address'] !== '' ? (string) $newsletter['from_address'] : null,
             subject: (string) ($newsletter['subject'] ?? $d->subject),
             listName: (string) ($newsletter['list_name'] ?? $d->listName),
-            confirmationTemplate: (string) ($newsletter['confirmation_template'] ?? $d->confirmationTemplate),
-            statusTemplate: (string) ($newsletter['status_template'] ?? $d->statusTemplate),
             listId: (string) ($newsletter['list_id'] ?? $d->listId),
             consentText: (string) ($newsletter['consent_text'] ?? $d->consentText),
             consentVersion: (string) ($newsletter['consent_version'] ?? $d->consentVersion),
@@ -61,6 +57,7 @@ final readonly class NewsletterSettings
             imageFields: (string) ($newsletter['image_fields'] ?? $d->imageFields),
             imageVariation: (string) ($newsletter['image_variation'] ?? $d->imageVariation),
             tracking: (bool) ($newsletter['tracking'] ?? $d->tracking),
+            mailTokens: MailTokens::fromValues((array) ($newsletter['mail_tokens'] ?? [])),
         );
     }
 }

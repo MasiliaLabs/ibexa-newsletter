@@ -43,8 +43,8 @@ test('the form of a campaign says what is wrong with each field', () => {
 });
 
 test('the body of the form carries the numbers of the contents, trimmed', () => {
-    assert.deepEqual(campaignBody({ name: ' May ', subject: ' S ', preheader: ' ', list: 'fr', siteaccess: 'site', template: ' ', track: true, intro: ' Hello ', contents: [{ id: 3, name: 'A' }, { id: 9, name: 'B' }] }), {
-        name: 'May', subject: 'S', preheader: '', list: 'fr', siteaccess: 'site', template: '', track: true, intro: 'Hello', contents: [3, 9],
+    assert.deepEqual(campaignBody({ name: ' May ', subject: ' S ', preheader: ' ', list: 'fr', siteaccess: 'site', track: true, intro: ' Hello ', contents: [{ id: 3, name: 'A' }, { id: 9, name: 'B' }] }), {
+        name: 'May', subject: 'S', preheader: '', list: 'fr', siteaccess: 'site', track: true, intro: 'Hello', contents: [3, 9],
     });
 });
 

@@ -772,16 +772,6 @@
         <target>Only if the site allows it (the setting “tracking”: the people must have been told). A mail client that loads images by itself counts as an opening.</target>
         <note>key: campaign.track.hint</note>
       </trans-unit>
-      <trans-unit id="campaign.template" resname="campaign.template">
-        <source>Template</source>
-        <target>Template</target>
-        <note>key: campaign.template</note>
-      </trans-unit>
-      <trans-unit id="campaign.template.hint" resname="campaign.template.hint">
-        <source>Under emails/, ending in .html.twig. Leave it as it is unless your theme brings its own.</source>
-        <target>Under emails/, ending in .html.twig. Leave it as it is unless your theme brings its own.</target>
-        <note>key: campaign.template.hint</note>
-      </trans-unit>
       <trans-unit id="campaign.contents" resname="campaign.contents">
         <source>Contents</source>
         <target>Contents</target>

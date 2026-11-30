@@ -6,6 +6,9 @@ services:
 
     Masilia\IbexaNewsletter\Settings\NewsletterSettingsProvider: ~
 
+    # masilia_newsletter() for the templates of the front office.
+    Masilia\Bundle\IbexaNewsletter\Twig\NewsletterExtension: ~
+
     Masilia\IbexaNewsletter\Subscription\:
         resource: '../../../lib/Subscription/'
         exclude: '../../../lib/Subscription/SubscriptionResult.php'

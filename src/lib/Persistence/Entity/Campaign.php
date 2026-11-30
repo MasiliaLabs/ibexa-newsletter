@@ -12,7 +12,7 @@ use Masilia\IbexaNewsletter\Campaign\InvalidCampaignChange;
 
 /**
  * A mailing: what it says (a subject, an introduction, Ibexa contents), who gets it (a list), how it looks (the siteaccess whose design
- * and settings are used, and a template), and where it is (draft, scheduled, sending, sent, cancelled).
+ * and settings are used), and where it is (draft, scheduled, sending, sent, cancelled).
  *
  * @internal
  */
@@ -21,8 +21,6 @@ use Masilia\IbexaNewsletter\Campaign\InvalidCampaignChange;
 #[ORM\Index(name: 'IDX_NEWSLETTER_CAMPAIGN_STATUS', columns: ['status', 'scheduled_at'])]
 class Campaign
 {
-    public const string DEFAULT_TEMPLATE = 'emails/newsletter/campaign.html.twig';
-
     #[ORM\Id]
     #[ORM\GeneratedValue]
     #[ORM\Column(type: Types::INTEGER)]
@@ -31,10 +29,6 @@ class Campaign
     /** The line that mail readers show after the subject. */
     #[ORM\Column(type: Types::STRING, length: 255, nullable: true)]
     private ?string $preheader = null;
-
-    /** The template under the design; the one of the package unless a theme brings its own. */
-    #[ORM\Column(type: Types::STRING, length: 255)]
-    private string $template = self::DEFAULT_TEMPLATE;
 
     /** Plain text, in paragraphs. */
     #[ORM\Column(type: Types::TEXT, nullable: true)]
@@ -107,11 +101,6 @@ class Campaign
         return $this->siteaccess;
     }
 
-    public function getTemplate(): string
-    {
-        return $this->template;
-    }
-
     public function getIntro(): ?string
     {
         return $this->intro;
@@ -163,7 +152,7 @@ class Campaign
      *
      * @param list<int> $contentIds
      */
-    public function edit(string $name, string $subject, ?string $preheader, string $listId, string $siteaccess, string $template, ?string $intro, array $contentIds, bool $track = false): self
+    public function edit(string $name, string $subject, ?string $preheader, string $listId, string $siteaccess, ?string $intro, array $contentIds, bool $track = false): self
     {
         $this->assertEditable('changed');
         $this->name = $name;
@@ -171,7 +160,6 @@ class Campaign
         $this->preheader = $preheader;
         $this->listId = $listId;
         $this->siteaccess = $siteaccess;
-        $this->template = $template;
         $this->intro = $intro;
         $this->track = $track;
         $this->contentIds = array_values(array_unique(array_map(intval(...), $contentIds)));

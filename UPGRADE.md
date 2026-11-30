@@ -2,6 +2,12 @@
 
 What to change in your project when you move to a version that breaks something. The full list of changes is in the [CHANGELOG](CHANGELOG.md).
 
+## From 1.0.0-beta.1 to 1.0.0-beta.2
+
+1. **`confirmation_template` and `status_template` are gone.** The confirmation mail and the status page are found at fixed paths through the design engine: `emails/subscription_confirmation.html.twig` and `emails/subscription_status.html.twig`. If your configuration set them to other names, move the files to those paths under `templates/themes/<design>/` and delete the two settings (`cache:clear` says `Unrecognized option` while they stay). The package now ships a default for each.
+2. **A campaign has no `template`.** The field is gone from the form and the API, and `defaultTemplate` from the list; the mail is always `emails/newsletter/campaign.html.twig`. A campaign that named another template now gets the default `emails/newsletter/campaign.html.twig`: write your template at that path in the theme (it then applies to every campaign of that design). Run `doctrine:migrations:migrate` (`Version20261206000000` drops the column `masilia_newsletter_campaign.template`; a rollback puts it back with the default).
+3. **New:** `mail_tokens` (the colours, font and logo of a site, see the README), the subscribe window `modals/subscribe-popup.twig` with its public assets (run `assets:install`), and `masilia_newsletter()` for your own templates. With `masilia/ibexa-blocks` 0.12 the layout no longer includes any window: add a `modals` block to the layout of your design (see its UPGRADE).
+
 ## From the newsletter of `masilia/ibexa-blocks` (0.9 and before)
 
 The newsletter now lives here; `masilia/ibexa-blocks` 0.10 no longer has it. Nothing is lost: the subscribers are the same rows (the table `app_subscriber` is renamed `masilia_newsletter_subscriber` by a migration, like the other tables of the package), and the URLs and the behaviour are the same. Run `doctrine:migrations:migrate` (or execute `Masilia\Bundle\IbexaNewsletter\Migrations\Version20261205000000`) before the code runs; anything of yours that reads `app_subscriber` directly (a report, a view, an export) must use the new name. Update the three packages together:

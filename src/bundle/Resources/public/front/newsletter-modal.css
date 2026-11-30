@@ -1,0 +1,162 @@
+/*
+ * The subscribe window of masilia/ibexa-newsletter (modals/subscribe-popup.twig). Plain CSS, no build. The look comes from custom
+ * properties: the template sets them from the site's mail_tokens, a theme may set them in its own CSS (the defaults are neutral).
+ */
+.masilia-newsletter {
+    --masilia-newsletter-primary: #1f4e79;
+    --masilia-newsletter-primary-contrast: #ffffff;
+    --masilia-newsletter-text: #1f2937;
+    --masilia-newsletter-muted: #6b7280;
+    --masilia-newsletter-surface: #ffffff;
+    --masilia-newsletter-link: var(--masilia-newsletter-primary);
+    --masilia-newsletter-font: -apple-system, Segoe UI, Roboto, Helvetica, Arial, sans-serif;
+    --masilia-newsletter-radius: 8px;
+
+    box-sizing: border-box;
+    width: min(28rem, calc(100vw - 2rem));
+    margin: auto;
+    padding: 2rem 1.75rem 1.5rem;
+    border: 0;
+    border-top: 6px solid var(--masilia-newsletter-primary);
+    border-radius: var(--masilia-newsletter-radius);
+    background: var(--masilia-newsletter-surface);
+    color: var(--masilia-newsletter-text);
+    font-family: var(--masilia-newsletter-font);
+    font-size: 1rem;
+    line-height: 1.5;
+    box-shadow: 0 20px 50px rgba(0, 0, 0, 0.25);
+}
+
+.masilia-newsletter::backdrop {
+    background: rgba(17, 24, 39, 0.55);
+}
+
+.masilia-newsletter *,
+.masilia-newsletter *::before,
+.masilia-newsletter *::after {
+    box-sizing: border-box;
+}
+
+.masilia-newsletter__close {
+    position: absolute;
+    top: 0.5rem;
+    inset-inline-end: 0.75rem;
+    width: 2.25rem;
+    height: 2.25rem;
+    border: 0;
+    background: none;
+    color: var(--masilia-newsletter-muted);
+    font-size: 1.75rem;
+    line-height: 1;
+    cursor: pointer;
+}
+
+.masilia-newsletter__close:hover,
+.masilia-newsletter__close:focus-visible {
+    color: var(--masilia-newsletter-text);
+}
+
+.masilia-newsletter__title {
+    margin: 0 0 0.5rem;
+    font-size: 1.5rem;
+    line-height: 1.25;
+}
+
+.masilia-newsletter__intro {
+    margin: 0 0 1.25rem;
+    color: var(--masilia-newsletter-muted);
+}
+
+.masilia-newsletter__label {
+    display: block;
+    margin: 0.75rem 0 0.25rem;
+    font-size: 0.875rem;
+    font-weight: 600;
+}
+
+.masilia-newsletter__input {
+    display: block;
+    width: 100%;
+    padding: 0.65rem 0.75rem;
+    border: 1px solid #cbd2d9;
+    border-radius: var(--masilia-newsletter-radius);
+    background: #ffffff;
+    color: #1f2937;
+    font: inherit;
+}
+
+.masilia-newsletter__input:focus-visible {
+    outline: 2px solid var(--masilia-newsletter-primary);
+    outline-offset: 1px;
+}
+
+.masilia-newsletter__trap {
+    position: absolute;
+    inset-inline-start: -9999px;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+}
+
+.masilia-newsletter__consent {
+    display: flex;
+    gap: 0.6rem;
+    align-items: flex-start;
+    margin: 1rem 0;
+    color: var(--masilia-newsletter-muted);
+    font-size: 0.875rem;
+}
+
+.masilia-newsletter__consent input {
+    flex: none;
+    margin-top: 0.2rem;
+}
+
+.masilia-newsletter__submit {
+    width: 100%;
+    padding: 0.8rem 1rem;
+    border: 0;
+    border-radius: var(--masilia-newsletter-radius);
+    background: var(--masilia-newsletter-primary);
+    color: var(--masilia-newsletter-primary-contrast);
+    font: inherit;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.masilia-newsletter__submit:hover,
+.masilia-newsletter__submit:focus-visible {
+    filter: brightness(1.1);
+}
+
+.masilia-newsletter__submit:disabled {
+    cursor: progress;
+    opacity: 0.65;
+}
+
+.masilia-newsletter__status {
+    min-height: 1.5rem;
+    margin: 0.75rem 0 0;
+    font-size: 0.9rem;
+}
+
+.masilia-newsletter__status[data-state="success"] {
+    color: #15803d;
+}
+
+.masilia-newsletter__status[data-state="error"] {
+    color: #b91c1c;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+    .masilia-newsletter[open] {
+        animation: masilia-newsletter-in 0.18s ease-out;
+    }
+
+    @keyframes masilia-newsletter-in {
+        from {
+            opacity: 0;
+            transform: translateY(8px);
+        }
+    }
+}

@@ -1,0 +1,40 @@
+{#
+ The subscribe window: the default of the package, a native <dialog> that needs no theme code. A page opens it with any element that has
+ `data-masilia-newsletter-open` (a button, a link); it posts name and email as JSON to the subscribe route of the site and says what the
+ server answered. It shows nothing on a site that has not turned the newsletter on.
+
+ Its look follows the site: the colours, the font and the rounding are the `mail_tokens` of the newsletter settings, laid on the window
+ as CSS variables (--masilia-newsletter-*: a theme may also set them in its own CSS). To change the window altogether, write
+ modals/subscribe-popup.twig in the theme of the design: the layout of the design includes it from its `modals` block.
+
+ The style and the script are the package's public files (bundles/masiliaibexanewsletter/front/), loaded here, once.
+#}
+{%- set newsletter = masilia_newsletter() -%}
+{%- if newsletter.enabled -%}
+{%- set t = newsletter.tokens -%}
+{%- set domain = 'masilia_ibexa_newsletter_front' -%}
+<link rel="stylesheet" href="{{ asset('bundles/masiliaibexanewsletter/front/newsletter-modal.css') }}">
+<dialog id="masilia-newsletter" class="masilia-newsletter" aria-labelledby="masilia-newsletter-title" data-endpoint="{{ newsletter.subscribeUrl }}"
+        data-sending="{{ 'Sending…'|trans({}, domain) }}"
+        data-invalid="{{ 'Please enter a valid email address and accept the conditions.'|trans({}, domain) }}"
+        data-failed="{{ 'Something went wrong. Please try again later.'|trans({}, domain) }}"
+        style="--masilia-newsletter-primary:{{ t.primary }};--masilia-newsletter-primary-contrast:{{ t.primaryContrast }};--masilia-newsletter-text:{{ t.text }};--masilia-newsletter-muted:{{ t.muted }};--masilia-newsletter-surface:{{ t.surface }};--masilia-newsletter-link:{{ t.link }};--masilia-newsletter-font:{{ t.fontFamily }};--masilia-newsletter-radius:{{ t.radius }};">
+    <button type="button" class="masilia-newsletter__close" data-masilia-newsletter-close aria-label="{{ 'Close'|trans({}, domain) }}">&times;</button>
+    <h2 id="masilia-newsletter-title" class="masilia-newsletter__title">{{ 'Stay informed'|trans({}, domain) }}</h2>
+    <p class="masilia-newsletter__intro">{{ 'Subscribe to %list% and get it by email.'|trans({'%list%': newsletter.listName}, domain) }}</p>
+    <form class="masilia-newsletter__form" novalidate data-masilia-newsletter-form>
+        <label class="masilia-newsletter__label" for="masilia-newsletter-email">{{ 'Email address'|trans({}, domain) }}</label>
+        <input class="masilia-newsletter__input" id="masilia-newsletter-email" type="email" name="email" autocomplete="email" required>
+        <label class="masilia-newsletter__label" for="masilia-newsletter-name">{{ 'Name (optional)'|trans({}, domain) }}</label>
+        <input class="masilia-newsletter__input" id="masilia-newsletter-name" type="text" name="name" autocomplete="name">
+        <div class="masilia-newsletter__trap" aria-hidden="true"><input type="text" name="website" tabindex="-1" autocomplete="off"></div>
+        <label class="masilia-newsletter__consent">
+            <input type="checkbox" name="consent" required>
+            <span>{{ newsletter.consentText != '' ? newsletter.consentText : 'I agree to receive this newsletter.'|trans({}, domain) }}</span>
+        </label>
+        <button class="masilia-newsletter__submit" type="submit">{{ 'Subscribe'|trans({}, domain) }}</button>
+        <p class="masilia-newsletter__status" data-masilia-newsletter-status role="status" aria-live="polite"></p>
+    </form>
+</dialog>
+<script src="{{ asset('bundles/masiliaibexanewsletter/front/newsletter-modal.js') }}" defer></script>
+{%- endif -%}

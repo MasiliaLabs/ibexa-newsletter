@@ -52,8 +52,6 @@ final class TestSettings
             $p['masilia_ibexa_newsletter:from_address'] = $newsletter->fromAddress;
             $p['masilia_ibexa_newsletter:subject'] = $newsletter->subject;
             $p['masilia_ibexa_newsletter:list_name'] = $newsletter->listName;
-            $p['masilia_ibexa_newsletter:confirmation_template'] = $newsletter->confirmationTemplate;
-            $p['masilia_ibexa_newsletter:status_template'] = $newsletter->statusTemplate;
             $p['masilia_ibexa_newsletter:list_id'] = $newsletter->listId;
         }
 

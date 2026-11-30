@@ -22,7 +22,6 @@ interface CampaignDialogProps {
     campaign: CampaignDto | null;
     lists: readonly ListDto[];
     sites: readonly CampaignSite[];
-    defaultTemplate: string;
     udw: Record<string, unknown>;
     saving: boolean;
     error: string | undefined;
@@ -33,14 +32,13 @@ interface CampaignDialogProps {
 }
 
 /** The form of a campaign: what it says, to whom, as which site. */
-export function CampaignDialog({ campaign, lists, sites, defaultTemplate, udw, saving, error, problems, onSave, onClose }: CampaignDialogProps): React.ReactElement {
+export function CampaignDialog({ campaign, lists, sites, udw, saving, error, problems, onSave, onClose }: CampaignDialogProps): React.ReactElement {
     const [form, setForm] = useState<CampaignForm>({
         name: campaign?.name ?? '',
         subject: campaign?.subject ?? '',
         preheader: campaign?.preheader ?? '',
         list: campaign?.list ?? (sites[0]?.list ?? ''),
         siteaccess: campaign?.siteaccess ?? (sites[0]?.name ?? ''),
-        template: campaign?.template ?? defaultTemplate,
         track: campaign?.track ?? false,
         intro: campaign?.intro ?? '',
         contents: campaign?.contents ?? [],
@@ -90,7 +88,6 @@ export function CampaignDialog({ campaign, lists, sites, defaultTemplate, udw, s
                 <TextAreaField label={t('campaign.intro')} hint={t('campaign.intro.hint')} value={form.intro} onChange={(value) => set('intro', value)} error={own('intro')} rows={5} />
                 <ContentsField contents={form.contents} udw={udw} onChange={(contents) => set('contents', contents)} />
                 <CheckboxField label={t('campaign.track')} hint={t('campaign.track.hint')} checked={form.track} onChange={(checked) => set('track', checked)} />
-                <TextField label={t('campaign.template')} hint={t('campaign.template.hint')} value={form.template} onChange={(value) => set('template', value)} error={messageFor(problems, 'template')} />
             </FormStack>
         </Dialog>
     );

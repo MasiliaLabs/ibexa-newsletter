@@ -22,7 +22,6 @@ export interface CampaignDto {
     preheader: string | null;
     list: string;
     siteaccess: string;
-    template: string;
     /** Openings and clicks are counted (if the site allows it) */
     track: boolean;
     intro: string | null;
@@ -48,7 +47,6 @@ export interface CampaignSite {
 
 export interface CampaignsData {
     sites: CampaignSite[];
-    defaultTemplate: string;
     items: CampaignDto[];
 }
 
@@ -77,7 +75,6 @@ export interface CampaignForm {
     preheader: string;
     list: string;
     siteaccess: string;
-    template: string;
     track: boolean;
     intro: string;
     contents: CampaignContent[];

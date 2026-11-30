@@ -85,7 +85,7 @@ final class CampaignApiControllerTest extends TestCase
 
         $list = self::data($controller->list());
         self::assertSame([['name' => 'site', 'list' => 'fr'], ['name' => 'site_fr', 'list' => 'fr']], $list['sites']);
-        self::assertSame('emails/newsletter/campaign.html.twig', $list['defaultTemplate']);
+        self::assertArrayNotHasKey('defaultTemplate', $list);
         self::assertCount(1, $list['items']);
 
         $one = self::data($controller->get($id));
