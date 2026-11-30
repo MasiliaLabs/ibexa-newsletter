@@ -4,39 +4,15 @@ All notable changes to `masilia/ibexa-newsletter` are documented here. The forma
 
 ## [Unreleased]
 
-### Removed
-- **Breaking** (for a project that came from `masilia/ibexa-blocks` 0.9 and had not moved yet): the package no longer reads `masilia_ibexa_blocks.newsletter.*`, `masilia_ibexa_blocks.rate_limit.subscribe` and `masilia_ibexa_blocks.forms.from_address` (the sender of the newsletter is the address of the site in the registry, else the `from_address` of this package), and the route names `api_subscribe`, `subscription_confirm`, `subscription_unsubscribe` and `subscription_unsubscribe_confirmed` are gone (use the `masilia_ibexa_newsletter_*` ones; the URLs are the same). See [UPGRADE.md](UPGRADE.md).
+## [1.0.0-beta.1] - 2026-11-30
 
-### Changed
-- The table of the subscribers is `masilia_newsletter_subscriber`, like the other tables of the package (it was `app_subscriber`, the name it had in the application it came from). The migration `Version20261205000000` renames it: same rows, same indexes, same numbers, safe to run again, and it stops without touching anything if both tables exist. A project that reads `app_subscriber` directly must use the new name; see [UPGRADE.md](UPGRADE.md).
-- The React sources of the admin page are organised by feature (`features/{subscribers,campaigns,lists}`) with `api/`, `hooks/`, `i18n/`, `lib/` (pure logic, one file and one test file per domain), `types/` (per domain) and `styles/` (one partial per part of the page). Internal only: nothing changes for a project.
-- Admin, campaigns list: the secondary actions (send a test, schedule, take back the date, report, cancel, delete) are in a three-dots menu with an icon each, in front of the edit, preview and send buttons; send has the `send` icon. Switching tabs no longer loads the data again (the panels stay mounted). The page no longer sits in the admin's list container. Requires `masilia/ibexa-admin-kit` `^0.2.4`.
-- The templates of the package (the campaign mail and the unsubscribe page) are in its `standard` theme (`Resources/views/themes/standard/emails/…`) and are always found through the design engine (`@ibexadesign/…`), as Ibexa's own are: a design overrides them by writing the same path in its theme. The unsubscribe confirmation page is `emails/unsubscribe_confirm.html.twig` (it was `@MasiliaIbexaNewsletter/unsubscribe.html.twig`; a theme that already wrote `emails/unsubscribe_confirm.html.twig` keeps working). Nothing to change unless a project referred to `@MasiliaIbexaNewsletter/…` templates by name.
-
-### Fixed
-- The site name and the sender of a campaign mail were those of the admin the person worked in, not of the campaign's site (the resolver of the registry of sites does not follow a change of scope). The settings are now asked for the siteaccess being served by name.
-- Removing a site from the list its settings name (`list_id`, usually `default`) looked saved and changed nothing, because a site with no link falls back to that list. It is now refused with a message ("give it to another list instead"); moving a site is done by choosing it in the list that should have it.
+First beta of 1.0: the package is feature complete (subscribers, lists and consent, the admin page, campaigns and their sending, measuring, bounces, GDPR, the assistant) and its API may still change before 1.0.0 on what testing shows. Install it with `composer require masilia/ibexa-newsletter:^1.0@beta`. A project that comes from `masilia/ibexa-blocks` 0.9 follows [UPGRADE.md](UPGRADE.md).
 
 ### Added
 - Rights by siteaccess: every function of the module `masilia_newsletter` accepts the Ibexa limitation "SiteAccess". A limited role sees and changes the campaigns of its sites and the lists they have (subscribers, import, export, erasure, numbers, sending), refused with a 403 elsewhere, in the pages, the API and the assistant. A role with no limitation does what it did.
-
-### Added
 - The list of a siteaccess can be linked in the database (table `masilia_newsletter_list_site`, migration `Version20261204000000`): it comes before the `list_id` setting, which stays the answer for a siteaccess that has no link. The subscribe form and the campaigns follow it.
-
-### Added
 - The sites of a list are edited in the admin: the list dialog has a "Sites" picker (each siteaccess under its site, from the registry of `masilia/ibexa-sites` when installed), `PUT /lists/{identifier}/sites`, and `GET /lists` gives the catalog of sites. A siteaccess has one list: giving it to a list takes it from the one it had. A limited role may only move the sites it covers, onto lists it covers.
-
-### Added
 - A **Site** filter on the subscribers (and their export, `?site=`), the campaigns and the lists; the campaigns table has a Site column. A filter narrows what the role covers, it never widens it.
-
-### Changed
-- A campaign is a campaign of a **site**: it goes to the list of its siteaccess (the `list_id` setting of that siteaccess), the form chooses the site and shows the list, and another list is refused. The lists tab shows which sites have each list; the fallback (default) siteaccess is not offered as a site.
-- No `base_url` setting any more: the links of a campaign (the unsubscribe link, the tracking, the contents' images and fallback links) are on the site of the campaign's siteaccess, with the host and prefix that Ibexa resolves for it (the router's `siteaccess` parameter), from the admin and from a worker alike.
-
-### Fixed
-- The link of a content in a campaign is now on the site that shows it (its host and prefix, resolved by Ibexa's own siteaccess resolver for the location), the campaign's own site when that one shows it. It was built on the campaign's site, which 404s for a content of another site.
-
-### Added
 - Capabilities for the assistant of `masilia/ibexa-ai`: `newsletter.lists.list`, `newsletter.subscribers.count`, `newsletter.campaign.draft`, `.preview`, `.test_send`, `.send` (destructive tier; the card says how many people, and a stale number is refused) and `.report`, each behind the policy it needs; the skill that tells the assistant how to use them; and a selftest scenario that sends nothing.
 - The dashboard: the numbers of a campaign (mails, bounces, complaints, departures, and, when measured, openings, clicks and the links followed, with rates of the mails sent) in its report, with a CSV export; the growth of a list day by day over 7 to 365 days. API `GET /campaigns/{id}/stats[.csv]` and `GET /lists/{identifier}/stats`.
 - Measuring (off by default, a switch on the site **and** on the campaign): openings by a pixel and clicks by a signed redirect (a forged link is a 404, only http(s) is followed); the link that unsubscribes is never rewritten; leaving from a campaign mail is counted for that campaign. New table `masilia_newsletter_event` and column `track` (migration `Version20261203000000`); erasing a subscriber erases their events.
@@ -56,6 +32,22 @@ All notable changes to `masilia/ibexa-newsletter` are documented here. The forma
 - The lists (`masilia_newsletter_list`): the identifier is the `list_id` of the sites; the list is made the first time somebody subscribes to it, and the ones that the subscribers already name are made by the migration.
 - The proof of consent (`masilia_newsletter_consent`): date, address of the visitor made too coarse to point at a person, the text they were told (`consent_text`) and its version (`consent_version`), and the source. The subscribers that exist get a proof of the date they consented, marked `legacy`. Nothing is dropped by a rollback.
 
+### Changed
+- The table of the subscribers is `masilia_newsletter_subscriber`, like the other tables of the package (it was `app_subscriber`, the name it had in the application it came from). The migration `Version20261205000000` renames it: same rows, same indexes, same numbers, safe to run again, and it stops without touching anything if both tables exist. A project that reads `app_subscriber` directly must use the new name; see [UPGRADE.md](UPGRADE.md).
+- The React sources of the admin page are organised by feature (`features/{subscribers,campaigns,lists}`) with `api/`, `hooks/`, `i18n/`, `lib/` (pure logic, one file and one test file per domain), `types/` (per domain) and `styles/` (one partial per part of the page). Internal only: nothing changes for a project.
+- Admin, campaigns list: the secondary actions (send a test, schedule, take back the date, report, cancel, delete) are in a three-dots menu with an icon each, in front of the edit, preview and send buttons; send has the `send` icon. Switching tabs no longer loads the data again (the panels stay mounted). The page no longer sits in the admin's list container. Requires `masilia/ibexa-admin-kit` `^0.2.4`.
+- The templates of the package (the campaign mail and the unsubscribe page) are in its `standard` theme (`Resources/views/themes/standard/emails/…`) and are always found through the design engine (`@ibexadesign/…`), as Ibexa's own are: a design overrides them by writing the same path in its theme. The unsubscribe confirmation page is `emails/unsubscribe_confirm.html.twig` (it was `@MasiliaIbexaNewsletter/unsubscribe.html.twig`; a theme that already wrote `emails/unsubscribe_confirm.html.twig` keeps working). Nothing to change unless a project referred to `@MasiliaIbexaNewsletter/…` templates by name.
+- A campaign is a campaign of a **site**: it goes to the list of its siteaccess (the `list_id` setting of that siteaccess), the form chooses the site and shows the list, and another list is refused. The lists tab shows which sites have each list; the fallback (default) siteaccess is not offered as a site.
+- No `base_url` setting any more: the links of a campaign (the unsubscribe link, the tracking, the contents' images and fallback links) are on the site of the campaign's siteaccess, with the host and prefix that Ibexa resolves for it (the router's `siteaccess` parameter), from the admin and from a worker alike.
+
+### Removed
+- **Breaking** (for a project that came from `masilia/ibexa-blocks` 0.9 and had not moved yet): the package no longer reads `masilia_ibexa_blocks.newsletter.*`, `masilia_ibexa_blocks.rate_limit.subscribe` and `masilia_ibexa_blocks.forms.from_address` (the sender of the newsletter is the address of the site in the registry, else the `from_address` of this package), and the route names `api_subscribe`, `subscription_confirm`, `subscription_unsubscribe` and `subscription_unsubscribe_confirmed` are gone (use the `masilia_ibexa_newsletter_*` ones; the URLs are the same). See [UPGRADE.md](UPGRADE.md).
+
+### Fixed
+- The site name and the sender of a campaign mail were those of the admin the person worked in, not of the campaign's site (the resolver of the registry of sites does not follow a change of scope). The settings are now asked for the siteaccess being served by name.
+- Removing a site from the list its settings name (`list_id`, usually `default`) looked saved and changed nothing, because a site with no link falls back to that list. It is now refused with a message ("give it to another list instead"); moving a site is done by choosing it in the list that should have it.
+- The link of a content in a campaign is now on the site that shows it (its host and prefix, resolved by Ibexa's own siteaccess resolver for the location), the campaign's own site when that one shows it. It was built on the campaign's site, which 404s for a content of another site.
+
 ## [0.1.0] - 2026-11-30
 
 ### Added
@@ -66,5 +58,6 @@ All notable changes to `masilia/ibexa-newsletter` are documented here. The forma
 - The capability `newsletter.subscribers.list` of the assistant (it was in `masilia/ibexa-ai-craft`): the number of subscribers and the latest, with their list. Personal data: an administrator only, risk tier "access". Loaded only when `masilia/ibexa-ai` is installed, with a skill that tells the assistant what it can do with the newsletter.
 - The migrations create `app_subscriber` only when it does not exist and make `(email, list_id)` unique: a project that has the table from `masilia/ibexa-blocks` keeps it and its rows.
 
-[Unreleased]: https://github.com/MasiliaLabs/ibexa-newsletter/compare/0.1.0...HEAD
+[Unreleased]: https://github.com/MasiliaLabs/ibexa-newsletter/compare/1.0.0-beta.1...HEAD
+[1.0.0-beta.1]: https://github.com/MasiliaLabs/ibexa-newsletter/compare/0.1.0...1.0.0-beta.1
 [0.1.0]: https://github.com/MasiliaLabs/ibexa-newsletter/releases/tag/0.1.0
