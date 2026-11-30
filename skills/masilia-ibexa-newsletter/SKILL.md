@@ -13,7 +13,7 @@ Subscribers confirm by e-mail (double opt-in), each with a proof of consent (dat
 ## Configure (`masilia_ibexa_newsletter`)
 - `system.<scope>`: `enabled`, `from_address` (the address of the site in the registry of `masilia/ibexa-sites` comes first), `subject`, `list_name`, `list_id`, `consent_text`, `consent_version`, `summary_fields`, `image_fields`, `image_variation`, `tracking` (off), `rate_limit.subscribe`, templates.
 - `sending`: `batch_size`, `messages_per_minute`, `max_attempts`, `confirm_above` (a list bigger than this needs the campaign name typed to send). `deliverability`: `webhook_secret` (empty = webhook off), `soft_bounce_limit`, `soft_bounce_days`.
-- Old `masilia_ibexa_blocks.*newsletter*` settings are still read with a deprecation notice.
+- Old `masilia_ibexa_blocks.*newsletter*` settings (and the old route names) are not read or kept any more: they must be moved to `masilia_ibexa_newsletter` (`masilia/ibexa-blocks` 0.11 refuses them).
 
 ## Everyday work
 - Admin > **Newsletter**: tabs Subscribers (search, filter, edit, move, ask to confirm again, erase, download one person's data, CSV import with a preview and an attestation of consent, CSV export), Campaigns (needs `send`), Lists (counts, growth by day).

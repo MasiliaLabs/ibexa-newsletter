@@ -12,8 +12,8 @@ use Throwable;
 
 /**
  * The settings of the newsletter for the site being served. Each is a parameter of the namespace "masilia_ibexa_newsletter" (the
- * config resolver of Ibexa gives the value of the siteaccess, else of its group, else of "default"); a setting that nobody says in
- * it is read where it used to be, "masilia_ibexa_blocks.newsletter.*" (deprecated), then keeps the default of the value object.
+ * config resolver of Ibexa gives the value of the siteaccess, else of its group, else of "default"); a setting that nobody says keeps
+ * the default of the value object.
  * The name and the address that a site has in the registry of the sites come before the configured ones.
  *
  * @internal
@@ -21,9 +21,6 @@ use Throwable;
 final class NewsletterSettingsProvider implements ResetInterface
 {
     private const string NAMESPACE = 'masilia_ibexa_newsletter';
-
-    /** The namespace of the settings before the newsletter had a package of its own. */
-    private const string LEGACY = 'masilia_ibexa_blocks';
 
     /** @var array<string, array{0: bool, 1: mixed}> What the resolver said, for the request being served (see reset()) */
     private array $found = [];
@@ -55,27 +52,12 @@ final class NewsletterSettingsProvider implements ResetInterface
             : [false, null];
     }
 
-    /** The value of a setting of the newsletter: in its namespace, else where it used to be (`newsletter.<name>`), else $default. */
+    /** The value of a setting of the newsletter, in its namespace, else $default. */
     private function setting(string $name, mixed $default = null): mixed
     {
         [$found, $value] = $this->lookup($name, self::NAMESPACE);
-        if ($found) {
-            return $value;
-        }
 
-        return $this->legacy('newsletter.'.$name, $name) ?? $default;
-    }
-
-    /** What an old namespace says, with the notice that says where to move it. */
-    private function legacy(string $oldName, string $newName): mixed
-    {
-        [$found, $value] = $this->lookup($oldName, self::LEGACY);
-        if (!$found) {
-            return null;
-        }
-        trigger_deprecation('masilia/ibexa-newsletter', '1.0', 'The setting "%s.%s" is read for the newsletter: move it to "%s.%s".', self::LEGACY, $oldName, self::NAMESPACE, $newName);
-
-        return $value;
+        return $found ? $value : $default;
     }
 
     /**
@@ -166,16 +148,16 @@ final class NewsletterSettingsProvider implements ResetInterface
         return ['limit' => $limit, 'interval' => (string) $interval];
     }
 
-    /** A limit of an endpoint: in the namespace of the newsletter, else where it was ("masilia_ibexa_blocks.rate_limit"). */
+    /** A limit of an endpoint, in the namespace of the newsletter. */
     private function rate(string $name, string $key): mixed
     {
         $setting = 'rate_limit.'.$name.'.'.$key;
         [$found, $value] = $this->lookup($setting, self::NAMESPACE);
 
-        return $found ? $value : $this->legacy($setting, $setting);
+        return $found ? $value : null;
     }
 
-    /** The address of the registry of the sites when the site has one, else the configured one (and, before, the one of the forms). */
+    /** The address of the registry of the sites when the site has one, else the configured one. */
     private function fromAddress(): ?string
     {
         [$found, $registry] = $this->lookup('site_email', 'masilia_ibexa_sites');
@@ -184,13 +166,7 @@ final class NewsletterSettingsProvider implements ResetInterface
         }
 
         $configured = $this->setting('from_address');
-        if (is_string($configured) && $configured !== '') {
-            return $configured;
-        }
 
-        // The address of the forms of masilia/ibexa-blocks: only looked at (and said to be deprecated) when nothing better is said.
-        $forms = $this->legacy('forms.from_address', 'from_address');
-
-        return is_string($forms) && $forms !== '' ? $forms : null;
+        return is_string($configured) && $configured !== '' ? $configured : null;
     }
 }

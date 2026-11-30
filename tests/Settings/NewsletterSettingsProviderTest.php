@@ -35,38 +35,22 @@ final class NewsletterSettingsProviderTest extends TestCase
         self::assertSame(['limit' => 5, 'interval' => '1 minute'], $provider->rateLimit('subscribe'));
     }
 
-    public function testTheSettingsOfMasiliaIbexaBlocksAreStillReadAndTheDeprecationSaysWhereToMoveThem(): void
+    public function testTheSettingsOfMasiliaIbexaBlocksAreNotReadAnyMore(): void
     {
-        $this->expectUserDeprecationMessage('Since masilia/ibexa-newsletter 1.0: The setting "masilia_ibexa_blocks.newsletter.list_id" is read for the newsletter: move it to "masilia_ibexa_newsletter.list_id".');
-
-        $provider = TestSettings::fromParameters(['masilia_ibexa_blocks:newsletter.list_id' => 'old']);
-
-        self::assertSame('old', $provider->settings()->listId);
-    }
-
-    public function testTheNewNamespaceComesBeforeTheOldOne(): void
-    {
+        // They were read, deprecated, until 0.11 of masilia/ibexa-blocks, which no longer accepts them.
         $provider = TestSettings::fromParameters([
-            'masilia_ibexa_newsletter:list_id' => 'new',
             'masilia_ibexa_blocks:newsletter.list_id' => 'old',
-        ]);
-
-        self::assertSame('new', $provider->settings()->listId);
-    }
-
-    public function testTheLimitsThatLivedInTheRateLimitOfBlocksAreStillRead(): void
-    {
-        $this->expectUserDeprecationMessageMatches('/"masilia_ibexa_blocks\.rate_limit\.subscribe\.limit".*"masilia_ibexa_newsletter\.rate_limit\.subscribe\.limit"/');
-
-        $provider = TestSettings::fromParameters([
             'masilia_ibexa_blocks:rate_limit.subscribe.limit' => 3,
             'masilia_ibexa_blocks:rate_limit.subscribe.interval' => '10 minutes',
+            'masilia_ibexa_blocks:forms.from_address' => 'forms@example.org',
         ]);
 
-        self::assertSame(['limit' => 3, 'interval' => '10 minutes'], $provider->rateLimit('subscribe'));
+        self::assertSame('default', $provider->settings()->listId);
+        self::assertNull($provider->rateLimit('subscribe'));
+        self::assertNotSame('forms@example.org', $provider->settings()->fromAddress);
     }
 
-    public function testTheAddressOfTheRegistryOfTheSitesComesFirstThenTheConfiguredOneThenTheOneOfTheForms(): void
+    public function testTheAddressOfTheRegistryOfTheSitesComesFirstThenTheConfiguredOne(): void
     {
         self::assertSame('site@example.org', TestSettings::fromParameters([
             'masilia_ibexa_sites:site_email' => 'site@example.org',
@@ -75,11 +59,6 @@ final class NewsletterSettingsProviderTest extends TestCase
 
         self::assertSame('news@example.org', TestSettings::fromParameters([
             'masilia_ibexa_newsletter:from_address' => 'news@example.org',
-        ])->settings()->fromAddress);
-
-        $this->expectUserDeprecationMessageMatches('/"masilia_ibexa_blocks\.forms\.from_address"/');
-        self::assertSame('forms@example.org', TestSettings::fromParameters([
-            'masilia_ibexa_blocks:forms.from_address' => 'forms@example.org',
         ])->settings()->fromAddress);
     }
 
@@ -94,33 +73,6 @@ final class NewsletterSettingsProviderTest extends TestCase
             'masilia_ibexa_newsletter:subject' => 'Welcome to {site_name}',
         ])->settings();
         self::assertSame('Welcome to Acme', $placed->subject);
-    }
-
-    public function testTheAddressOfTheFormsIsNotLookedAtWhenABetterOneIsSaid(): void
-    {
-        $deprecations = [];
-        set_error_handler(static function (int $level, string $message) use (&$deprecations): bool {
-            $deprecations[] = $message;
-
-            return true;
-        }, E_USER_DEPRECATED);
-
-        try {
-            $fromRegistry = TestSettings::fromParameters([
-                'masilia_ibexa_sites:site_email' => 'site@example.org',
-                'masilia_ibexa_blocks:forms.from_address' => 'forms@example.org',
-            ])->settings()->fromAddress;
-            $configured = TestSettings::fromParameters([
-                'masilia_ibexa_newsletter:from_address' => 'news@example.org',
-                'masilia_ibexa_blocks:forms.from_address' => 'forms@example.org',
-            ])->settings()->fromAddress;
-        } finally {
-            restore_error_handler();
-        }
-
-        self::assertSame('site@example.org', $fromRegistry);
-        self::assertSame('news@example.org', $configured);
-        self::assertSame([], $deprecations, 'the setting of the forms is the forms\' own, nobody has to move it');
     }
 
     public function testTheTextOfTheConsentAndItsVersionAreSettings(): void

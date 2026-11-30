@@ -4,6 +4,9 @@ All notable changes to `masilia/ibexa-newsletter` are documented here. The forma
 
 ## [Unreleased]
 
+### Removed
+- **Breaking** (for a project that came from `masilia/ibexa-blocks` 0.9 and had not moved yet): the package no longer reads `masilia_ibexa_blocks.newsletter.*`, `masilia_ibexa_blocks.rate_limit.subscribe` and `masilia_ibexa_blocks.forms.from_address` (the sender of the newsletter is the address of the site in the registry, else the `from_address` of this package), and the route names `api_subscribe`, `subscription_confirm`, `subscription_unsubscribe` and `subscription_unsubscribe_confirmed` are gone (use the `masilia_ibexa_newsletter_*` ones; the URLs are the same). See [UPGRADE.md](UPGRADE.md).
+
 ### Changed
 - The table of the subscribers is `masilia_newsletter_subscriber`, like the other tables of the package (it was `app_subscriber`, the name it had in the application it came from). The migration `Version20261205000000` renames it: same rows, same indexes, same numbers, safe to run again, and it stops without touching anything if both tables exist. A project that reads `app_subscriber` directly must use the new name; see [UPGRADE.md](UPGRADE.md).
 - The React sources of the admin page are organised by feature (`features/{subscribers,campaigns,lists}`) with `api/`, `hooks/`, `i18n/`, `lib/` (pure logic, one file and one test file per domain), `types/` (per domain) and `styles/` (one partial per part of the page). Internal only: nothing changes for a project.
