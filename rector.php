@@ -2,4 +2,5 @@
 
 declare(strict_types=1);
 
-return Masilia\DevTools\RectorConfig::create(__DIR__);
+// TestDatabase keeps `EntityManager::create()` on purpose: the ORM 2 that the lowest dependencies install has no public constructor.
+return Masilia\DevTools\RectorConfig::create(__DIR__, exclude: ['tests/Support/TestDatabase.php']);

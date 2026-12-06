@@ -31,7 +31,7 @@ final class CampaignApiControllerTest extends TestCase
             {
             }
 
-            public function isGranted(mixed $attribute, mixed $subject = null): bool
+            public function isGranted(mixed $attribute, mixed $subject = null, ?\Symfony\Component\Security\Core\Authorization\AccessDecision $accessDecision = null): bool
             {
                 return $attribute instanceof Attribute && $attribute->module === 'masilia_newsletter' && in_array($attribute->function, $this->granted, true);
             }
