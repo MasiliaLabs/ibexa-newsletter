@@ -1,12 +1,7 @@
 import React, { useState } from 'react';
 
-import { Alert } from '@masilia-admin-kit/Alert';
-import { CheckboxField } from '@masilia-admin-kit/Checkbox';
-import { Dialog } from '@masilia-admin-kit/Dialog';
-import { DropdownField } from '@masilia-admin-kit/Dropdown';
-import { FieldFrame } from '@masilia-admin-kit/Field';
+import { Alert, CheckboxField, Dialog, DropdownField, FieldFrame, FormStack, Muted } from '@masilia-admin-kit';
 import { Button } from '@masilia-admin-kit/ids';
-import { FormStack, Muted } from '@masilia-admin-kit/Layout';
 
 import type { Api } from '../../api/client';
 import { t } from '../../i18n/messages';

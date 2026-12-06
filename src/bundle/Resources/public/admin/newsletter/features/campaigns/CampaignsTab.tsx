@@ -1,18 +1,22 @@
 import React, { useState } from 'react';
 
-import { Alert } from '@masilia-admin-kit/Alert';
-import { ConfirmDialog } from '@masilia-admin-kit/ConfirmDialog';
-import { FilterCard, FilterSelect } from '@masilia-admin-kit/FilterCard';
-import type { FieldProblem } from '@masilia-admin-kit/http';
-import { IconButton } from '@masilia-admin-kit/IconButton';
+import {
+    Alert,
+    ConfirmDialog,
+    DataTable,
+    FilterCard,
+    FilterSelect,
+    IconButton,
+    MoreMenu,
+    Muted,
+    PopupMenuItem,
+    StatusTag,
+    TableHeader,
+} from '@masilia-admin-kit';
+import type { FieldProblem } from '@masilia-admin-kit/lib';
 import { Button } from '@masilia-admin-kit/ids';
-import { Muted } from '@masilia-admin-kit/Layout';
-import { MoreMenu } from '@masilia-admin-kit/MoreMenu';
-import { notify } from '@masilia-admin-kit/notify';
-import { PopupMenuItem } from '@masilia-admin-kit/PopupMenu';
-import { StatusTag } from '@masilia-admin-kit/StatusTag';
-import { DataTable, TableHeader } from '@masilia-admin-kit/Table';
-import type { Column } from '@masilia-admin-kit/Table';
+import { notify } from '@masilia-admin-kit/lib';
+import type { Column } from '@masilia-admin-kit';
 
 import type { Api } from '../../api/client';
 import { useCampaigns } from '../../hooks/useCampaigns';

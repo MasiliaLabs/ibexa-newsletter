@@ -1,8 +1,6 @@
 import React from 'react';
 
-import { IconButton } from '@masilia-admin-kit/IconButton';
-import { Muted } from '@masilia-admin-kit/Layout';
-import { UdwPicker } from '@masilia-admin-kit/UdwPicker';
+import { IconButton, Muted, UdwPicker } from '@masilia-admin-kit';
 
 import { t } from '../../i18n/messages';
 import { moveItem } from '../../lib/campaigns';

@@ -1,10 +1,7 @@
 import React, { useState } from 'react';
 
-import { Alert } from '@masilia-admin-kit/Alert';
-import { Dialog } from '@masilia-admin-kit/Dialog';
-import { TextAreaField } from '@masilia-admin-kit/Field';
+import { Alert, Dialog, FormStack, TextAreaField } from '@masilia-admin-kit';
 import { Button } from '@masilia-admin-kit/ids';
-import { FormStack } from '@masilia-admin-kit/Layout';
 
 import { t } from '../../i18n/messages';
 import { parseAddresses } from '../../lib/import';

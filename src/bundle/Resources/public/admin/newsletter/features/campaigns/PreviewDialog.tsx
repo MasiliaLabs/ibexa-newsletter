@@ -1,10 +1,6 @@
 import React, { useEffect, useState } from 'react';
 
-import { Alert } from '@masilia-admin-kit/Alert';
-import { Dialog } from '@masilia-admin-kit/Dialog';
-import { Muted } from '@masilia-admin-kit/Layout';
-import { Spinner } from '@masilia-admin-kit/Spinner';
-import { Tabs } from '@masilia-admin-kit/Tabs';
+import { Alert, Dialog, Muted, Spinner, Tabs } from '@masilia-admin-kit';
 
 import type { Api } from '../../api/client';
 import { t } from '../../i18n/messages';
