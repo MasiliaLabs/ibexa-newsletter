@@ -4,6 +4,10 @@ All notable changes to `masilia/ibexa-newsletter` are documented here. The forma
 
 ## [Unreleased]
 
+## [1.0.0] - 2026-12-07
+
+First stable version: identical to 1.0.0-rc.1, which nobody found a defect in. What the contracts (`src/contracts`), the configuration, the routes, the tables and the console commands promise is now covered by Semantic Versioning: a break needs a new major version. The classes of `src/lib` and `src/bundle` are `@internal`. The details of the work are in the entry of 1.0.0-rc.1 below, and [UPGRADE.md](UPGRADE.md) says what to change when moving from the betas. A project that required the candidate with `^1.0@rc` can write `^1.0`.
+
 ## [1.0.0-rc.1] - 2026-12-06
 
 First release candidate of 1.0: what the contracts (`src/contracts`), the configuration, the routes, the tables and the console commands promise is meant to stay the same in 1.0, and only a defect found in the candidate changes it. The classes of `src/lib` and `src/bundle` are `@internal`. Install it with `composer require masilia/ibexa-newsletter:^1.0@rc`; the stable 1.0.0 follows when nobody has found one. See [UPGRADE.md](UPGRADE.md) to move from the betas.
@@ -77,7 +81,8 @@ First beta of 1.0: the package is feature complete (subscribers, lists and conse
 - The capability `newsletter.subscribers.list` of the assistant (it was in `masilia/ibexa-ai-craft`): the number of subscribers and the latest, with their list. Personal data: an administrator only, risk tier "access". Loaded only when `masilia/ibexa-ai` is installed, with a skill that tells the assistant what it can do with the newsletter.
 - The migrations create `app_subscriber` only when it does not exist and make `(email, list_id)` unique: a project that has the table from `masilia/ibexa-blocks` keeps it and its rows.
 
-[Unreleased]: https://github.com/MasiliaLabs/ibexa-newsletter/compare/1.0.0-rc.1...HEAD
+[Unreleased]: https://github.com/MasiliaLabs/ibexa-newsletter/compare/1.0.0...HEAD
+[1.0.0]: https://github.com/MasiliaLabs/ibexa-newsletter/compare/1.0.0-rc.1...1.0.0
 [1.0.0-rc.1]: https://github.com/MasiliaLabs/ibexa-newsletter/compare/1.0.0-beta.2...1.0.0-rc.1
 [1.0.0-beta.2]: https://github.com/MasiliaLabs/ibexa-newsletter/compare/1.0.0-beta.1...1.0.0-beta.2
 [1.0.0-beta.1]: https://github.com/MasiliaLabs/ibexa-newsletter/compare/0.1.0...1.0.0-beta.1
