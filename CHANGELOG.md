@@ -4,6 +4,14 @@ All notable changes to `masilia/ibexa-newsletter` are documented here. The forma
 
 ## [Unreleased]
 
+## [1.0.0-rc.1] - 2026-12-06
+
+First release candidate of 1.0: what the contracts (`src/contracts`), the configuration, the routes, the tables and the console commands promise is meant to stay the same in 1.0, and only a defect found in the candidate changes it. The classes of `src/lib` and `src/bundle` are `@internal`. Install it with `composer require masilia/ibexa-newsletter:^1.0@rc`; the stable 1.0.0 follows when nobody has found one. See [UPGRADE.md](UPGRADE.md) to move from the betas.
+
+### Changed
+- Requires `masilia/ibexa-admin-kit` `^1.0` (it was `^0.2.4`) and PHP `^8.3` (it was `>=8.3`, which also allowed PHP 9). Update them together: `composer update masilia/ibexa-newsletter masilia/ibexa-admin-kit`, then rebuild the admin (`php bin/console ibexa:encore:compile`) and hard-reload the page. The admin scripts import the kit from its entry points; nothing changes on the page. The development dependencies on `masilia/ibexa-sites` (`^1.0`) and `masilia/ibexa-ai` (`^3.1`) follow the versions that work with the kit 1.0; the package still only suggests them.
+- The tools of the CI come from Packagist (`masilia/ibexa-dev-tools` `^1.0`: no `repositories` entry is left), the shared workflows are pinned to a tag, the tests of the admin scripts run against the kit that Composer resolves (not a clone of it), the imports of the kit are checked, and the comparison with the previous version (`roave/backward-compatibility-check`) is informative for a pre-release.
+
 ## [1.0.0-beta.2] - 2026-11-30
 
 ### Added
@@ -69,7 +77,8 @@ First beta of 1.0: the package is feature complete (subscribers, lists and conse
 - The capability `newsletter.subscribers.list` of the assistant (it was in `masilia/ibexa-ai-craft`): the number of subscribers and the latest, with their list. Personal data: an administrator only, risk tier "access". Loaded only when `masilia/ibexa-ai` is installed, with a skill that tells the assistant what it can do with the newsletter.
 - The migrations create `app_subscriber` only when it does not exist and make `(email, list_id)` unique: a project that has the table from `masilia/ibexa-blocks` keeps it and its rows.
 
-[Unreleased]: https://github.com/MasiliaLabs/ibexa-newsletter/compare/1.0.0-beta.2...HEAD
+[Unreleased]: https://github.com/MasiliaLabs/ibexa-newsletter/compare/1.0.0-rc.1...HEAD
+[1.0.0-rc.1]: https://github.com/MasiliaLabs/ibexa-newsletter/compare/1.0.0-beta.2...1.0.0-rc.1
 [1.0.0-beta.2]: https://github.com/MasiliaLabs/ibexa-newsletter/compare/1.0.0-beta.1...1.0.0-beta.2
 [1.0.0-beta.1]: https://github.com/MasiliaLabs/ibexa-newsletter/compare/0.1.0...1.0.0-beta.1
 [0.1.0]: https://github.com/MasiliaLabs/ibexa-newsletter/releases/tag/0.1.0

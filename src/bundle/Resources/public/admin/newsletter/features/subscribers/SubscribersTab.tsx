@@ -1,18 +1,22 @@
 import React, { useMemo, useState } from 'react';
 
-import { Alert } from '@masilia-admin-kit/Alert';
-import { ConfirmDialog } from '@masilia-admin-kit/ConfirmDialog';
-import { downloadFile } from '@masilia-admin-kit/files';
-import { FilterButton, FilterCard, FilterSelect } from '@masilia-admin-kit/FilterCard';
-import { IconButton } from '@masilia-admin-kit/IconButton';
-import { Muted } from '@masilia-admin-kit/Layout';
-import { LinkButton } from '@masilia-admin-kit/LinkButton';
-import { notify } from '@masilia-admin-kit/notify';
-import { Pagination } from '@masilia-admin-kit/Pagination';
-import { SearchInput } from '@masilia-admin-kit/SearchInput';
-import { StatusTag } from '@masilia-admin-kit/StatusTag';
-import { DataTable, TableHeader } from '@masilia-admin-kit/Table';
-import type { Column } from '@masilia-admin-kit/Table';
+import {
+    Alert,
+    ConfirmDialog,
+    DataTable,
+    FilterButton,
+    FilterCard,
+    FilterSelect,
+    IconButton,
+    LinkButton,
+    Muted,
+    Pagination,
+    SearchInput,
+    StatusTag,
+    TableHeader,
+} from '@masilia-admin-kit';
+import { downloadFile, notify } from '@masilia-admin-kit/lib';
+import type { Column } from '@masilia-admin-kit';
 
 import type { Api } from '../../api/client';
 import { PAGE_SIZE, useSubscribers } from '../../hooks/useSubscribers';

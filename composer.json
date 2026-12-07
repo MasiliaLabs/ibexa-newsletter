@@ -24,12 +24,6 @@
         "security": "https://github.com/MasiliaLabs/ibexa-newsletter/security/policy"
     },
     "type": "ibexa-bundle",
-    "repositories": [
-        {
-            "type": "vcs",
-            "url": "https://github.com/MasiliaLabs/ibexa-dev-tools"
-        }
-    ],
     "require": {
         "doctrine/doctrine-bundle": "^2.13",
         "doctrine/doctrine-migrations-bundle": "^3.4",
@@ -37,8 +31,8 @@
         "ibexa/admin-ui": "^5.0",
         "ibexa/core": "^5.0",
         "knplabs/knp-menu": "^3.0",
-        "masilia/ibexa-admin-kit": "^0.2.4",
-        "php": ">=8.3",
+        "masilia/ibexa-admin-kit": "^1.0",
+        "php": "^8.3",
         "psr/cache": "^3.0",
         "psr/log": "^3.0",
         "symfony/asset": "^7.4",
@@ -58,9 +52,9 @@
         "twig/twig": "^3.8"
     },
     "require-dev": {
-        "masilia/ibexa-ai": "^3.0",
-        "masilia/ibexa-dev-tools": "^0.2",
-        "masilia/ibexa-sites": "^0.3",
+        "masilia/ibexa-ai": "^3.1",
+        "masilia/ibexa-dev-tools": "^1.0",
+        "masilia/ibexa-sites": "^1.0",
         "phpstan/phpstan": "^2.1",
         "phpunit/phpunit": "^11.5",
         "symfony/rate-limiter": "^7.4"

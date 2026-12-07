@@ -1,13 +1,9 @@
 import React, { useState } from 'react';
 
-import { Alert } from '@masilia-admin-kit/Alert';
-import { Dialog } from '@masilia-admin-kit/Dialog';
-import { MultiDropdownField } from '@masilia-admin-kit/Dropdown';
-import { TextAreaField, TextField } from '@masilia-admin-kit/Field';
-import { messageFor } from '@masilia-admin-kit/http';
-import type { FieldProblem } from '@masilia-admin-kit/http';
+import { Alert, Dialog, FormStack, MultiDropdownField, TextAreaField, TextField } from '@masilia-admin-kit';
+import { messageFor } from '@masilia-admin-kit/lib';
+import type { FieldProblem } from '@masilia-admin-kit/lib';
 import { Button } from '@masilia-admin-kit/ids';
-import { FormStack } from '@masilia-admin-kit/Layout';
 
 import { t } from '../../i18n/messages';
 import { listFormProblems, slugify } from '../../lib/lists';

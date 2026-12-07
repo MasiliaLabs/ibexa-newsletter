@@ -1,10 +1,7 @@
 import React, { useState } from 'react';
 
-import { Alert } from '@masilia-admin-kit/Alert';
-import { DateTimeField } from '@masilia-admin-kit/DateTimeField';
-import { Dialog } from '@masilia-admin-kit/Dialog';
+import { Alert, DateTimeField, Dialog, FormStack } from '@masilia-admin-kit';
 import { Button } from '@masilia-admin-kit/ids';
-import { FormStack } from '@masilia-admin-kit/Layout';
 
 import { t } from '../../i18n/messages';
 import type { CampaignDto } from '../../types/campaigns';

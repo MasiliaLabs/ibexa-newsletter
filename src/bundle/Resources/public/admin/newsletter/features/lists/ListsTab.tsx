@@ -1,14 +1,10 @@
 import React, { useState } from 'react';
 
-import { ConfirmDialog } from '@masilia-admin-kit/ConfirmDialog';
-import { FilterCard, FilterSelect } from '@masilia-admin-kit/FilterCard';
-import type { FieldProblem } from '@masilia-admin-kit/http';
-import { IconButton } from '@masilia-admin-kit/IconButton';
+import { ConfirmDialog, DataTable, FilterCard, FilterSelect, IconButton, Muted, TableHeader } from '@masilia-admin-kit';
+import type { FieldProblem } from '@masilia-admin-kit/lib';
 import { Button } from '@masilia-admin-kit/ids';
-import { Muted } from '@masilia-admin-kit/Layout';
-import { notify } from '@masilia-admin-kit/notify';
-import { DataTable, TableHeader } from '@masilia-admin-kit/Table';
-import type { Column } from '@masilia-admin-kit/Table';
+import { notify } from '@masilia-admin-kit/lib';
+import type { Column } from '@masilia-admin-kit';
 
 import type { Api } from '../../api/client';
 import { t } from '../../i18n/messages';

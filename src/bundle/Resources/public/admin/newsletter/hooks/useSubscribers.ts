@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 
-import { useDebounced } from '@masilia-admin-kit/useDebounced';
+import { useDebounced } from '@masilia-admin-kit';
 
 import type { Api } from '../api/client';
 import type { Filters, SubscribersPage } from '../types/subscribers';

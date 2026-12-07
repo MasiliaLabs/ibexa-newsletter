@@ -1,11 +1,6 @@
 import React, { useMemo, useState } from 'react';
 
-import { AdminProviders } from '@masilia-admin-kit/AdminProviders';
-import { Alert } from '@masilia-admin-kit/Alert';
-import { Muted } from '@masilia-admin-kit/Layout';
-import { Notice } from '@masilia-admin-kit/Notice';
-import { Spinner } from '@masilia-admin-kit/Spinner';
-import { Tabs } from '@masilia-admin-kit/Tabs';
+import { AdminProviders, Alert, Muted, Notice, Spinner, Tabs } from '@masilia-admin-kit';
 
 import { apiBase, createApi } from './api/client';
 import { CampaignsTab } from './features/campaigns/CampaignsTab';
