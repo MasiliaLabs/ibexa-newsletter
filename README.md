@@ -12,12 +12,12 @@ It replaces the newsletter that was inside [`masilia/ibexa-blocks`](https://gith
 - Ibexa DXP 5.0 (`ibexa/core`), with `doctrine/orm` and `doctrine/doctrine-migrations-bundle`
 - MySQL or MariaDB
 - Symfony Mailer (and Messenger for the campaigns)
-- For the admin page: [`masilia/ibexa-admin-kit`](https://github.com/MasiliaLabs/ibexa-admin-kit) `^0.2`
+- For the admin page: [`masilia/ibexa-admin-kit`](https://github.com/MasiliaLabs/ibexa-admin-kit) `^1.0`
 
 ## Installation
 
 ```bash
-composer require masilia/ibexa-newsletter:^1.0@beta   # 1.0 is in beta: `@beta` goes away at 1.0.0
+composer require masilia/ibexa-newsletter:^1.0@rc   # 1.0 is a release candidate: `@rc` goes away at 1.0.0
 php bin/console doctrine:migrations:migrate
 ```
 

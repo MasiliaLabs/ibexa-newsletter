@@ -2,6 +2,13 @@
 
 What to change in your project when you move to a version that breaks something. The full list of changes is in the [CHANGELOG](CHANGELOG.md).
 
+## From 1.0.0-beta.2 to 1.0.0-rc.1
+
+- Install the candidate with `composer require masilia/ibexa-newsletter:^1.0@rc` (a pre-release needs its stability flag until 1.0.0).
+- Requires `masilia/ibexa-admin-kit` `^1.0` (it was `^0.2.4`) and PHP `^8.3`. Update them together: `composer update masilia/ibexa-newsletter masilia/ibexa-admin-kit`. A project that requires the kit itself has to raise its constraint.
+- Rebuild the admin after updating (`php bin/console ibexa:encore:compile`) and hard-reload the page.
+- No new table, no new migration, nothing changes in the configuration, the routes, the commands or the capabilities.
+
 ## From 1.0.0-beta.1 to 1.0.0-beta.2
 
 1. **`confirmation_template` and `status_template` are gone.** The confirmation mail and the status page are found at fixed paths through the design engine: `emails/subscription_confirmation.html.twig` and `emails/subscription_status.html.twig`. If your configuration set them to other names, move the files to those paths under `templates/themes/<design>/` and delete the two settings (`cache:clear` says `Unrecognized option` while they stay). The package now ships a default for each.
